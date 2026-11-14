@@ -1,22 +1,38 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { useCultivation } from './data/useCultivation'
-import { getMeta, setMeta } from './data/db'
+import { useProgress } from './data/useProgress'
+import { getMeta, recordSession, setMeta } from './data/db'
+import { isUnlocked, lessonsInRealm, meditationLesson, type Lesson } from './logic/curriculum'
+import { lessonText } from './logic/textgen'
+import { accuracy, passes, qiFor, stars, wpm } from './logic/scoring'
+import type { TypingState } from './logic/typing'
 import { useUI } from './store'
 import { Hud } from './ui/Hud'
-import { HabitPanel } from './ui/HabitPanel'
+import { LessonPanel } from './ui/LessonPanel'
 import { RealmRail } from './ui/RealmRail'
 import { Settings } from './ui/Settings'
 import { BreakthroughOverlay } from './ui/BreakthroughOverlay'
 import { DebugPanel } from './ui/DebugPanel'
+import { TypingCard } from './ui/TypingCard'
+import { Results, type LessonResult } from './ui/Results'
+import { MeridianMap, weakFrom } from './ui/MeridianMap'
 
 const World = lazy(() => import('./scene/World').then((m) => ({ default: m.World })))
 const DEBUG = new URLSearchParams(window.location.search).has('debug')
 
+interface Active {
+  lesson: Lesson
+  text: string
+  key: number
+}
+
 export default function App() {
-  const { habits, logs, today, state, ready } = useCultivation()
+  const { records, sessions, today, progress, ready } = useProgress()
   const [seen, setSeen] = useState<number | null>(null)
   const [settings, setSettings] = useState(false)
+  const [map, setMap] = useState(false)
   const [panelOpen, setPanelOpen] = useState(false)
+  const [active, setActive] = useState<Active | null>(null)
+  const [result, setResult] = useState<{ lesson: Lesson; result: LessonResult } | null>(null)
   const viewRealm = useUI((s) => s.viewRealm)
   const breakthrough = useUI((s) => s.breakthrough)
   const placed = useRef(false)
@@ -25,23 +41,24 @@ export default function App() {
     getMeta<number>('seenRealm', -1).then(setSeen)
   }, [])
 
-  // Sync the world with the computed realm; play a breakthrough when it rose since last seen.
+  // Sync the world with the reached realm; play a breakthrough when it rose since last seen.
+  // Held back while a lesson or its results are on screen.
   useEffect(() => {
-    if (!ready || seen === null) return
+    if (!ready || seen === null || active || result) return
     const ui = useUI.getState()
     if (ui.breakthrough) return
-    if (state.realm > seen && seen >= 0) {
+    if (progress.realm > seen && seen >= 0) {
       ui.setMaxView(seen)
-      ui.startBreakthrough(seen, state.realm)
+      ui.startBreakthrough(seen, progress.realm)
       placed.current = true
       return
     }
-    // seenRealm only ever rises: undoing a completion must not re-lock a realm or replay its cinematic.
-    if (seen < 0 || state.realm > seen) {
-      setMeta('seenRealm', state.realm)
-      setSeen(state.realm)
+    // seenRealm only ever rises.
+    if (seen < 0 || progress.realm > seen) {
+      setMeta('seenRealm', progress.realm)
+      setSeen(progress.realm)
     }
-    const reached = Math.max(seen, state.realm)
+    const reached = Math.max(seen, progress.realm)
     if (!placed.current) {
       useUI.setState({ viewRealm: reached, maxView: reached, cultivatorRealm: reached })
       placed.current = true
@@ -49,29 +66,93 @@ export default function App() {
       ui.setMaxView(reached)
       useUI.setState({ cultivatorRealm: reached })
     }
-  }, [ready, seen, state.realm])
+  }, [ready, seen, progress.realm, active, result])
 
   useEffect(() => {
-    const dispersal = state.missedRun >= 2 ? Math.min(1, (state.missedRun - 1) / 5) : 0
-    useUI.setState({ dispersal, progress: state.progress })
-  }, [state.missedRun, state.progress])
+    const m = progress.mastered(progress.realm)
+    useUI.setState({ progress: progress.ascended ? 1 : m.done / m.total })
+  }, [progress])
+
+  const start = useCallback((lesson: Lesson, weak?: { keys: string[]; pairs: string[] }) => {
+    const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0
+    setResult(null)
+    setMap(false)
+    setPanelOpen(false)
+    useUI.setState({ viewRealm: Math.min(lesson.realm, useUI.getState().maxView), typing: true })
+    setActive({ lesson, text: lessonText(lesson, seed, weak), key: seed })
+  }, [])
+
+  const meditate = useCallback(() => {
+    const lesson = meditationLesson(progress.realm)
+    const w = weakFrom(sessions, lesson.allowed)
+    start(lesson, { keys: w.keys.map((k) => k.id), pairs: w.pairs.map((p) => p.id) })
+  }, [progress.realm, sessions, start])
+
+  const quit = useCallback(() => {
+    setActive(null)
+    useUI.getState().setTyping(false)
+  }, [])
+
+  const finish = useCallback(
+    async (s: TypingState) => {
+      if (!active) return
+      const { lesson } = active
+      const speed = wpm(s)
+      const acc = accuracy(s)
+      const starCount = stars(speed, acc, lesson.target)
+      const passed = passes(lesson, speed, acc)
+      const qi = qiFor(s.pos, acc, starCount, progress.multiplier)
+      const counts = new Map<string, number>()
+      for (const i of s.mistakes) counts.set(s.text[i], (counts.get(s.text[i]) ?? 0) + 1)
+      const missed = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c)
+      const durationMs = (s.finishedAt ?? 0) - (s.startedAt ?? 0)
+      await recordSession(lesson, { lessonId: lesson.id, realm: lesson.realm, date: today, wpm: speed, acc, chars: s.pos, durationMs, stars: starCount, qi, passed, keys: s.keys, pairs: s.pairs })
+      setActive(null)
+      useUI.getState().setTyping(false)
+      useUI.getState().bumpPulse()
+      setResult({ lesson, result: { wpm: speed, acc, stars: starCount, qi, passed, durationMs, missed } })
+    },
+    [active, progress.multiplier, today],
+  )
+
+  const following = (lesson: Lesson): Lesson | undefined => lessonsInRealm(lesson.realm).find((l) => l.index === lesson.index + 1)
+  const canNext = (() => {
+    if (!result) return false
+    const { lesson } = result
+    if (lesson.kind === 'meditation') return true
+    if (lesson.kind === 'tribulation') return result.result.passed
+    const n = following(lesson)
+    if (!n) return false
+    return n.kind === 'tribulation' ? progress.trib(lesson.realm) !== 'locked' : isUnlocked(n, records, progress.realm)
+  })()
+
+  const next = () => {
+    if (!result) return
+    const { lesson } = result
+    if (lesson.kind === 'tribulation') return setResult(null) // the breakthrough plays once results close
+    if (lesson.kind === 'meditation') return meditate()
+    const n = following(lesson)
+    if (n) start(n)
+  }
 
   const onBreakthroughDone = useCallback((to: number) => {
     setMeta('seenRealm', to)
     setSeen(to)
   }, [])
 
+  const typing = active !== null
+
   return (
-    <div className="app">
+    <div className={`app${typing ? ' is-typing' : ''}${panelOpen ? ' sheet-open' : ''}`}>
       <Suspense fallback={<div className="world-fallback" />}>
         <World />
       </Suspense>
 
       {ready && (
         <div className={`overlay${breakthrough ? ' hidden' : ''}`}>
-          <Hud state={state} viewRealm={viewRealm} />
+          <Hud progress={progress} viewRealm={viewRealm} />
           <RealmRail />
-          <HabitPanel habits={habits} logs={logs} today={today} multiplier={state.multiplier} open={panelOpen} onToggleOpen={() => setPanelOpen((o) => !o)} />
+          <LessonPanel realm={viewRealm} records={records} progress={progress} open={panelOpen} onToggleOpen={() => setPanelOpen((o) => !o)} onStart={start} onMeditate={meditate} onMap={() => setMap(true)} />
           <button className="icon-btn settings-btn" onClick={() => setSettings(true)} aria-label="Settings">
             <svg viewBox="0 0 24 24" aria-hidden>
               <circle cx="12" cy="12" r="3.2" />
@@ -79,9 +160,21 @@ export default function App() {
             </svg>
           </button>
           <p className="hint">↑ ↓ or mouse wheel to travel between realms</p>
-          {DEBUG && <DebugPanel state={state} today={today} onSeen={setSeen} />}
+          {DEBUG && <DebugPanel progress={progress} records={records} today={today} onSeen={setSeen} />}
         </div>
       )}
+
+      {active && (
+        <div className="stage">
+          <TypingCard key={active.key} lesson={active.lesson} text={active.text} onFinish={finish} onQuit={quit} />
+        </div>
+      )}
+      {result && (
+        <div className="stage">
+          <Results lesson={result.lesson} result={result.result} canNext={canNext} onNext={next} onRetry={() => (result.lesson.kind === 'meditation' ? meditate() : start(result.lesson))} onClose={() => setResult(null)} />
+        </div>
+      )}
+      {map && <MeridianMap sessions={sessions} today={today} allowed={meditationLesson(progress.realm).allowed} onMeditate={meditate} onClose={() => setMap(false)} />}
 
       <BreakthroughOverlay onDone={onBreakthroughDone} />
       {settings && <Settings onClose={() => setSettings(false)} />}

@@ -19,7 +19,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
     a.download = `ascension-backup-${toKey()}.json`
     a.click()
     URL.revokeObjectURL(a.href)
-    setMessage(`Saved ${data.habits.length} habits and ${data.logs.length} completions.`)
+    setMessage(`Saved ${data.lessons.length} lesson records and ${data.sessions.length} sessions.`)
   }
 
   const pick = async (f: File | undefined) => {
@@ -59,7 +59,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
           {pending && (
             <div className="confirm">
               <p>
-                Replace everything here with {pending.habits.length} habits and {pending.logs.length} completions from {pending.exportedAt.slice(0, 10)}?
+                Replace everything here with {pending.lessons.length} lesson records and {pending.sessions.length} sessions from {pending.exportedAt.slice(0, 10)}?
               </p>
               <div className="row">
                 <button className="btn danger" onClick={restore}>

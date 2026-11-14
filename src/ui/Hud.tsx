@@ -1,46 +1,43 @@
-import { MAX_REALM, REALMS, type CultivationState } from '../logic/cultivation'
+import { REALMS } from '../logic/curriculum'
+import type { Progress } from '../logic/progress'
 
 const fmt = (n: number) => n.toLocaleString('en-US')
 
-/** Realm title, qi bar to the next breakthrough, streak and dispersal warning. */
-export function Hud({ state, viewRealm }: { state: CultivationState; viewRealm: number }) {
+/** Realm title, lesson mastery bar, Tribulation state and totals. */
+export function Hud({ progress, viewRealm }: { progress: Progress; viewRealm: number }) {
   const realm = REALMS[viewRealm]
-  const atCurrent = viewRealm === state.realm
-  const next = REALMS[state.realm + 1]
+  const atCurrent = viewRealm === progress.realm
+  const m = progress.mastered(viewRealm)
+  const trib = progress.trib(viewRealm)
   return (
     <header className="hud">
       <p className="hud-eyebrow">
-        {atCurrent ? 'Your realm' : viewRealm < state.realm ? 'A realm you have passed' : 'Locked realm'} · {viewRealm + 1} / {REALMS.length}
+        {progress.ascended && atCurrent ? 'Ascended' : atCurrent ? 'Your realm' : viewRealm < progress.realm ? 'A realm you have passed' : 'Sealed realm'} · {viewRealm + 1} / {REALMS.length}
       </p>
       <h1 className="hud-title">
         {realm.name} <span className="zh">{realm.zh}</span>
       </h1>
       <p className="hud-blurb">{realm.blurb}</p>
 
-      <div className="qi" role="group" aria-label="Qi progress">
+      <div className="qi" role="group" aria-label="Realm progress">
         <div className="qi-row">
-          <span className="qi-label">
-            {state.realm === MAX_REALM ? 'Summit reached' : `Qi to ${next.name}`}
-          </span>
+          <span className="qi-label">{realm.keys} · lessons mastered</span>
           <span className="qi-num">
-            {state.realm === MAX_REALM ? fmt(state.qi) : `${fmt(Math.max(0, state.realmQi))} / ${fmt(state.realmSpan)}`}
+            {m.done} / {m.total}
           </span>
         </div>
-        <div className="qi-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(state.progress * 100)}>
-          <div className="qi-fill" style={{ width: `${state.progress * 100}%` }} />
+        <div className="qi-bar" role="progressbar" aria-valuemin={0} aria-valuemax={m.total} aria-valuenow={m.done}>
+          <div className="qi-fill" style={{ width: `${(m.done / m.total) * 100}%` }} />
         </div>
         <div className="qi-chips">
-          <span className="chip">Total {fmt(state.qi)} qi</span>
+          <span className={`chip${trib === 'ready' ? ' chip-gold' : ''}`}>Tribulation {trib === 'passed' ? 'passed' : trib === 'ready' ? 'awaits' : 'sealed'}</span>
+          <span className="chip">{fmt(progress.qi)} qi</span>
           <span className="chip">
-            Streak {state.streak} day{state.streak === 1 ? '' : 's'} · ×{state.multiplier.toFixed(2)}
+            Streak {progress.streak} day{progress.streak === 1 ? '' : 's'} · ×{progress.multiplier.toFixed(2)}
           </span>
-          {state.todayQi > 0 && <span className="chip chip-gold">+{state.todayQi} today</span>}
+          {progress.bestWpm > 0 && <span className="chip">Best {progress.bestWpm} wpm</span>}
+          {progress.todayQi > 0 && <span className="chip chip-gold">+{progress.todayQi} today</span>}
         </div>
-        {state.missedRun >= 2 && (
-          <p className="warn" role="status">
-            Your qi is dispersing: {state.missedRun} days without cultivation. Complete any habit to steady it.
-          </p>
-        )}
       </div>
     </header>
   )

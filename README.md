@@ -1,12 +1,14 @@
-# Xianxia Ascension: A 3D Cultivation Habit Tracker
+# Xianxia Ascension: A 3D Cultivation Typing Trainer
 
 ## Project Overview
 
-Ascension turns daily habits into a cultivation journey from Xianxia fantasy. You define your own habits (reading, training, studying…) and each one you check off earns **qi**. When enough qi gathers, you **break through** to the next of six realms, and a lightning tribulation lifts the camera up into a new 3D world: from a dusky mortal valley, through a blossom gorge, a misty lake palace, stone pillars above a sea of clouds, floating islands, and finally a black-and-gold cosmic summit.
+Ascension teaches touch typing the way TypingClub does, one small group of keys at a time, but wraps it in a Xianxia cultivation journey. Every lesson is short: type the text, get scored on speed (words per minute) and accuracy, and earn up to five stars. Three stars open the next lesson.
 
-Realms you have passed stay below you to revisit; realms above stay hidden in cloud until you earn them. Missing days slowly drains qi, but you never fall back a realm, so it pushes without punishing. Everything is stored privately in your browser, with a backup file you can export and restore.
+The course has six realms, and each realm is a set of keys: the home row, the top row, the bottom row, capitals and punctuation, the number row, and finally symbols. At the end of every realm waits a **Tribulation**, a test with a minimum speed and accuracy. Pass it and lightning strikes your meditating cultivator, and the camera rises through the clouds into the next 3D realm: from a dusky mortal valley to a blossom gorge, a lake palace, stone pillars over a sea of clouds, floating islands and a black-and-gold summit.
 
-The whole world is built in code (procedural geometry and painterly shaders) with React Three Fiber, so it loads fast and every element can react to your progress.
+While you type, the world reacts: each correct key sends a spark of qi into your character, and every slip makes its aura flicker red. The app also records how you do on every key and letter pair. The **meridian map** shows this as a heat-coloured keyboard, and **Meditation** writes fresh practice text built from your weakest keys, so practice goes where you actually need it.
+
+Later lessons use short original story passages (sect rules, cultivation manuals, a gatekeeper's notes), so the climb tells a small story. Everything is stored privately in your browser, with a backup file you can export and restore. The 3D world is built entirely in code with React Three Fiber.
 
 ## Run it
 
@@ -15,7 +17,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173. Add `?debug` to the URL to add test qi and watch a breakthrough.
+Open http://localhost:5173 and start lesson 1. Add `?debug` to the URL for test buttons (pass a lesson, pass a Tribulation, replay a breakthrough).
 
 ## Tests
 

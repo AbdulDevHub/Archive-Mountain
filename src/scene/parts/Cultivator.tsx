@@ -18,13 +18,27 @@ export function Cultivator({ position, accent, scale = 1 }: { position: [number,
   const light = useRef<THREE.PointLight>(null)
   const flare = useRef(0)
 
+  const hurt = useRef(0)
+
   useEffect(() => {
     if (pulse > 0) flare.current = 1
   }, [pulse])
 
+  // Each correct key nudges the aura; each mistake makes it flicker red.
+  useEffect(
+    () =>
+      useUI.subscribe((s, prev) => {
+        if (s.sparks !== prev.sparks) flare.current = Math.min(1, flare.current + 0.08)
+        if (s.flickers !== prev.flickers) hurt.current = 1
+      }),
+    [],
+  )
+
+  const baseColor = useMemo(() => new THREE.Color(accent).multiplyScalar(2.2), [accent])
+  const hurtColor = useMemo(() => new THREE.Color('#ff3b2f').multiplyScalar(2.2), [])
   const auraMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: new THREE.Color(accent).multiplyScalar(2.2), transparent: true, opacity: 0.8, toneMapped: false, side: THREE.DoubleSide, depthWrite: false }),
-    [accent],
+    () => new THREE.MeshBasicMaterial({ color: baseColor.clone(), transparent: true, opacity: 0.8, toneMapped: false, side: THREE.DoubleSide, depthWrite: false }),
+    [baseColor],
   )
   const robe = toon('#1d1a22')
   const skin = toon('#d8b89a')
@@ -33,6 +47,8 @@ export function Cultivator({ position, accent, scale = 1 }: { position: [number,
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime
     flare.current = Math.max(0, flare.current - dt * 0.8)
+    hurt.current = Math.max(0, hurt.current - dt * 3)
+    auraMat.color.copy(baseColor).lerp(hurtColor, hurt.current)
     const base = 1.4 + progress * 2.6
     const f = flare.current
     if (ring.current) {

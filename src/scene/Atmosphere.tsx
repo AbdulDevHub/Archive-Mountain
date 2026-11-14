@@ -16,15 +16,18 @@ export function Atmosphere() {
   const sun = useRef<THREE.DirectionalLight>(null)
   const hemi = useRef<THREE.HemisphereLight>(null)
   const stormDark = useMemo(() => new THREE.Color('#2a2f45'), [])
+  const focus = useRef(0)
 
   useLayoutEffect(() => {
     scene.fog = fog
   }, [scene, fog])
 
-  useFrame((state) => {
+  useFrame((state, dt) => {
     const cam = state.camera
     const p = paletteAt(cam.position.y - 20, blended)
-    const { breakthrough, dispersal } = useUI.getState()
+    const { breakthrough, typing } = useUI.getState()
+    // While typing, haze closes in a little so the text card reads clearly.
+    focus.current = THREE.MathUtils.damp(focus.current, typing ? 1 : 0, 2, dt)
 
     let storm = 0
     if (breakthrough) {
@@ -34,13 +37,13 @@ export function Atmosphere() {
     }
 
     fog.color.copy(p.fog).lerp(stormDark, storm * 0.75)
-    const thin = 1 - dispersal * 0.35
+    const thin = 1 - focus.current * 0.3
     fog.near = p.fogNear * thin * (1 - storm * 0.5)
     fog.far = p.fogFar * thin * (1 - storm * 0.4)
 
     const u = sky.uniforms
     u.uTop.value.copy(p.skyTop)
-    u.uHorizon.value.copy(p.horizon).lerp(p.fog, dispersal * 0.4)
+    u.uHorizon.value.copy(p.horizon).lerp(p.fog, focus.current * 0.3)
     u.uBottom.value.copy(fog.color)
     u.uSun.value.copy(p.sun)
     u.uSunDir.value.copy(p.sunDir)

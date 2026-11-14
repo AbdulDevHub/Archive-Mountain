@@ -8,6 +8,7 @@ import { Atmosphere } from './Atmosphere'
 import { CameraRig } from './CameraRig'
 import { CloudBands } from './parts/CloudBands'
 import { Cultivator } from './parts/Cultivator'
+import { QiSparks } from './parts/QiSparks'
 import { Lightning } from './Lightning'
 import { REALM_SCENES } from './realms'
 import { realmY } from './layout'
@@ -30,7 +31,7 @@ function Realms() {
     return [...out]
   }, [viewRealm, maxView, breakthrough])
 
-  const spot = REALM_SCENES[cultivatorRealm].spot()
+  const spot = useMemo(() => REALM_SCENES[cultivatorRealm].spot(), [cultivatorRealm])
   const strikeTarget = useMemo(() => new THREE.Vector3(spot[0], spot[1] + realmY(cultivatorRealm), spot[2]), [spot[0], spot[1], spot[2], cultivatorRealm]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
@@ -45,6 +46,7 @@ function Realms() {
       })}
       <group position={[0, realmY(cultivatorRealm), 0]}>
         <Cultivator position={spot} accent={REALM_SCENES[cultivatorRealm].accent} />
+        <QiSparks target={spot} color={REALM_SCENES[cultivatorRealm].accent} />
       </group>
       <Lightning target={strikeTarget} />
     </>

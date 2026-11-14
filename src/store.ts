@@ -1,6 +1,6 @@
 /** UI state shared by the 3D world and the overlay (zustand). Persistent data lives in Dexie, not here. */
 import { create } from 'zustand'
-import { MAX_REALM } from './logic/cultivation'
+import { MAX_REALM } from './logic/curriculum'
 
 export type Quality = 'high' | 'low'
 
@@ -23,11 +23,14 @@ interface UIState {
   maxView: number
   breakthrough: Breakthrough | null
   quality: Quality
-  /** Bumped when a habit is completed, so the aura can pulse. */
+  /** A lesson is in progress: the world dims and travel keys are disabled. */
+  typing: boolean
+  /** Bumped on every correct key (qi spark) and every mistake (aura flicker). */
+  sparks: number
+  flickers: number
+  /** Bumped when a lesson finishes, so the aura can flare. */
   pulse: number
-  /** 0..1 how much qi is dispersing (missed days). */
-  dispersal: number
-  /** 0..1 progress to the next realm (drives the cultivator aura). */
+  /** 0..1 progress through the current realm (drives the cultivator aura). */
   progress: number
   cultivatorRealm: number
   setView: (realm: number) => void
@@ -36,8 +39,10 @@ interface UIState {
   startBreakthrough: (from: number, to: number) => void
   endBreakthrough: () => void
   setQuality: (q: Quality) => void
+  setTyping: (typing: boolean) => void
+  spark: () => void
+  flicker: () => void
   bumpPulse: () => void
-  setWorld: (w: { dispersal: number; progress: number; cultivatorRealm: number }) => void
 }
 
 function initialQuality(): Quality {
@@ -54,25 +59,29 @@ export const useUI = create<UIState>((set, get) => ({
   maxView: 0,
   breakthrough: null,
   quality: initialQuality(),
+  typing: false,
+  sparks: 0,
+  flickers: 0,
   pulse: 0,
-  dispersal: 0,
   progress: 0,
   cultivatorRealm: 0,
   setView: (realm) => {
-    if (get().breakthrough) return
+    if (get().breakthrough || get().typing) return
     set({ viewRealm: Math.max(0, Math.min(get().maxView, realm)) })
   },
   step: (dir) => get().setView(get().viewRealm + dir),
   setMaxView: (realm) => set({ maxView: Math.min(MAX_REALM, realm), viewRealm: Math.min(get().viewRealm, realm) }),
-  startBreakthrough: (from, to) => set({ breakthrough: { from, to, startedAt: performance.now() }, viewRealm: from, cultivatorRealm: from }),
+  startBreakthrough: (from, to) => set({ breakthrough: { from, to, startedAt: performance.now() }, viewRealm: from, cultivatorRealm: from, typing: false }),
   endBreakthrough: () => {
     const b = get().breakthrough
     if (!b) return
     set({ breakthrough: null, viewRealm: b.to, maxView: b.to, cultivatorRealm: b.to })
   },
   setQuality: (quality) => set({ quality }),
+  setTyping: (typing) => set({ typing }),
+  spark: () => set({ sparks: get().sparks + 1 }),
+  flicker: () => set({ flickers: get().flickers + 1 }),
   bumpPulse: () => set({ pulse: get().pulse + 1 }),
-  setWorld: (w) => set(w),
 }))
 
 export const useQuality = () => useUI((s) => s.quality)

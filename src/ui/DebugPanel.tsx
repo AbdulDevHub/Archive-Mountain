@@ -1,29 +1,36 @@
-import { db, setMeta } from '../data/db'
-import { REALMS, MAX_REALM, type CultivationState } from '../logic/cultivation'
+import { db, recordSession, setMeta } from '../data/db'
+import { lessonsInRealm, MAX_REALM, nextLesson, type Records } from '../logic/curriculum'
+import type { Progress } from '../logic/progress'
 import { useUI } from '../store'
 
-/** `?debug` tools: add qi, force/replay a breakthrough, peek at locked realms. */
-export function DebugPanel({ state, today, onSeen }: { state: CultivationState; today: string; onSeen: (r: number) => void }) {
-  const add = (qi: number) => db.logs.add({ id: crypto.randomUUID(), habitId: `__debug-${crypto.randomUUID()}`, date: today, qi })
-  const toNext = () => {
-    if (state.realm >= MAX_REALM) return
-    // The streak multiplier may not apply to this log, so add the full gap.
-    add(REALMS[state.realm + 1].threshold - state.qi + 1)
+/** `?debug` tools: pass lessons / Tribulations, replay a breakthrough, peek at sealed realms, reset. */
+export function DebugPanel({ progress, records, today, onSeen }: { progress: Progress; records: Records; today: string; onSeen: (r: number) => void }) {
+  const fake = (lessonId: string, passed = false) => ({ lessonId, realm: progress.realm, date: today, wpm: 60, acc: 1, chars: 100, durationMs: 20000, stars: 5, qi: 25, passed, keys: {}, pairs: {} })
+
+  const passLesson = async () => {
+    const l = nextLesson(progress.realm, records, progress.realm)
+    if (l && l.kind !== 'tribulation') await recordSession(l, fake(l.id))
   }
-  const clear = () => db.logs.filter((l) => l.habitId.startsWith('__debug')).delete()
+  const passTrib = async () => {
+    for (const l of lessonsInRealm(progress.realm)) await recordSession(l, fake(l.id, l.kind === 'tribulation'))
+  }
   const replay = async () => {
-    if (state.realm === 0) return
-    await setMeta('seenRealm', state.realm - 1)
-    onSeen(state.realm - 1)
+    if (progress.realm === 0) return
+    await setMeta('seenRealm', progress.realm - 1)
+    onSeen(progress.realm - 1)
+  }
+  const reset = async () => {
+    await Promise.all([db.lessons.clear(), db.sessions.clear(), db.meta.clear()])
+    window.location.reload()
   }
   return (
     <div className="debug">
       <strong>debug</strong>
-      <button onClick={() => add(100)}>+100 qi</button>
-      <button onClick={toNext}>Next realm</button>
+      <button onClick={passLesson}>Pass lesson</button>
+      <button onClick={passTrib}>Pass Tribulation</button>
       <button onClick={replay}>Replay breakthrough</button>
       <button onClick={() => useUI.setState({ maxView: MAX_REALM })}>Peek all</button>
-      <button onClick={clear}>Clear debug qi</button>
+      <button onClick={reset}>Reset all</button>
     </div>
   )
 }

@@ -1,64 +1,110 @@
-# Plan: Ascension — a 3D Xianxia cultivation habit tracker
+# Plan: Ascension, reworked as a Xianxia touch-typing trainer
 
-> The approved, phased build plan for Ascension. Work through steps in order and tick progress in `context/PROGRESS_TRACKER.md`.
+> The approved build plan for Ascension as a typing trainer. Work through steps in order and tick progress in `context/PROGRESS_TRACKER.md`.
 > Treat it as scope: features not listed here need the owner's OK. Update when a decision changes.
 
 ## Context
-The project folder `Xianxia/` holds only 10 reference wallpapers. The user wants a 3D Xianxia site but didn't know what it should do. Together we chose: **a habit tracker where your real progress is the ascension journey**. Logging habits earns qi, qi breaks you through 6 cultivation realms, and each realm is its own 3D scene stacked vertically. Higher realms stay hidden in cloud until you earn them. The goal behind the goal is a daily reason to keep habits, with the world as the reward.
+Phase 1 shipped a 3D habit tracker (uncommitted, in `Xianxia/`). The user wants to change its purpose to a typing course like TypingClub. Typing practice becomes the cultivation: you learn the keyboard one key group per realm, earn stars and qi from lessons, and pass a Tribulation test to break through. The world, cinematic, storage and backup from phase 1 stay. The habit layer is replaced.
 
-## Terms
-- **Qi**: points earned by checking off habits.
-- **Realm**: one of 6 cultivation stages, each a 3D scene plus a qi threshold.
-- **Breakthrough**: the cinematic (lightning tribulation, then the camera rises) that plays when a realm's qi bar fills.
-- **Decay**: after 2+ missed days, qi bleeds within the current realm. You never drop a realm.
+The aim goes beyond copying TypingClub. Per-key tracking ("meridian map") and drills that target your weak keys ("Meditation") make it coach you like a real typing teacher.
 
 ## Decisions
-- Combine model: journey = your progress. You start in your current realm, can revisit realms below, and realms above stay locked in cloud.
-- Art: procedural stylized 3D in React Three Fiber, with a painterly toon shader, fog and particles. The wallpapers are colour/mood guides only and never ship, because they're other artists' work.
-- Storage: IndexedDB in the browser (Dexie) plus JSON export/import. No login. The app is installable as a PWA. Sync can come later.
-- Mechanics: user-defined habits, Minor = 5 qi and Major = 15 qi, daily or X times a week. A full-day streak bonus (×1.0 → up to ×1.5 at a 14-day streak). Rising thresholds tuned so that about 3 Major + 2 Minor habits a day reaches the summit in about 6 months.
-- Stack: Vite + React + TypeScript, `@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`, zustand (UI state), Dexie (data), vite-plugin-pwa, Vitest. Deploy on Vercel.
-
-## Realms → scenes (stacked on the Y axis, camera rises)
-1. **Mortal Valley**: golden dusk, a sect village of pagodas, waterfall, dark river (ref: wp2999266).
-2. **Qi Condensation**: blossom gorge, falling petals, turquoise pools, small bridges (wp7369727).
-3. **Foundation Establishment**: misty lake palace, arched bridge, glowing lanterns (wp9500213, wp9500173).
-4. **Golden Core**: karst pillars above a sea of clouds, cliff temples, a serpentine dragon flying past (wp6148290, maxresdefault, wp2999296).
-5. **Nascent Soul**: floating islands with waterfalls spilling into clouds (wp9500327).
-6. **Immortal Summit**: black-and-gold cosmic peak, eclipse ring, mirrored lake, embers (3.jpg).
+- **Habits removed entirely.** Typing is the only source of qi and progress.
+- **Progression:** 6 realms, each a key group with about 8 lessons plus a Tribulation test.
+  - Stars: 1–5 per lesson. 3 or more unlocks the next lesson.
+  - Passing the Tribulation (minimum WPM and accuracy) plays the existing breakthrough.
+  - Qi is a score that drives the aura. It no longer gates realms.
+- **Realm key groups:**
+  0. Home row (`asdf jkl;`, space)
+  1. Top row
+  2. Bottom row (`zxcvbnm,./`)
+  3. Shift, capitals, `'".?!-`
+  4. Number row
+  5. Symbols and full passages
+- **Tribulation targets (WPM / accuracy):** 15/90, 20/92, 24/93, 27/94, 30/94, 40/96. Passing the last one is the "Ascension" ending.
+- **Stars:**
+  - 1: lesson finished
+  - 2: accuracy ≥ 88%
+  - 3: accuracy ≥ 93% and WPM ≥ 0.7 × the lesson target
+  - 4: accuracy ≥ 96% and WPM ≥ target
+  - 5: accuracy ≥ 98% and WPM ≥ 1.25 × target
+- **Typing rules:**
+  - Stop on error, as in TypingClub: the cursor waits for the right key and the mistake counts against accuracy.
+  - WPM = (correct characters ÷ 5) ÷ minutes.
+  - Accuracy = correct keystrokes ÷ all keystrokes.
+  - QWERTY (US) only in v1.
+- **Ambition, in v1:**
+  - Per-key and per-letter-pair stats: hits, errors and time to press.
+  - Meridian map: a heat-coloured keyboard plus a 7-day trend of your weak-key error rate.
+  - Meditation: drills generated from your weakest keys and pairs.
+- **Layout:**
+  - You type over the live 3D world. The scene dims behind a glass text card, with an on-screen keyboard below (finger colours, next key glowing).
+  - Correct keys send qi sparks into the cultivator; mistakes make the aura flicker.
+  - The side panel becomes the realm's lesson list with stars.
+- **Content:**
+  - Generated drills: key patterns, then words from a bundled common-word list filtered to unlocked keys.
+  - About 60 original Xianxia passages from realm 3 up. No copied novel text.
+- **Kept from phase 1:** the 3D world, CameraRig, Atmosphere, CloudBands, the breakthrough cinematic and overlay, Dexie with JSON backup, the seenRealm "only rises" rule, the quality mode and the debug panel.
+- **Daily streak:** practising on consecutive days gives a qi bonus up to ×1.5. No decay, since realms are skill-gated.
+- **Phones:** touch-only devices show "Typing needs a physical keyboard". The world and stats still work there.
 
 ## Assumptions
-- Desktop-first visuals, with a lower-quality mode on phones (fewer particles, no postprocessing).
-- English UI, with optional Chinese realm names as decoration.
-- Public GitHub repo `Xianxia-Ascension` (🎮), with the wallpapers git-ignored.
+- The word list needs a permissive licence. Check one (e.g. an Unlicense/MIT frequency list) before bundling. If none is clearly licensed, build the list from word frequencies in public-domain Project Gutenberg texts.
+- Nobody has real habit data yet, so the DB moves to schema v2 and drops the habit tables without migrating them.
+- Full art for realms 3–6, PWA support and Vercel deploy remain a later phase. This plan reuses the realm drafts as they are.
 
-## Files (new Vite project in `Xianxia/`)
-- `src/data/db.ts`: Dexie schema (habits, logs, state) plus export/import.
-- `src/logic/cultivation.ts`: pure functions for qi from logs, streak multiplier, decay, current realm, and thresholds.
-- `src/logic/cultivation.test.ts`: Vitest tests for those rules.
-- `src/store.ts`: zustand UI state (current view realm, breakthrough pending).
-- `src/scene/World.tsx`: canvas, camera rig that rises between realms, cloud-lock layers.
-- `src/scene/realms/*.tsx`: one component per realm, built from shared parts.
-- `src/scene/parts/*.tsx`: Pillar, FloatingIsland, Pagoda, CloudSea, Waterfall, Particles (petals/embers/qi), Dragon (tube along a spline).
-- `src/scene/shaders/painterly.ts`: toon + fog + edge-noise material.
-- `src/scene/Breakthrough.tsx`: lightning, flash, and camera ascent sequence.
-- `src/ui/HabitPanel.tsx`, `QiBar.tsx`, `HabitEditor.tsx`, `Settings.tsx` (backup/restore): a glassy overlay on the scene.
-- `.gitignore` (includes `*.jpg` reference wallpapers), `AGENTS.md` (Verify: `pnpm test && pnpm tsc --noEmit`; Verify-full: `pnpm build`), README.
+## Files
+**Logic (pure, unit-tested)**
+- `src/logic/curriculum.ts` (new): realms, key groups, lesson definitions (id, realm, new keys, allowed keys, kind `drill | words | lore | tribulation`, WPM target, length), unlock rules, and `realmFromProgress()`.
+- `src/logic/typing.ts` (new): typing engine reducer. Input state + keystroke + timestamp → next state with cursor, errors and per-key timings. Stop-on-error.
+- `src/logic/scoring.ts` (new): WPM, accuracy, stars, qi and the streak multiplier.
+- `src/logic/textgen.ts` (new): seeded generators for patterns, filtered words and weak-key drills that only ever use allowed keys.
+- `src/logic/stats.ts` (new): merges session key/pair stats, ranks weakness (error rate and slowness, with a minimum sample size), and computes the 7-day trend.
+- `src/logic/cultivation.ts`, `cultivation.test.ts`: delete. Their tests are rewritten as `*.test.ts` next to the new modules. Keep `dates.ts`.
 
-## Steps (two phases, each shippable)
-**Phase 1: playable core**
-1. Scaffold Vite + React + TS + R3F, AGENTS.md, gitignore. Check: dev server shows an empty canvas.
-2. Write the cultivation logic and its tests. Check: Vitest passes for qi, streak, decay, realm and never-demote.
-3. Add the Dexie DB, habit CRUD, daily check-off and backup/restore. Check: habits survive a reload, and export→import round-trips.
-4. Build the world shell: stacked realms, rising camera, locked realms in cloud, and the painterly shader. Check: you can scroll between unlocked realms only.
-5. Build realms 1–2 in full, and realms 3–6 as blocked-out placeholders. Add the breakthrough cinematic. Check: a debug "add qi" triggers the breakthrough from 1→2.
+**Content**
+- `src/content/words.ts`: common lowercase words (about 3–5k) and where they came from.
+- `src/content/lore.ts`: original passages, tagged by realm.
 
-**Phase 2: the full ascent**
-6. Build realms 3–6 in full (lake palace, pillars + dragon, floating isles, cosmic summit).
-7. Add the PWA manifest/offline support, the phone quality mode, and ambient audio (optional, muted by default).
-8. Polish: ui-checker-agent at desktop and phone widths, reviewer-agent on the diff, then deploy to Vercel.
+**Data**
+- `src/data/db.ts` (rework to v2): tables `lessons` (best stars/WPM/accuracy, attempts), `sessions` (lessonId, date, WPM, accuracy, duration, qi, per-key and per-pair stats), `meta` (seenRealm). Backup format becomes version 2.
+- `src/data/useProgress.ts` (replaces `useCultivation.ts`): live progress plus the derived realm, qi and streak.
 
-## Outside check
-- Logic: the Vitest suite passes. A simulated 180 days of 3 Major + 2 Minor daily habits reaches realm 6 within 170–200 days, and a 7-day gap never lowers the realm.
-- Visual: ui-checker screenshots of each realm at 1440px and 390px, no console errors, about 50+ fps on desktop in Chrome's performance overlay.
-- Real use: the user logs habits for 2 weeks and reaches the first breakthrough.
+**UI**
+- New:
+  - `src/ui/TypingCard.tsx`: text line with the cursor, live WPM and accuracy, Esc to quit.
+  - `src/ui/Keyboard.tsx`: finger colours, next-key glow, and a heatmap mode.
+  - `src/ui/LessonPanel.tsx`: lessons and stars in the side panel.
+  - `src/ui/Results.tsx`: stars, numbers, retry or next.
+  - `src/ui/MeridianMap.tsx`: heatmap, trend line, and the button to start Meditation.
+- Delete `HabitPanel.tsx` and `HabitEditor.tsx`.
+- Update `Hud.tsx` (lessons x/8 and Tribulation status instead of the qi bar), `App.tsx`, `index.css` and `DebugPanel.tsx` ("pass lesson", "pass Tribulation").
+
+**Scene**
+- `src/store.ts`: add `spark()` and `flicker()` events plus a `typing` flag for dimming. Drop habit-only fields.
+- `src/scene/parts/Cultivator.tsx`: spark burst and error flicker.
+- `src/scene/parts/QiSparks.tsx` (new): pooled particles streaming into the figure.
+
+**Docs**
+- `AGENTS.md`, `README.md` (Project Overview), `context/ARCHITECTURE.md`, `context/BUILD_PLAN.md` and `context/PROGRESS_TRACKER.md`: rewrite for the typing purpose.
+
+## Steps
+0. Commit the phase 1 habit version as a baseline, with the gitmoji-commit skill. Check: `git log` shows it.
+1. Write the curriculum, typing engine, scoring, textgen and stats, with tests. Check: `pnpm test` passes. This includes: the engine waits on wrong keys; generated text only uses allowed keys; the star thresholds hold; weakness ranking prefers keys with high error rates once they have enough samples.
+2. Pick and licence-check the word list and write the lore passages. Check: every lore passage only uses its realm's allowed characters (enforced by a test).
+3. Move the DB to v2 and add `useProgress`, with backup v2. Check: the DB round-trip test passes and the realm comes from passed Tribulations.
+4. Build the typing UI: card, keyboard, lesson panel and results, replacing the habit UI. Check: in the browser you can complete lesson 1 by keyboard only and the stars save.
+5. Hook up the world: sparks and flicker, dimming while typing, and a passed Tribulation triggering the existing breakthrough. Check: the debug "pass Tribulation" plays the cinematic once.
+6. Add the meridian map and Meditation drills. Check: after a few sessions the heatmap shows your real weak keys, and Meditation text is heavy in them.
+7. Polish: phone notice, update docs, ui-checker-agent at desktop and phone widths, reviewer-agent on the diff, `pnpm build`.
+
+## Verification
+- `pnpm typecheck && pnpm test`: engine, scoring, textgen, stats, curriculum and lore are all covered.
+- Playwright (ui-checker-agent) at `?debug`, 1440×900:
+  - type lesson 1 by script;
+  - results show stars and WPM;
+  - the next lesson unlocks;
+  - "pass Tribulation" → cinematic → realm 2;
+  - no console errors.
+- Phone 390×844: the keyboard notice shows, and the world and the lesson list are readable.
+- Outside check: the user practises for a week and the meridian map's weak-key error rate goes down.

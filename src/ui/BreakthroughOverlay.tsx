@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { REALMS } from '../logic/cultivation'
+import { REALMS } from '../logic/curriculum'
 import { breakthroughTimeline, useUI } from '../store'
 
 type Phase = 'storm' | 'flash' | 'rise' | 'title'

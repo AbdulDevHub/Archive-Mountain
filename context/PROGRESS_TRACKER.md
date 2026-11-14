@@ -5,24 +5,28 @@
 > entry to the session log (most recent first). Collapse stale entries into "Earlier history" rather than deleting.
 
 ## Current state
-- Phase 1 done (not yet committed): Vite + React + R3F app runs with `pnpm dev`.
-- Cultivation rules + 18 Vitest tests pass (qi replay, streaks, weekly caps, decay, never-demote, 170–200 day summit pacing).
-- Dexie storage with habit add/edit/archive/delete, daily check-off, JSON backup/restore.
-- 3D world: 6 stacked realms, palette-blended sky/fog, cloud bands, camera rig (↑/↓, wheel, rail), cultivator aura tied to progress.
-- Realms 1 (Mortal Valley) and 2 (Qi Condensation) built in full; realms 3–6 blocked out in `src/scene/realms/UpperRealms.tsx`.
-- Breakthrough cinematic (storm → lightning → flash → rise → title card) verified end to end (~9 s).
-- Desktop ~50–57 fps in headless Chrome; no console errors (only R3F's THREE.Clock deprecation warning).
+- Ascension is a Xianxia touch-typing trainer (habit tracker removed; baseline kept in commit `e18510d`).
+- Course: 6 realms × 8 lessons + Tribulation, stars gate lessons, Tribulations gate realms and play the breakthrough.
+- Typing card over the live 3D world with finger-coloured keyboard, qi sparks per key, red aura flicker on mistakes.
+- Meridian map (per-key heatmap, weak keys/pairs, 7-day trend) and Meditation drills from weak keys.
+- 60 original lore passages (realms 4–6) and a hand-compiled word list; tests enforce allowed characters.
+- 26 Vitest tests pass; typecheck and build pass. Browser-verified: lesson 1 typed end to end, results and unlock, map flags deliberately missed keys, Meditation targets them, Tribulation → breakthrough → realm 2.
 
 ## In progress
-- Nothing active.
+- Nothing active (typing rework not yet committed).
 
 ## Next steps
-- Phase 2: full scenes for realms 3–6 (lake palace, pillars + dragon, floating isles with waterfalls, summit: eclipse framing, mirrored peak, better gold water glints).
-- Mortal Valley river glints read pale tan; push toward saturated gold.
-- First paint on phone takes 8+ s in headless emulation: profile geometry generation / shader compile, consider spreading realm builds across frames.
-- PWA (manifest + offline), ambient audio (muted by default), deploy to Vercel, README screenshot.
+- Passing the final (6th) Tribulation only shows "Ascend" on the results card; add a proper ascension ending.
+- Full art for realms 3–6 (lake palace, pillars + dragon, floating isles, summit eclipse framing); river glints in gold.
+- PWA (manifest + offline), optional ambient audio, deploy to Vercel, README screenshot.
+- Possible: non-QWERTY layouts, a "free practice" mode with custom text.
 
 ## Session log
-### 2026-11-14
-- Built phase 1. ui-checker passes found and fixed: pale water, black cloud band under the summit, debug "Next realm" under-filling qi, low-contrast labels, mobile overlaps. Reviewer found and fixed: seenRealm could drop (replaying cinematics), petals turning white after a quality switch, archiving rewriting past streaks (added `archivedAt`), GPU leaks on realm unmount.
-- Planned with /idea-quasar. Decisions: journey = your progress (higher realms locked in cloud); procedural stylized 3D (reference wallpapers are mood guides only, gitignored in `reference/`); local IndexedDB + JSON backup, no login; 6 realms, Minor 5 / Major 15 qi, streak bonus up to ×1.5, ~6 months to summit, decay never demotes.
+### 2026-11-14 (later)
+- Reworked purpose with /idea-quasar: typing trainer. Decisions: replace habits entirely; key-group realms with stars + Tribulation; per-key stats, meridian map and Meditation in v1; typing over the live world; generated drills + original lore.
+- Replaced `cultivation.ts` with curriculum/typing/scoring/textgen/stats/progress; Dexie schema v2 drops habit tables.
+- Fixed during browser checks: text never wrapped (non-breaking spaces), scroll snapped to whole lines, phone sheet overlaps.
+- Reviewer fixes: drills guarantee every new key appears; Esc right after finishing no longer drops/duplicates a session; AltGr allowed; held keys ignored; error rate = errors / positions; map trend uses physical keys; results keys arm once.
+
+### Earlier history
+- 2026-11-14: Phase 1 built a 3D habit tracker with procedural realms, breakthrough cinematic, Dexie storage + backup; ui-checker and reviewer fixes applied (water, clouds, contrast, seenRealm only rises, disposal of GPU resources).

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { REALMS } from '../logic/cultivation'
+import { REALMS } from '../logic/curriculum'
 import { useUI } from '../store'
 
 /** Vertical realm navigator (top = highest). Arrow keys / PageUp/Down and the mouse wheel also move. */
