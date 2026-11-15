@@ -1,0 +1,13 @@
+node_modules
+dist
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.vercel
+# Third-party mood references: never commit or ship
+reference/
+*.jpg
+!public/**/*.jpg
+.playwright-mcp/
+/*.png
