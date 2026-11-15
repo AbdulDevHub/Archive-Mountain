@@ -6,9 +6,10 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 
 ## Current state
 - One repo for everything: Web Mountain, University Mountain, Automation Mountain, Mobile Mountain, Case-Cobra and Modern-AliExpress were merged into Archive Mountain with full history (every commit keeps its author and date; 33 duplicate commits from an earlier Archive→Web move were dropped so nothing counts twice on the contribution graph).
-- Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 27 approved projects in four valleys: Tools, Design, Apps, Games.
+- Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 28 approved projects in four valleys: Tools, Design, Apps, Games.
 - New combined sites: the Effects Playground (`Effects/Playground/`, 26 effects), the AI Toolkit (`AI/AI Toolkit/`, hub + 7 tools) and the Apple Homepage (`Designs/Apple Homepage/`, Mac + iPhone pages, the iPhone page ported from WebGi to React Three Fiber).
 - Deploy: `build.sh` builds everything, then `Gallery/tools/assemble-site.mjs` copies only gallery projects into `_site/` (Netlify's publish dir).
+- Xianxia Ascension (`Websites/Xianxia Ascension/`, a 3D Xianxia touch-typing trainer, React Three Fiber + pnpm) joined via `git subtree add` with its full history; built by `build.sh` as `/projects/xianxia-ascension/` and shown in the Games valley. Its own rules live in its `AGENTS.md`.
 
 ## In progress
 - Netlify site `archive-mountain` now builds from this repo (publish `_site`).
@@ -16,6 +17,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - All 39 issues from the merged repos are transferred here (#33–#71, labels re-applied since transfers drop them). The owner deletes the 6 old repos by hand.
 
 ## Next steps
+- Optional: regenerate `Gallery/public/brand/og-image.png` and `Gallery/Screenshot.png` now the gallery has 28 projects (update the count in `Gallery/tools/og-image.py` first).
 - 3D Svelte Portfolio: its Prismic repo only has two starter pages and no `settings` document, so it can't render. It is set up to prerender statically under `/projects/3d-svelte-portfolio/`; it needs its content recreated (or moved into local files) before it can join Design Valley.
 - CareerFlow and Digital Hippo: deploy on Vercel from their folders once the owner provides env vars (CareerFlow: `DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth; Digital Hippo: Payload secret, MongoDB URL, Stripe, Resend), then add them to App Valley.
 - Video.js effect: build out more variations (issue #72).
@@ -24,6 +26,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-11-14 (Xianxia Ascension)**: Added the Xianxia typing trainer from its own repo with `git subtree add --prefix "Websites/Xianxia Ascension"` (7 commits kept), made its Vite base read `BASE_PATH`, added it to `build.sh` APPS and to the Games valley.
 - **2026-11-05 (consolidation)**: Grill session, then the merge. Decisions: one public repo; flat layout by type; the gallery keeps only projects the owner approved one by one ("quality over quantity"); effects and AI apps each become one site; 3D Apple + MacBook pages merged; Console Wars added; rebranded to Archive Mountain on the renamed Netlify site; issues transferred with all states, no extra labels; the owner deletes old repos manually. Cut from the gallery (still in the repo): Rename Files, Face Bomp, PWA Notes, DhikrForest, Skynet Eats, Drone Series, Scenic Forests, Momentum, Video Background Website, Glisten AI, Vuetify Image Gallery, Animated CSS Login Form, Ghost Eyes, Moving Squares, Animated Input Border, Magic Card, Shine Effect, Balloon Spawn, Filmverse, Job Board, Angular Webshop and all Chrome extensions.
 - **2026-11-05 (earlier, Web Mountain)**: Moved 15 Archive projects into Web Mountain, added App Valley, SEO, loader and hover-card fixes.
 - **2026-11-04 (Web Mountain)**: Built the 3D island gallery (Vite + TS + Three.js, daytime low-poly, radial valleys, side panel / bottom sheet).

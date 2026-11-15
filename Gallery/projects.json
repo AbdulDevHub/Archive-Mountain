@@ -329,5 +329,18 @@
     ],
     "href": "Websites/Flappy Bird/www/index.html",
     "image": "Websites/Flappy Bird/Screenshot.png"
+  },
+  {
+    "name": "Xianxia Ascension",
+    "category": "games",
+    "description": "Touch-typing trainer set in a 3D Xianxia world: master each key row to break through six realms",
+    "tags": [
+      "React",
+      "Three.js",
+      "TypeScript",
+      "Web Audio"
+    ],
+    "href": "/projects/xianxia-ascension/",
+    "image": "Websites/Xianxia Ascension/docs/screenshot.png"
   }
 ]

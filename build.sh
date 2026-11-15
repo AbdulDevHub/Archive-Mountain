@@ -42,6 +42,7 @@ APPS=(
   "3d-solar-portfolio|Designs/3D Solar Portfolio|dist|"
   "pay-card|Designs/Pay Card Component|build|"
   "sky-diving-parallax-cat|Effects/Sky Diving Parallax Cat|dist|"
+  "xianxia-ascension|Websites/Xianxia Ascension|dist|"
 )
 
 build_app() {
