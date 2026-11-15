@@ -25,13 +25,13 @@ export const PALETTES: Palette[] = [
   // 1 Qi Condensation: blossom gorge
   { skyTop: '#2b2f5a', horizon: '#e6d3ee', fog: '#a597c0', sun: '#fff1f7', sunDir: [0.3, 0.45, -1], light: '#ffe9f2', lightIntensity: 2.0, hemiSky: '#e8dcff', hemiGround: '#24302a', fogNear: 50, fogFar: 300, stars: 0, accent: '#f29ac2' },
   // 2 Foundation: misty lake palace
-  { skyTop: '#2f5a6b', horizon: '#cfe7ea', fog: '#9cc3c6', sun: '#f4fbff', sunDir: [0.1, 0.5, -1], light: '#e8f6ff', lightIntensity: 1.6, hemiSky: '#d5f0f2', hemiGround: '#20363a', fogNear: 40, fogFar: 260, stars: 0, accent: '#ffb35c' },
+  { skyTop: '#2f5a6b', horizon: '#cfe7ea', fog: '#9cc3c6', sun: '#f4fbff', sunDir: [0.1, 0.5, -1], light: '#e8f6ff', lightIntensity: 1.9, hemiSky: '#d5f0f2', hemiGround: '#20363a', fogNear: 70, fogFar: 360, stars: 0, accent: '#ffb35c' },
   // 3 Golden Core: pillars over a sea of clouds
   { skyTop: '#3d6fd1', horizon: '#dfeefb', fog: '#cfe2f5', sun: '#fffaf0', sunDir: [0.4, 0.6, -0.8], light: '#fff6e6', lightIntensity: 2.6, hemiSky: '#cfe6ff', hemiGround: '#3a4a5a', fogNear: 80, fogFar: 420, stars: 0, accent: '#e8b45a' },
   // 4 Nascent Soul: floating isles
   { skyTop: '#5a52c7', horizon: '#f1eefe', fog: '#e2ddfa', sun: '#ffffff', sunDir: [0.0, 0.7, -0.7], light: '#fbf7ff', lightIntensity: 2.6, hemiSky: '#ece8ff', hemiGround: '#5a5480', fogNear: 80, fogFar: 420, stars: 0, accent: '#9fe8ff' },
   // 5 Immortal Summit: black and gold
-  { skyTop: '#030205', horizon: '#3a1d08', fog: '#140b05', sun: '#ff9a2e', sunDir: [0.0, 0.42, -1], light: '#ffb060', lightIntensity: 1.6, hemiSky: '#5a3010', hemiGround: '#050302', fogNear: 60, fogFar: 380, stars: 1, accent: '#ff9a2e' },
+  { skyTop: '#030205', horizon: '#3a1d08', fog: '#140b05', sun: '#ff9a2e', sunDir: [0.0, 0.086, -1], light: '#ffb060', lightIntensity: 1.6, hemiSky: '#5a3010', hemiGround: '#050302', fogNear: 60, fogFar: 380, stars: 1, accent: '#ff9a2e' },
 ]
 
 export interface BlendedPalette {

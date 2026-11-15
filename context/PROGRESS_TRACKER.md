@@ -11,18 +11,26 @@
 - Meridian map (per-key heatmap, weak keys/pairs, 7-day trend) and Meditation drills from weak keys.
 - 60 original lore passages (realms 4–6) and a hand-compiled word list; tests enforce allowed characters.
 - Ascension ending: passing the final Tribulation plays a storm, gold sky, light pillar and rising cultivator, then an ending card with journey totals; plays once, relivable from the HUD chip.
+- All 6 realms have full procedural art: lake palace (terrace, towers, arched bridge, lotus lamps, boats, misty cliffs), Golden Core (cloud sea, temple + gate, rope bridges, dragon, cranes), floating isles (rocky islands, chains, stepping stones, waterfalls), summit (eclipse in a V of peaks, road of light, gates, dais + obelisks).
 - 28 Vitest tests pass; typecheck and build pass. Browser-verified: lesson 1 typed end to end, results and unlock, map flags deliberately missed keys, Meditation targets them, Tribulation → breakthrough → realm 2.
 
 ## In progress
-- Nothing active (ascension ending not yet committed).
+- Nothing active (realm art not yet committed).
 
 ## Next steps
-- Full art for realms 3–6 (lake palace, pillars + dragon, floating isles, summit eclipse framing); river glints in gold.
+- Gold river glints in Mortal Valley (left from the old art list).
+- Thin the dark cloud puffs near the top of each realm (CloudBands), which look heavy against soft fog.
 - PWA (manifest + offline), optional ambient audio, deploy to Vercel, README screenshot.
 - Possible: non-QWERTY layouts, a "free practice" mode with custom text.
-- Possible: a less cone-like cultivator model (reads as a mound at distance, most visible in the ascension rise).
+- Cultivator stays abstract (owner rule); improve readability only via silhouette, light and aura.
 
 ## Session log
+### 2026-11-14 (realm art 3–6)
+- Owner rule: human figures stay abstract (Islamic reasons); stylised creatures approved. Recorded in AGENTS.md.
+- Replaced `UpperRealms.tsx` with `Foundation`, `GoldenCore`, `NascentSoul`, `ImmortalSummit` (one file each) and new parts: `Instances`, `ArchBridge`, `Boat`, `LotusField`, `CloudSea` (fbm shader, cheap on low quality), `Dragon`, `Cranes`, `FloatingIsland`, `Chain`, `Gate`.
+- Palettes: lake fog thinned (70–360); summit sun moved behind the eclipse so the sky's glow forms the corona (eclipse parts ignore fog).
+- ui-checker fixes: lake mist lowered under the causeway and thinned; summit road glints smoothed; centre obelisk removed; bigger gates; brighter, larger dragon. Reviewer fixes: drifting-island trees move with their island; pillars keep clear of the dragon; cranes lifted above pillars; fewer per-frame allocations; lotus pads kept out of pavilions.
+
 ### 2026-11-14 (ascension ending)
 - Added the ending: `ASCENSION` timeline + `ascensionPhase()` / `activeStorm()` in `store.ts`; gold sky (`uGlory`), camera tilt, lifting and growing figure, `AscensionBeam`, eclipse flare, `AscensionOverlay` with `journeyFrom()` totals (tested). Meta `ascensionSeen`; HUD "Ascended · relive"; debug Ascend / Replay ascension; final Tribulation button says "Ascend", others "Break through".
 - Fixed: breakthrough flash never showed (container phase class `bt-flash` matched the flash rule; now `is-<phase>`). Slow drill property test given a 20 s timeout (was flaky at 5 s).

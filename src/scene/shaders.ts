@@ -150,3 +150,37 @@ export function createSkyMaterial() {
     fog: false,
   })
 }
+
+/** Rolling sea of clouds seen from above: drifting fbm billows, lit tops and shaded hollows, soft edges. */
+export function createCloudSeaMaterial(light: string, shadow: string, opacity = 1, low = false) {
+  return new THREE.ShaderMaterial({
+    uniforms: THREE.UniformsUtils.merge([
+      THREE.UniformsLib.fog,
+      { uTime: { value: 0 }, uOpacity: { value: opacity }, uLight: { value: new THREE.Color(light) }, uShadow: { value: new THREE.Color(shadow) } },
+    ]),
+    vertexShader: WORLD_VERTEX,
+    fragmentShader: /* glsl */ `
+      #include <fog_pars_fragment>
+      uniform float uTime; uniform float uOpacity; uniform vec3 uLight; uniform vec3 uShadow;
+      varying vec3 vWorld; varying vec2 vUv;
+      ${NOISE}
+      float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < ${low ? 3 : 5}; i++){ s += a*vnoise(p); p = p*2.03 + 7.1; a *= 0.5; } return s; }
+      void main(){
+        vec2 p = vWorld.xz * 0.018 + vec2(uTime*0.012, uTime*0.006);
+        ${low ? 'float f = fbm(p);' : 'float f = fbm(p + 0.6*vec2(fbm(p*0.7 + uTime*0.01), fbm(p*0.7 - 3.0)));'} // low quality: no domain warp, fewer octaves
+        // billow height: tops catch the light, hollows sink into shadow
+        vec3 col = mix(uShadow, uLight, smoothstep(0.28, 0.72, f));
+        col += 0.12 * smoothstep(0.62, 0.8, f);
+        float edge = 1.0 - smoothstep(0.38, 0.5, length(vUv - 0.5));
+        float a = smoothstep(0.18, 0.42, f) * edge * uOpacity;
+        gl_FragColor = vec4(col, a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    fog: true,
+  })
+}

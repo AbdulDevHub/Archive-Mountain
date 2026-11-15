@@ -24,7 +24,9 @@ Vite + React 19 + TypeScript · @react-three/fiber, @react-three/drei, @react-th
 - Dates are local `YYYY-MM-DD` strings (`src/logic/dates.ts`).
 - Typing input is a window `keydown` listener in `TypingCard`; it calls `useUI.spark()` / `flicker()` so the 3D cultivator reacts.
 - 3D art is procedural only (geometry + shaders in code). No downloaded models/textures without asking.
+- Human figures stay abstract and low-detail (no face, no realistic anatomy), for the owner's Islamic reasons; make the cultivator read through silhouette, light and aura. Stylised creatures are approved (the Golden Core dragon, cranes); keep them low-poly and simple.
 - Realm palettes/fog come from `src/scene/realms/palettes.ts`; check `useQuality()` before adding particles/postprocessing.
+- Realm scenes: one file per realm in `src/scene/realms/` (spot exported as `<realm>Spot`), built from reusable parts in `src/scene/parts/` (`Instances` for many static boxes in one draw call, `CloudSea`, `FloatingIsland`, `Dragon`, `Cranes`, `Gate`, `ArchBridge`, `Chain`, `Boat`, `LotusField`). The cultivator only appears in the realm you have reached.
 - Debug: `?debug` in the URL shows Pass lesson / Pass Tribulation / Ascend / Replay breakthrough / Replay ascension / Peek all / Reset all.
 - Cinematics (breakthrough, ascension) are driven by timelines in `src/store.ts`; scene parts read them per frame via `activeStorm()` / `ascensionPhase()`.
 
