@@ -4,8 +4,9 @@ import { Sparkles } from '@react-three/drei'
 import { createWaterfallMaterial, createWaterMaterial } from '../shaders'
 import { useQuality } from '../../store'
 
-export function Water({ position, size, deep, shallow, sky, opacity = 1 }: { position: [number, number, number]; size: [number, number]; deep: string; shallow: string; sky: string; opacity?: number }) {
-  const material = useMemo(() => createWaterMaterial(deep, shallow, sky, opacity), [deep, shallow, sky, opacity])
+/** Water plane. `glint` > 0 adds bright twinkling sparkles in `glintColor` (they bloom on high quality). */
+export function Water({ position, size, deep, shallow, sky, opacity = 1, glint = 0, glintColor }: { position: [number, number, number]; size: [number, number]; deep: string; shallow: string; sky: string; opacity?: number; glint?: number; glintColor?: string }) {
+  const material = useMemo(() => createWaterMaterial(deep, shallow, sky, opacity, glint, glintColor), [deep, shallow, sky, opacity, glint, glintColor])
   useFrame((s) => (material.uniforms.uTime.value = s.clock.elapsedTime))
   useEffect(() => () => material.dispose(), [material])
   return (

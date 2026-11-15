@@ -56,10 +56,10 @@ function roadMaterial() {
   })
 }
 
-/** Soft additive glow disc behind the eclipse. */
+/** Corona behind the eclipse: bright at the disc's edge, fading out wide, with slow faint streamers. */
 function haloMaterial() {
   return new THREE.ShaderMaterial({
-    uniforms: { uIntensity: { value: 1 }, uColor: { value: new THREE.Color('#ff9a2e') } },
+    uniforms: { uTime: { value: 0 }, uIntensity: { value: 1 }, uColor: { value: new THREE.Color('#ff9a2e') } },
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
@@ -69,12 +69,17 @@ function haloMaterial() {
       void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
     `,
     fragmentShader: /* glsl */ `
-      uniform float uIntensity; uniform vec3 uColor;
+      uniform float uTime; uniform float uIntensity; uniform vec3 uColor;
       varying vec2 vUv;
       void main(){
-        float r = length(vUv - 0.5) * 2.0;
-        float a = (pow(max(0.0, 1.0 - r), 3.0) + 0.6 * pow(max(0.0, 1.0 - r), 9.0)) * uIntensity;
-        gl_FragColor = vec4(uColor * a * 1.5, a);
+        vec2 p = vUv - 0.5;
+        float r = length(p) * 2.0;
+        // The plane is 6 disc radii wide, so the disc's edge sits at r = 1/3.
+        float d = max(0.0, r - 0.333);
+        float ang = atan(p.y, p.x);
+        float streak = 0.75 + 0.25 * sin(ang * 22.0 + sin(ang * 5.0 + uTime * 0.2) * 2.0);
+        float a = (exp(-d * 14.0) * 1.1 + exp(-d * 4.0) * 0.45 * streak) * smoothstep(1.0, 0.7, r) * uIntensity;
+        gl_FragColor = vec4(mix(uColor, vec3(1.0, 0.85, 0.55), exp(-d * 20.0)) * a * 1.4, a);
       }
     `,
   })
@@ -114,10 +119,11 @@ export function ImmortalSummit() {
     const e = ascensionElapsed()
     glory.current = e === null ? Math.max(0, glory.current - dt * 0.6) : ascensionPhase(e).glory
     const g = glory.current
-    ringMat.color.copy(ringBase).multiplyScalar(2 + g * 6)
+    ringMat.color.copy(ringBase).multiplyScalar(1.4 + g * 6)
     road.uniforms.uTime.value = state.clock.elapsedTime
     road.uniforms.uIntensity.value = 1 + g * 1.5
-    halo.uniforms.uIntensity.value = 1.7 + g * 1.4 + Math.sin(state.clock.elapsedTime * 0.6) * 0.06
+    halo.uniforms.uTime.value = state.clock.elapsedTime
+    halo.uniforms.uIntensity.value = 1.2 + g * 1.4 + Math.sin(state.clock.elapsedTime * 0.6) * 0.05
   })
 
   const { bands, blocks } = useMemo(() => {
@@ -149,7 +155,7 @@ export function ImmortalSummit() {
           <planeGeometry args={[ECLIPSE_R * 6, ECLIPSE_R * 6]} />
         </mesh>
         <mesh material={ringMat} position={[0, 0, -0.5]}>
-          <ringGeometry args={[ECLIPSE_R - 0.3, ECLIPSE_R + 1.6, 128]} />
+          <ringGeometry args={[ECLIPSE_R - 0.3, ECLIPSE_R + 0.9, 128]} />
         </mesh>
         <mesh material={dark}>
           <circleGeometry args={[ECLIPSE_R, 96]} />

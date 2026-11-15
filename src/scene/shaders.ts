@@ -24,7 +24,7 @@ void main(){
 }
 `
 
-export function createWaterMaterial(deep: string, shallow: string, sky: string, opacity = 1) {
+export function createWaterMaterial(deep: string, shallow: string, sky: string, opacity = 1, glint = 0, glintColor = '#ffd27a') {
   return new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.merge([
       THREE.UniformsLib.fog,
@@ -34,12 +34,15 @@ export function createWaterMaterial(deep: string, shallow: string, sky: string, 
         uShallow: { value: new THREE.Color(shallow) },
         uSky: { value: new THREE.Color(sky) },
         uOpacity: { value: opacity },
+        uGlint: { value: glint },
+        uGlintColor: { value: new THREE.Color(glintColor) },
       },
     ]),
     vertexShader: WORLD_VERTEX,
     fragmentShader: /* glsl */ `
       #include <fog_pars_fragment>
       uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSky; uniform float uOpacity;
+      uniform float uGlint; uniform vec3 uGlintColor;
       varying vec3 vWorld; varying vec2 vUv;
       ${NOISE}
       void main(){
@@ -51,6 +54,12 @@ export function createWaterMaterial(deep: string, shallow: string, sky: string, 
         vec3 col = mix(uDeep, uShallow, 0.25 + 0.35*vnoise(vWorld.xz*0.02));
         col = mix(col, uSky, fres*0.45);
         col += glint * 0.3 * uSky;
+        // optional bright sparkles (e.g. low sun on a river): small twinkling flecks, denser toward the horizon
+        if (uGlint > 0.0) {
+          float s = vnoise(vWorld.xz*vec2(2.2, 5.0) + vec2(uTime*0.7, -uTime*0.5)) * vnoise(vWorld.xz*vec2(3.6, 6.4) - vec2(uTime*0.6, uTime*0.4));
+          float sparkle = smoothstep(0.6, 0.7, s) * (0.3 + 0.7*fres);
+          col += uGlintColor * sparkle * uGlint;
+        }
         gl_FragColor = vec4(col, uOpacity);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

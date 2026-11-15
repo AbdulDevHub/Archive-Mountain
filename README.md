@@ -1,5 +1,7 @@
 # Xianxia Ascension: A 3D Cultivation Typing Trainer
 
+![Typing lesson 1 over the Mortal Valley: the glass text card and finger-coloured keyboard float above the 3D dusk valley](docs/screenshot.png)
+
 ## Project Overview
 
 Ascension teaches touch typing the way TypingClub does, one small group of keys at a time, but wraps it in a Xianxia cultivation journey. Every lesson is short: type the text, get scored on speed (words per minute) and accuracy, and earn up to five stars. Three stars open the next lesson.

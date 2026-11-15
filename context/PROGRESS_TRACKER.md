@@ -15,16 +15,18 @@
 - 28 Vitest tests pass; typecheck and build pass. Browser-verified: lesson 1 typed end to end, results and unlock, map flags deliberately missed keys, Meditation targets them, Tribulation → breakthrough → realm 2.
 
 ## In progress
-- Nothing active (realm art not yet committed).
+- Nothing active (polish pass not yet committed).
 
 ## Next steps
-- Gold river glints in Mortal Valley (left from the old art list).
-- Thin the dark cloud puffs near the top of each realm (CloudBands), which look heavy against soft fog.
-- PWA (manifest + offline), optional ambient audio, deploy to Vercel, README screenshot.
+- Plan: the repo will move into Archive Mountain as a showcase (a git subtree that keeps this history), so no PWA or own deploy.
 - Possible: non-QWERTY layouts, a "free practice" mode with custom text.
 - Cultivator stays abstract (owner rule); improve readability only via silhouette, light and aura.
 
 ## Session log
+### 2026-11-14 (polish)
+- Plan change: no PWA or own deploy; the repo will move into Archive Mountain as a subtree showcase.
+- Mortal Valley water gets fine twinkling gold glints (`Water` `glint` / `glintColor` props). Cloud puffs between realms are unlit and paler (no more dark undersides). Summit eclipse gets a wide soft corona with streamers. README shows `docs/screenshot.png` (lesson 1 over the valley).
+
 ### 2026-11-14 (realm art 3–6)
 - Owner rule: human figures stay abstract (Islamic reasons); stylised creatures approved. Recorded in AGENTS.md.
 - Replaced `UpperRealms.tsx` with `Foundation`, `GoldenCore`, `NascentSoul`, `ImmortalSummit` (one file each) and new parts: `Instances`, `ArchBridge`, `Boat`, `LotusField`, `CloudSea` (fbm shader, cheap on low quality), `Dragon`, `Cranes`, `FloatingIsland`, `Chain`, `Gate`.

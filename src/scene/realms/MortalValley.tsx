@@ -70,7 +70,7 @@ export function MortalValley() {
   return (
     <group>
       <Terrain width={300} depth={260} segments={low ? 90 : 160} height={valleyHeight} paint={paintValley} center={[0, -60]} />
-      <Water position={[0, -0.6, -60]} size={[300, 260]} deep="#1d2a2a" shallow="#4a5a4a" sky="#f7b768" />
+      <Water position={[0, -0.6, -60]} size={[300, 260]} deep="#1d2a2a" shallow="#4a5a4a" sky="#f7b768" glint={1.3} glintColor="#ffcf6a" />
 
       {/* great mountain and spires behind the village */}
       <Peak position={[20, -6, -210]} radius={70} height={120} seed={3} low="#3d3a2c" high="#8a7a55" top="#6d7a3a" scaleX={1.3} />

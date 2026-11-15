@@ -35,6 +35,7 @@ function cloudTexture(): string {
 /**
  * Cloud decks between realms (the camera flies through them) and a thick ceiling
  * above the highest unlocked realm that hides what is still locked.
+ * Unlit (basic) material: lit puffs showed only their dark undersides from below.
  */
 export function CloudBands() {
   const maxView = useUI((s) => s.maxView)
@@ -51,8 +52,9 @@ export function CloudBands() {
     if (i >= focus[0] - 1 && i <= focus[1]) bands.push(i)
   }
 
+  // Unlit puffs: lit ones showed only their dark undersides from below.
   return (
-    <Clouds material={THREE.MeshLambertMaterial} texture={texture} limit={low ? 260 : 700} frustumCulled={false}>
+    <Clouds material={THREE.MeshBasicMaterial} texture={texture} limit={low ? 260 : 700} frustumCulled={false}>
       {bands.map((i) => {
         const locked = i >= top
         const y = i * REALM_SPACING + REALM_SPACING * (locked ? 0.42 : 0.55)
@@ -70,7 +72,7 @@ export function CloudBands() {
             smallestVolume={0.4}
             color={color}
             fade={60}
-            opacity={locked ? 0.95 : 0.75}
+            opacity={locked ? 0.9 : 0.6}
             speed={0.08}
             growth={4}
           />
