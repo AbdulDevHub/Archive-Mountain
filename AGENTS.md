@@ -16,6 +16,7 @@ Vite + React 19 + TypeScript · @react-three/fiber, @react-three/drei, @react-th
 - Tests: `pnpm test` · Typecheck: `pnpm typecheck` · Build: `pnpm build`
 - Verify: pnpm typecheck && pnpm test
 - Verify-full: pnpm build
+- Home: this folder is `Websites/Xianxia Ascension` inside the Archive Mountain monorepo (git subtree). Its `build.sh` sets `BASE_PATH` for the subfolder deploy; keep asset URLs relative to `import.meta.env.BASE_URL` or Vite-managed. Commits there use the scope `(Xianxia Ascension)`.
 
 ## Conventions
 - Course rules are pure functions in `src/logic/` (curriculum, typing engine, scoring, textgen, stats, progress); change rules there + tests, nowhere else. Realm/qi/streak are always derived from stored lesson records and sessions.

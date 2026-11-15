@@ -20,11 +20,14 @@
 - Nothing active (sound, journeys and dragon not yet committed).
 
 ## Next steps
-- Plan: the repo will move into Archive Mountain as a showcase (a git subtree that keeps this history), so no PWA or own deploy.
+- Lives in Archive Mountain at `Websites/Xianxia Ascension` (added with git subtree, history kept); its `build.sh` builds it with `BASE_PATH=/projects/xianxia-ascension/` and the gallery shows it in the Games valley. No PWA or own deploy.
 - Possible: non-QWERTY layouts, a "free practice" mode with custom text.
 - Cultivator stays abstract (owner rule); improve readability only via silhouette, light and aura.
 
 ## Session log
+### 2026-11-14 (move to Archive Mountain)
+- Vite `base` reads `BASE_PATH` (via `globalThis`, no @types/node) so the app works from a subfolder; moved into Archive Mountain with `git subtree add`.
+
 ### 2026-11-14 (sound, journeys, dragon)
 - Owner asked for: ambience + sfx (no music); a much bigger dragon whose body arcs out of the clouds (head hidden); forward journeys for valley → gorge → lake (low glide through a misty pass), rising for the rest.
 - New `src/audio/` (engine, recipes + test, SoundDirector), `SoundButton`; `layout.ts` path model (+ test), `JourneyPass`, `useTravelSpan`; camera rig rewritten around `travel`; palettes / fog / clouds / mounting follow `cameraState.travel`. Valley mountain and gorge spire moved off the glide path; the valley floor opens toward the pass.
