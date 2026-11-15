@@ -2,7 +2,8 @@
  * Realms 2–5, blocked out (phase 1). Each already has its palette, layout and focal spot;
  * phase 2 replaces these with full scenes.
  */
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { Float, Sparkles } from '@react-three/drei'
 import { Peak, Pillar } from '../parts/Pillar'
 import { Lantern, Pagoda } from '../parts/Pagoda'
@@ -11,6 +12,7 @@ import { RoundTrees, Pines } from '../parts/Trees'
 import { Petals } from '../parts/Petals'
 import { toon } from '../materials'
 import { rng } from '../noise'
+import { ascensionElapsed, ascensionPhase } from '../../store'
 
 /** Realm 2: misty lake palace with lantern bridge. */
 export function Foundation() {
@@ -108,6 +110,13 @@ function Island({ grass, rock, scale = 1 }: { grass: ReturnType<typeof toon>; ro
 export function ImmortalSummit() {
   const ringMat = useMemo(() => toon('#ff9a2e', { emissive: '#ff9a2e', emissiveIntensity: 3, toneMapped: false }), [])
   const dark = toon('#050404')
+  // The eclipse's corona flares as the heavens open for the ascension.
+  const glory = useRef(0)
+  useFrame((_, dt) => {
+    const e = ascensionElapsed()
+    glory.current = e === null ? Math.max(0, glory.current - dt * 0.6) : ascensionPhase(e).glory
+    ringMat.emissiveIntensity = 3 + glory.current * 9
+  })
   return (
     <group>
       <Water position={[0, -2, -80]} size={[600, 400]} deep="#020101" shallow="#0d0603" sky="#c46a1c" />

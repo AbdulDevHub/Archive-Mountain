@@ -104,6 +104,7 @@ export function createSkyMaterial() {
       uSunDir: { value: new THREE.Vector3(0, 0.3, -1) },
       uStars: { value: 0 },
       uStorm: { value: 0 },
+      uGlory: { value: 0 },
       uTime: { value: 0 },
     },
     vertexShader: /* glsl */ `
@@ -116,7 +117,7 @@ export function createSkyMaterial() {
     `,
     fragmentShader: /* glsl */ `
       uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uBottom; uniform vec3 uSun; uniform vec3 uSunDir;
-      uniform float uStars; uniform float uStorm; uniform float uTime;
+      uniform float uStars; uniform float uStorm; uniform float uGlory; uniform float uTime;
       varying vec3 vDir;
       ${NOISE}
       void main(){
@@ -134,6 +135,10 @@ export function createSkyMaterial() {
           col += vec3(1.0, 0.85, 0.6) * star * uStars;
         }
         col = mix(col, col*vec3(0.25, 0.28, 0.4), uStorm);
+        // ascension: the heavens open in gold, brightest straight up
+        vec3 gold = mix(vec3(1.0, 0.62, 0.28), vec3(1.6, 1.3, 0.85), smoothstep(-0.1, 0.9, h));
+        col = mix(col, gold, uGlory * (0.55 + 0.45 * smoothstep(0.0, 1.0, h)));
+        col += vec3(1.4, 1.1, 0.7) * uGlory * pow(max(h, 0.0), 8.0);
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

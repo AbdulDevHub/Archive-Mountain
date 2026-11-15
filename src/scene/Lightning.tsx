@@ -1,8 +1,8 @@
-/** Tribulation lightning that strikes the cultivator during the storm phase of a breakthrough. */
+/** Tribulation lightning that strikes the cultivator during the storm phase of a breakthrough or the ascension. */
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { breakthroughTimeline, useUI } from '../store'
+import { activeStorm } from '../store'
 
 const MAX_POINTS = 28
 
@@ -34,16 +34,15 @@ export function Lightning({ target }: { target: THREE.Vector3 }) {
   const next = useRef(0)
 
   useFrame(() => {
-    const b = useUI.getState().breakthrough
+    const tl = activeStorm()
     const g = group.current
     if (!g || !flash.current) return
-    if (!b) {
+    if (!tl) {
       g.visible = false
       flash.current.intensity = 0
       return
     }
-    const tl = breakthroughTimeline(b.from, b.to)
-    const e = (performance.now() - b.startedAt) / 1000
+    const { e } = tl
     const active = e > tl.strikeAt - 0.5 && e < tl.stormEnd
     g.visible = active
     if (!active) {

@@ -32,7 +32,7 @@ describe('lesson text', () => {
         expect(missing, `${lesson.id} seed ${seed}`).toEqual([])
       }
     }
-  })
+  }, 20_000) // heavy by design: 60 seeds per drill
 
   it('drills lean on the new keys', () => {
     const lesson = LESSONS.find((l) => l.id === 'r1-l1')! // E and I

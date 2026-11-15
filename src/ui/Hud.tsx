@@ -4,7 +4,7 @@ import type { Progress } from '../logic/progress'
 const fmt = (n: number) => n.toLocaleString('en-US')
 
 /** Realm title, lesson mastery bar, Tribulation state and totals. */
-export function Hud({ progress, viewRealm }: { progress: Progress; viewRealm: number }) {
+export function Hud({ progress, viewRealm, onRelive }: { progress: Progress; viewRealm: number; onRelive: () => void }) {
   const realm = REALMS[viewRealm]
   const atCurrent = viewRealm === progress.realm
   const m = progress.mastered(viewRealm)
@@ -37,6 +37,11 @@ export function Hud({ progress, viewRealm }: { progress: Progress; viewRealm: nu
           </span>
           {progress.bestWpm > 0 && <span className="chip">Best {progress.bestWpm} wpm</span>}
           {progress.todayQi > 0 && <span className="chip chip-gold">+{progress.todayQi} today</span>}
+          {progress.ascended && (
+            <button className="chip chip-gold chip-btn" onClick={onRelive} title="Watch the ascension again">
+              Ascended · relive
+            </button>
+          )}
         </div>
       </div>
     </header>

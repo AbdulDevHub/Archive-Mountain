@@ -1,7 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useProgress } from './data/useProgress'
 import { getMeta, recordSession, setMeta } from './data/db'
-import { isUnlocked, lessonsInRealm, meditationLesson, type Lesson } from './logic/curriculum'
+import { isUnlocked, lessonsInRealm, MAX_REALM, meditationLesson, type Lesson } from './logic/curriculum'
+import { journeyFrom } from './logic/progress'
 import { lessonText } from './logic/textgen'
 import { accuracy, passes, qiFor, stars, wpm } from './logic/scoring'
 import type { TypingState } from './logic/typing'
@@ -11,6 +12,7 @@ import { LessonPanel } from './ui/LessonPanel'
 import { RealmRail } from './ui/RealmRail'
 import { Settings } from './ui/Settings'
 import { BreakthroughOverlay } from './ui/BreakthroughOverlay'
+import { AscensionOverlay } from './ui/AscensionOverlay'
 import { DebugPanel } from './ui/DebugPanel'
 import { TypingCard } from './ui/TypingCard'
 import { Results, type LessonResult } from './ui/Results'
@@ -28,6 +30,10 @@ interface Active {
 export default function App() {
   const { records, sessions, today, progress, ready } = useProgress()
   const [seen, setSeen] = useState<number | null>(null)
+  /** Whether the ascension ending has been watched (it plays once, after the final Tribulation). */
+  const [ascSeen, setAscSeen] = useState<boolean | null>(null)
+  // Guards against a re-trigger in the render between closing the card and `ascSeen` updating.
+  const ascPlayed = useRef(false)
   const [settings, setSettings] = useState(false)
   const [map, setMap] = useState(false)
   const [panelOpen, setPanelOpen] = useState(false)
@@ -35,10 +41,12 @@ export default function App() {
   const [result, setResult] = useState<{ lesson: Lesson; result: LessonResult } | null>(null)
   const viewRealm = useUI((s) => s.viewRealm)
   const breakthrough = useUI((s) => s.breakthrough)
+  const ascension = useUI((s) => s.ascension)
   const placed = useRef(false)
 
   useEffect(() => {
     getMeta<number>('seenRealm', -1).then(setSeen)
+    getMeta<boolean>('ascensionSeen', false).then(setAscSeen)
   }, [])
 
   // Sync the world with the reached realm; play a breakthrough when it rose since last seen.
@@ -46,7 +54,7 @@ export default function App() {
   useEffect(() => {
     if (!ready || seen === null || active || result) return
     const ui = useUI.getState()
-    if (ui.breakthrough) return
+    if (ui.breakthrough || ui.ascension) return
     if (progress.realm > seen && seen >= 0) {
       ui.setMaxView(seen)
       ui.startBreakthrough(seen, progress.realm)
@@ -67,6 +75,30 @@ export default function App() {
       useUI.setState({ cultivatorRealm: reached })
     }
   }, [ready, seen, progress.realm, active, result])
+
+  // The ending plays once the final Tribulation is passed and its results card is closed,
+  // after any breakthrough into the summit has finished.
+  useEffect(() => {
+    if (!ready || ascSeen !== false || !progress.ascended || seen !== MAX_REALM) return
+    if (active || result || map || settings || breakthrough || ascension || ascPlayed.current) return
+    ascPlayed.current = true
+    useUI.getState().startAscension()
+  }, [ready, ascSeen, progress.ascended, seen, active, result, map, settings, breakthrough, ascension])
+
+  const journey = useMemo(() => journeyFrom(records, sessions), [records, sessions])
+
+  // Debug "Replay ascension" re-arms the automatic play.
+  const onAscensionSeen = useCallback((seen: boolean) => {
+    if (!seen) ascPlayed.current = false
+    setAscSeen(seen)
+  }, [])
+
+  const closeAscension = useCallback(() => {
+    ascPlayed.current = true
+    setMeta('ascensionSeen', true)
+    setAscSeen(true)
+    useUI.getState().endAscension()
+  }, [])
 
   useEffect(() => {
     const m = progress.mastered(progress.realm)
@@ -149,8 +181,8 @@ export default function App() {
       </Suspense>
 
       {ready && (
-        <div className={`overlay${breakthrough ? ' hidden' : ''}`}>
-          <Hud progress={progress} viewRealm={viewRealm} />
+        <div className={`overlay${breakthrough || ascension ? ' hidden' : ''}`}>
+          <Hud progress={progress} viewRealm={viewRealm} onRelive={() => useUI.getState().startAscension()} />
           <RealmRail />
           <LessonPanel realm={viewRealm} records={records} progress={progress} open={panelOpen} onToggleOpen={() => setPanelOpen((o) => !o)} onStart={start} onMeditate={meditate} onMap={() => setMap(true)} />
           <button className="icon-btn settings-btn" onClick={() => setSettings(true)} aria-label="Settings">
@@ -160,7 +192,7 @@ export default function App() {
             </svg>
           </button>
           <p className="hint">↑ ↓ or mouse wheel to travel between realms</p>
-          {DEBUG && <DebugPanel progress={progress} records={records} today={today} onSeen={setSeen} />}
+          {DEBUG && <DebugPanel progress={progress} records={records} today={today} onSeen={setSeen} onAscensionSeen={onAscensionSeen} />}
         </div>
       )}
 
@@ -177,6 +209,7 @@ export default function App() {
       {map && <MeridianMap sessions={sessions} today={today} allowed={meditationLesson(progress.realm).allowed} onMeditate={meditate} onClose={() => setMap(false)} />}
 
       <BreakthroughOverlay onDone={onBreakthroughDone} />
+      <AscensionOverlay journey={journey} onClose={closeAscension} />
       {settings && <Settings onClose={() => setSettings(false)} />}
     </div>
   )

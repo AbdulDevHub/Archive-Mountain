@@ -9,6 +9,8 @@ import { CameraRig } from './CameraRig'
 import { CloudBands } from './parts/CloudBands'
 import { Cultivator } from './parts/Cultivator'
 import { QiSparks } from './parts/QiSparks'
+import { AscensionBeam } from './parts/AscensionBeam'
+import { MAX_REALM } from '../logic/curriculum'
 import { Lightning } from './Lightning'
 import { REALM_SCENES } from './realms'
 import { realmY } from './layout'
@@ -47,6 +49,7 @@ function Realms() {
       <group position={[0, realmY(cultivatorRealm), 0]}>
         <Cultivator position={spot} accent={REALM_SCENES[cultivatorRealm].accent} />
         <QiSparks target={spot} color={REALM_SCENES[cultivatorRealm].accent} />
+        {cultivatorRealm === MAX_REALM && <AscensionBeam position={spot} />}
       </group>
       <Lightning target={strikeTarget} />
     </>

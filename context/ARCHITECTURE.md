@@ -44,13 +44,22 @@ React UI (src/ui/*)  ──spark/flicker/typing──►  zustand store  ──�
 ## Schema (Dexie `ascension`, v2)
 - `lessons`: `id` (lesson id) → bestStars, bestWpm, bestAcc, attempts, passed.
 - `sessions`: `id, date, lessonId` + realm, wpm, acc, chars, durationMs, stars, qi, passed, keys, pairs.
-- `meta`: `seenRealm` (last realm whose breakthrough played; only ever rises).
+- `meta`: `seenRealm` (last realm whose breakthrough played; only ever rises), `ascensionSeen` (the ending has been watched).
 - v1 habit tables are dropped on upgrade. Backup JSON = `{ app, version: 2, lessons, sessions, meta }`;
   restoring reloads the page.
 
 ## Breakthrough
 - Reached realm > `seenRealm` → cinematic (held while a lesson or its results are open), then set `seenRealm`.
   The world uses `max(seenRealm, realm)`.
+
+## Ascension (ending)
+- Passing the final Tribulation sets `ascended` (realm stays 5). Once its results card closes, `seenRealm` is 5 and no breakthrough,
+  map or settings is open, and `ascensionSeen` is false, `App` calls `startAscension()`.
+- `ASCENSION` in `store.ts` is the timeline: storm (shared with breakthroughs via `activeStorm()`), flash, golden beam, lift, card.
+  `ascensionPhase(e)` gives 0..1 beam/lift/glory values read per frame by `Atmosphere` (gold sky, `uGlory`), `CameraRig` (tilt up),
+  `Cultivator` (figure floats up), `AscensionBeam` and the summit eclipse ring. All ease back after the card closes.
+- `AscensionOverlay` shows the captions, then the ending card with `journeyFrom(records, sessions)` totals. Closing sets `ascensionSeen`;
+  the HUD chip "Ascended · relive" replays it.
 
 ## 3D world (src/scene)
 - Realms stacked on Y: realm i at `y = i * REALM_SPACING`; only view±1 is mounted; cloud ceiling above the highest unlocked realm.

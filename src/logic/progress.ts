@@ -1,5 +1,5 @@
 /** Overall progress derived from lesson records and sessions (nothing derived is stored). */
-import { lessonsInRealm, realmFromRecords, tribulationOf, UNLOCK_STARS, type Lesson, type LessonRecord, type Records } from './curriculum'
+import { lessonsInRealm, MAX_REALM, realmFromRecords, REALMS, tribulationOf, UNLOCK_STARS, type Lesson, type LessonRecord, type Records } from './curriculum'
 import type { DateKey } from './dates'
 import { streakFor, streakMultiplier } from './scoring'
 import type { StatMap } from './typing'
@@ -76,5 +76,40 @@ export function applySession(prev: LessonRecord | undefined, lesson: Lesson, s: 
     bestAcc: Math.max(prev?.bestAcc ?? 0, s.acc),
     attempts: (prev?.attempts ?? 0) + 1,
     passed: (prev?.passed ?? false) || s.passed,
+  }
+}
+
+export interface Journey {
+  /** Lessons, Tribulations and Meditations finished. */
+  sessions: number
+  /** Correct characters typed in all of them. */
+  chars: number
+  minutes: number
+  /** Distinct days with practice. */
+  days: number
+  firstDate: DateKey | null
+  /** Lessons (not Tribulations) at 5 stars, out of all lessons. */
+  perfect: { done: number; total: number }
+  bestWpm: number
+  /** The final Tribulation's best attempt, once passed. */
+  final: { wpm: number; acc: number } | null
+}
+
+/** Totals for the ascension ending card. */
+export function journeyFrom(records: Records, sessions: Session[]): Journey {
+  const lessons = REALMS.flatMap((r) => lessonsInRealm(r.index)).filter((l) => l.kind !== 'tribulation')
+  const finalId = tribulationOf(MAX_REALM).id
+  const finals = sessions.filter((s) => s.lessonId === finalId && s.passed)
+  const best = finals.reduce<Session | null>((a, s) => (!a || s.wpm > a.wpm ? s : a), null)
+  const dates = [...new Set(sessions.map((s) => s.date))].sort()
+  return {
+    sessions: sessions.length,
+    chars: sessions.reduce((a, s) => a + s.chars, 0),
+    minutes: Math.round(sessions.reduce((a, s) => a + s.durationMs, 0) / 60000),
+    days: dates.length,
+    firstDate: dates[0] ?? null,
+    perfect: { done: lessons.filter((l) => (records.get(l.id)?.bestStars ?? 0) >= 5).length, total: lessons.length },
+    bestWpm: Math.round(Math.max(0, ...sessions.filter((s) => s.lessonId !== 'meditation').map((s) => s.wpm))),
+    final: best ? { wpm: best.wpm, acc: best.acc } : null,
   }
 }

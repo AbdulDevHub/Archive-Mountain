@@ -31,7 +31,7 @@ export function BreakthroughOverlay({ onDone }: { onDone: (to: number) => void }
   if (!b) return null
   const realm = REALMS[b.to]
   return (
-    <div className={`bt bt-${phase}`} aria-live="assertive">
+    <div className={`bt is-${phase}`} aria-live="assertive">
       <div className="bt-flash" />
       {phase === 'storm' && <p className="bt-caption">The heavens answer. Tribulation lightning gathers…</p>}
       {phase === 'title' && (

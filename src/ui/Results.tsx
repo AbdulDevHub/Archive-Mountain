@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Lesson } from '../logic/curriculum'
-import { UNLOCK_STARS } from '../logic/curriculum'
+import { MAX_REALM, UNLOCK_STARS } from '../logic/curriculum'
 
 export interface LessonResult {
   wpm: number
@@ -104,7 +104,7 @@ export function Results({ lesson, result, canNext, onNext, onRetry, onClose }: {
         </button>
         {canNext && (
           <button className="btn gold" onClick={onNext} autoFocus>
-            {trib && result.passed ? 'Ascend' : 'Next'} <kbd>Enter</kbd>
+            {trib && result.passed ? (lesson.realm === MAX_REALM ? 'Ascend' : 'Break through') : 'Next'} <kbd>Enter</kbd>
           </button>
         )}
       </div>

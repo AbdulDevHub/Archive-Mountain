@@ -25,7 +25,8 @@ Vite + React 19 + TypeScript · @react-three/fiber, @react-three/drei, @react-th
 - Typing input is a window `keydown` listener in `TypingCard`; it calls `useUI.spark()` / `flicker()` so the 3D cultivator reacts.
 - 3D art is procedural only (geometry + shaders in code). No downloaded models/textures without asking.
 - Realm palettes/fog come from `src/scene/realms/palettes.ts`; check `useQuality()` before adding particles/postprocessing.
-- Debug: `?debug` in the URL shows Pass lesson / Pass Tribulation / Replay breakthrough / Peek all / Reset all.
+- Debug: `?debug` in the URL shows Pass lesson / Pass Tribulation / Ascend / Replay breakthrough / Replay ascension / Peek all / Reset all.
+- Cinematics (breakthrough, ascension) are driven by timelines in `src/store.ts`; scene parts read them per frame via `activeStorm()` / `ascensionPhase()`.
 
 ## Boundaries
 - `reference/` holds third-party wallpapers used only as mood guides. Gitignored; never import, ship or commit them.

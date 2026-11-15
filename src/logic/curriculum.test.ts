@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isUnlocked, LESSONS, lessonsInRealm, nextLesson, realmFromRecords, REALMS, type LessonRecord } from './curriculum'
-import { toRecords, progressFrom, applySession, type Session } from './progress'
+import { toRecords, progressFrom, applySession, journeyFrom, type Session } from './progress'
 import { passes, stars, streakFor, streakMultiplier } from './scoring'
 import { LORE } from '../content/lore'
 
@@ -87,6 +87,22 @@ describe('progress', () => {
     let r = applySession(undefined, l, { wpm: 16, acc: 0.95, stars: 3, passed: true })
     r = applySession(r, l, { wpm: 12, acc: 0.9, stars: 2, passed: false })
     expect(r).toMatchObject({ bestStars: 3, bestWpm: 16, attempts: 2, passed: true })
+  })
+
+  it('sums the journey for the ascension card', () => {
+    const records = toRecords([rec('r0-l1', 5), rec('r0-l2', 4), rec('r5-trib', 5, true)])
+    const final = (wpm: number, passed: boolean): Session => ({ ...session('r5-trib', '2026-04-10', 50), wpm, acc: 0.97, passed })
+    const j = journeyFrom(records, [session('r0-l1', '2026-03-01', 10), session('r0-l1', '2026-03-01', 10), final(44, true), final(52, false), final(41, true), { ...session('meditation', '2026-04-11', 5), wpm: 90 }])
+    expect(j.sessions).toBe(6)
+    expect(j.chars).toBe(960)
+    expect(j.minutes).toBe(6)
+    expect(j.days).toBe(3)
+    expect(j.firstDate).toBe('2026-03-01')
+    expect(j.perfect).toEqual({ done: 1, total: 48 })
+    // Meditation speeds don't count; the final Tribulation reports its best passed attempt.
+    expect(j.bestWpm).toBe(52)
+    expect(j.final).toEqual({ wpm: 44, acc: 0.97 })
+    expect(journeyFrom(toRecords([]), []).final).toBeNull()
   })
 })
 

@@ -10,18 +10,24 @@
 - Typing card over the live 3D world with finger-coloured keyboard, qi sparks per key, red aura flicker on mistakes.
 - Meridian map (per-key heatmap, weak keys/pairs, 7-day trend) and Meditation drills from weak keys.
 - 60 original lore passages (realms 4–6) and a hand-compiled word list; tests enforce allowed characters.
-- 26 Vitest tests pass; typecheck and build pass. Browser-verified: lesson 1 typed end to end, results and unlock, map flags deliberately missed keys, Meditation targets them, Tribulation → breakthrough → realm 2.
+- Ascension ending: passing the final Tribulation plays a storm, gold sky, light pillar and rising cultivator, then an ending card with journey totals; plays once, relivable from the HUD chip.
+- 28 Vitest tests pass; typecheck and build pass. Browser-verified: lesson 1 typed end to end, results and unlock, map flags deliberately missed keys, Meditation targets them, Tribulation → breakthrough → realm 2.
 
 ## In progress
-- Nothing active (typing rework not yet committed).
+- Nothing active (ascension ending not yet committed).
 
 ## Next steps
-- Passing the final (6th) Tribulation only shows "Ascend" on the results card; add a proper ascension ending.
 - Full art for realms 3–6 (lake palace, pillars + dragon, floating isles, summit eclipse framing); river glints in gold.
 - PWA (manifest + offline), optional ambient audio, deploy to Vercel, README screenshot.
 - Possible: non-QWERTY layouts, a "free practice" mode with custom text.
+- Possible: a less cone-like cultivator model (reads as a mound at distance, most visible in the ascension rise).
 
 ## Session log
+### 2026-11-14 (ascension ending)
+- Added the ending: `ASCENSION` timeline + `ascensionPhase()` / `activeStorm()` in `store.ts`; gold sky (`uGlory`), camera tilt, lifting and growing figure, `AscensionBeam`, eclipse flare, `AscensionOverlay` with `journeyFrom()` totals (tested). Meta `ascensionSeen`; HUD "Ascended · relive"; debug Ascend / Replay ascension; final Tribulation button says "Ascend", others "Break through".
+- Fixed: breakthrough flash never showed (container phase class `bt-flash` matched the flash rule; now `is-<phase>`). Slow drill property test given a 20 s timeout (was flaky at 5 s).
+- Reviewer fixes: no replay right after closing, no stale card flash on replay, camera push eases back, beam disposes materials and skips the outer layer on low quality, close button armed like the keys. ui-checker fixes: soft beam edges, gap around the figure, soft ground glow, caption on a dark pill, beam and aura dim behind the card, debug Ascend no longer plays breakthroughs.
+
 ### 2026-11-14 (later)
 - Reworked purpose with /idea-quasar: typing trainer. Decisions: replace habits entirely; key-group realms with stars + Tribulation; per-key stats, meridian map and Meditation in v1; typing over the live world; generated drills + original lore.
 - Replaced `cultivation.ts` with curriculum/typing/scoring/textgen/stats/progress; Dexie schema v2 drops habit tables.
