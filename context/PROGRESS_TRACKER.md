@@ -12,10 +12,12 @@
 - 60 original lore passages (realms 4–6) and a hand-compiled word list; tests enforce allowed characters.
 - Ascension ending: passing the final Tribulation plays a storm, gold sky, light pillar and rising cultivator, then an ending card with journey totals; plays once, relivable from the HUD chip.
 - All 6 realms have full procedural art: lake palace (terrace, towers, arched bridge, lotus lamps, boats, misty cliffs), Golden Core (cloud sea, temple + gate, rope bridges, dragon, cranes), floating isles (rocky islands, chains, stepping stones, waterfalls), summit (eclipse in a V of peaks, road of light, gates, dais + obelisks).
+- Realm path: valley → gorge → lake are reached by a low forward glide through a misty pass with a gate; lake → pillars → isles → summit by rising through cloud. Golden Core has a colossal headless cloud dragon arching through the cloud sea.
+- Procedural sound (no files): per-realm ambience and typing/lesson/cinematic effects; mute button + Settings section.
 - 28 Vitest tests pass; typecheck and build pass. Browser-verified: lesson 1 typed end to end, results and unlock, map flags deliberately missed keys, Meditation targets them, Tribulation → breakthrough → realm 2.
 
 ## In progress
-- Nothing active (polish pass not yet committed).
+- Nothing active (sound, journeys and dragon not yet committed).
 
 ## Next steps
 - Plan: the repo will move into Archive Mountain as a showcase (a git subtree that keeps this history), so no PWA or own deploy.
@@ -23,6 +25,11 @@
 - Cultivator stays abstract (owner rule); improve readability only via silhouette, light and aura.
 
 ## Session log
+### 2026-11-14 (sound, journeys, dragon)
+- Owner asked for: ambience + sfx (no music); a much bigger dragon whose body arcs out of the clouds (head hidden); forward journeys for valley → gorge → lake (low glide through a misty pass), rising for the rest.
+- New `src/audio/` (engine, recipes + test, SoundDirector), `SoundButton`; `layout.ts` path model (+ test), `JourneyPass`, `useTravelSpan`; camera rig rewritten around `travel`; palettes / fog / clouds / mounting follow `cameraState.travel`. Valley mountain and gorge spire moved off the glide path; the valley floor opens toward the pass.
+- Reviewer fixes: camera spring critically damped and clamped (an overshoot below realm 0 could crash mounting), span hysteresis and seeded from the saved realm, wind gusts actually applied, audio pauses in hidden tabs, first keystroke audible, dragon fin material cached.
+
 ### 2026-11-14 (polish)
 - Plan change: no PWA or own deploy; the repo will move into Archive Mountain as a subtree showcase.
 - Mortal Valley water gets fine twinkling gold glints (`Water` `glint` / `glintColor` props). Cloud puffs between realms are unlit and paler (no more dark undersides). Summit eclipse gets a wide soft corona with streamers. README shows `docs/screenshot.png` (lesson 1 over the valley).

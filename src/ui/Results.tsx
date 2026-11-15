@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { Lesson } from '../logic/curriculum'
 import { MAX_REALM, UNLOCK_STARS } from '../logic/curriculum'
+import { sound } from '../audio/engine'
 
 export interface LessonResult {
   wpm: number
@@ -43,6 +44,10 @@ export function Results({ lesson, result, canNext, onNext, onRetry, onClose }: {
 
   const trib = lesson.kind === 'tribulation'
   const meditation = lesson.kind === 'meditation'
+  // A rising pip for each star as it pops in (once per card).
+  useEffect(() => {
+    if (!meditation) sound.stars(result.stars)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const headline = trib
     ? result.passed
       ? 'Tribulation passed'

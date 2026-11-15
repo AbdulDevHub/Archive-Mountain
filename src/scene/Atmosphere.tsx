@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { createBlended, paletteAt } from './realms/palettes'
 import { createSkyMaterial } from './shaders'
 import { activeStorm, ascensionElapsed, ascensionPhase, useUI } from '../store'
+import { cameraState, travelMist } from './layout'
 import { smoothstep } from './noise'
 
 export function Atmosphere() {
@@ -27,7 +28,9 @@ export function Atmosphere() {
 
   useFrame((state, dt) => {
     const cam = state.camera
-    const p = paletteAt(cam.position.y - 20, blended)
+    const p = paletteAt(cameraState.travel, blended)
+    // Forward journeys pass through a mountain mist that thickens halfway.
+    const mist = travelMist(cameraState.travel)
     const ui = useUI.getState()
     const { typing } = ui
     // While typing, haze closes in a little so the text card reads clearly.
@@ -43,13 +46,19 @@ export function Atmosphere() {
 
     fog.color.copy(p.fog).lerp(stormDark, storm * 0.75)
     if (g > 0) fog.color.lerp(goldFog, g * 0.6)
+    if (mist > 0) fog.color.lerp(p.horizon, mist * 0.45)
     const thin = 1 - focus.current * 0.3
-    fog.near = p.fogNear * thin * (1 - storm * 0.5)
-    fog.far = p.fogFar * thin * (1 - storm * 0.4)
+    fog.near = p.fogNear * thin * (1 - storm * 0.5) * (1 - mist * 0.75)
+    fog.far = THREE.MathUtils.lerp(p.fogFar * thin * (1 - storm * 0.4), 150, mist)
 
     const u = sky.uniforms
     u.uTop.value.copy(p.skyTop)
     u.uHorizon.value.copy(p.horizon).lerp(p.fog, focus.current * 0.3)
+    if (mist > 0) {
+      // the whole sky sinks into the mist mid-journey
+      u.uHorizon.value.lerp(fog.color, mist)
+      u.uTop.value.lerp(fog.color, mist * 0.75)
+    }
     u.uBottom.value.copy(fog.color)
     u.uSun.value.copy(p.sun)
     u.uSunDir.value.copy(p.sunDir)

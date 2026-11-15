@@ -2,8 +2,9 @@ import { useRef, useState } from 'react'
 import { exportBackup, importBackup, parseBackup, type Backup } from '../data/db'
 import { toKey } from '../logic/dates'
 import { useUI } from '../store'
+import { SoundSettings } from './SoundButton'
 
-/** Backup / restore and quality toggle. */
+/** Backup / restore, sound and quality. */
 export function Settings({ onClose }: { onClose: () => void }) {
   const file = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<Backup | null>(null)
@@ -77,6 +78,8 @@ export function Settings({ onClose }: { onClose: () => void }) {
             </p>
           )}
         </section>
+
+        <SoundSettings />
 
         <section>
           <h3>Graphics</h3>

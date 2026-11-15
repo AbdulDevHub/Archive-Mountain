@@ -14,6 +14,8 @@ import { Settings } from './ui/Settings'
 import { BreakthroughOverlay } from './ui/BreakthroughOverlay'
 import { AscensionOverlay } from './ui/AscensionOverlay'
 import { DebugPanel } from './ui/DebugPanel'
+import { SoundButton } from './ui/SoundButton'
+import { SoundDirector } from './audio/SoundDirector'
 import { TypingCard } from './ui/TypingCard'
 import { Results, type LessonResult } from './ui/Results'
 import { MeridianMap, weakFrom } from './ui/MeridianMap'
@@ -185,6 +187,7 @@ export default function App() {
           <Hud progress={progress} viewRealm={viewRealm} onRelive={() => useUI.getState().startAscension()} />
           <RealmRail />
           <LessonPanel realm={viewRealm} records={records} progress={progress} open={panelOpen} onToggleOpen={() => setPanelOpen((o) => !o)} onStart={start} onMeditate={meditate} onMap={() => setMap(true)} />
+          <SoundButton />
           <button className="icon-btn settings-btn" onClick={() => setSettings(true)} aria-label="Settings">
             <svg viewBox="0 0 24 24" aria-hidden>
               <circle cx="12" cy="12" r="3.2" />
@@ -208,6 +211,7 @@ export default function App() {
       )}
       {map && <MeridianMap sessions={sessions} today={today} allowed={meditationLesson(progress.realm).allowed} onMeditate={meditate} onClose={() => setMap(false)} />}
 
+      <SoundDirector />
       <BreakthroughOverlay onDone={onBreakthroughDone} />
       <AscensionOverlay journey={journey} onClose={closeAscension} />
       {settings && <Settings onClose={() => setSettings(false)} />}

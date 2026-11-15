@@ -1,12 +1,13 @@
 /**
- * A stylised serpent dragon that winds around a pillar on a closed, wavy loop, chasing a glowing pearl.
- * Body = instanced segments placed along the loop each frame; head = a few boxes and horn cones.
+ * A colossal cloud dragon: a long serpent body swimming a wide loop through the sea of clouds.
+ * The humps are fixed in the world and the body slides through them, so arches of it rise out of
+ * the clouds and dive back in as it moves. The head end stays deep under the clouds (never shown);
+ * the body alone, with its gold dorsal fins and pale belly bands, says what it is.
  */
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { toon } from '../materials'
-import { BOX } from './Instanced'
 import { useQuality } from '../../store'
 
 const SEG = new THREE.IcosahedronGeometry(1, 1)
@@ -15,149 +16,103 @@ const FIN = (() => {
   g.translate(0, 0.5, 0)
   return g
 })()
-const HORN = (() => {
-  const g = new THREE.ConeGeometry(0.18, 1.4, 5)
-  g.translate(0, 0.7, 0)
-  return g
-})()
 
 const m4 = new THREE.Matrix4()
 const look = new THREE.Matrix4()
 const q = new THREE.Quaternion()
-const p = new THREE.Vector3()
-const p2 = new THREE.Vector3()
 const tan = new THREE.Vector3()
 const up = new THREE.Vector3(0, 1, 0)
 const yAxis = new THREE.Vector3()
 const scl = new THREE.Vector3()
+const a = new THREE.Vector3()
+const b = new THREE.Vector3()
+const tmp = new THREE.Vector3()
 
-export function Dragon({
-  center,
-  radius = 18,
-  height = 26,
-  speed = 0.05,
-  scale = 1,
-  body = '#2f8a72',
-  belly = '#5fbf96',
-  fin = '#e8b45a',
-  pearl = '#fff1c4',
-}: {
+export interface CloudDragonProps {
+  /** Centre of the loop; y = the cloud surface it swims through. */
   center: [number, number, number]
-  radius?: number
-  /** Vertical sweep of the loop. */
-  height?: number
-  /** Radians of the loop travelled per second. */
+  /** Loop radii along x and z. */
+  radius: [number, number]
+  /** Body length in world units. */
+  length?: number
+  /** Body thickness (radius) at its widest. */
+  thickness?: number
+  /** How high the arches rise above (and dip below) the cloud surface. */
+  amplitude?: number
+  /** Number of arches around the whole loop. */
+  humps?: number
+  /** World units per second along the loop. */
   speed?: number
-  scale?: number
+  /** Shifts the arches around the loop (radians of the arch wave); pi/2 puts a crest at the loop's near side. */
+  phase?: number
   body?: string
   belly?: string
   fin?: string
-  pearl?: string
-}) {
+}
+
+export function CloudDragon({ center, radius, length = 560, thickness = 6, amplitude = 16, humps = 10, speed = 7, phase = 0, body = '#2fa07e', belly = '#9fe0b8', fin = '#e8b45a' }: CloudDragonProps) {
   const low = useQuality() === 'low'
-  const n = low ? 36 : 64
+  const n = low ? 56 : 110
+  const finEvery = 3
+  const finCount = Math.floor((n - 2) / finEvery) + 1 // exactly one per segment with k % finEvery === 1
   const segs = useRef<THREE.InstancedMesh>(null)
   const fins = useRef<THREE.InstancedMesh>(null)
-  const head = useRef<THREE.Group>(null)
-  const orb = useRef<THREE.Mesh>(null)
-  const whiskers = useRef<THREE.Group>(null)
-
-  /** A point on the loop at angle a (local to `center`). */
-  const at = useMemo(
-    () => (a: number, out: THREE.Vector3) => {
-      const r = radius * (1 + 0.12 * Math.sin(2 * a + 1))
-      return out.set(Math.cos(a) * r, Math.sin(a) * height * 0.5 + Math.sin(3 * a) * height * 0.12, Math.sin(a) * r)
-    },
-    [radius, height],
-  )
-
+  const pts = useMemo(() => Array.from({ length: n }, () => new THREE.Vector3()), [n])
   const bodyM = useMemo(() => toon('#ffffff'), [])
-  const finM = toon(fin)
-  const headM = toon(body)
-  const hornM = toon('#f2dfb0')
-  const eyeM = useMemo(() => toon('#ffd27a', { emissive: new THREE.Color('#ffd27a'), emissiveIntensity: 3, toneMapped: false }), [])
-  const pearlM = useMemo(() => toon(pearl, { emissive: new THREE.Color(pearl), emissiveIntensity: 3.5, toneMapped: false }), [pearl])
+  const finM = useMemo(() => toon(fin), [fin])
   const colors = useMemo(() => [new THREE.Color(body), new THREE.Color(belly)], [body, belly])
-  const finCount = Math.floor(n / 3)
+  const meanR = (radius[0] + radius[1]) / 2
+  const segLen = length / n
+
+  // Colour the segments once: a jade back with paler bands.
+  useLayoutEffect(() => {
+    const mesh = segs.current
+    if (!mesh) return
+    for (let k = 0; k < n; k++) mesh.setColorAt(k, colors[k % 5 === 0 ? 1 : 0])
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+  }, [n, colors])
 
   useFrame((state) => {
-    const t = state.clock.elapsedTime
-    const headA = t * speed
-    const span = Math.PI * 2 * 0.58 // the body covers just over half the loop
     const S = segs.current
     const F = fins.current
     if (!S || !F) return
+    const t = state.clock.elapsedTime
+    const headA = (t * speed) / meanR
+    // 1. Positions: slide along the loop; height follows world-fixed arches, the head end held deep.
+    for (let k = 0; k < n; k++) {
+      const u = k / (n - 1)
+      const ang = headA - (k * segLen) / meanR
+      const rise = THREE.MathUtils.smoothstep(u, 0.1, 0.24) // 0 at the head end, 1 along the body
+      const arch = Math.sin(ang * humps + phase) * amplitude
+      const y = rise * arch - (1 - rise) * (amplitude + thickness * 2.5)
+      pts[k].set(Math.cos(ang) * radius[0], y, Math.sin(ang) * radius[1])
+    }
+    // 2. Orient each segment along the body and size it (thick torso, long thin tail).
     let f = 0
     for (let k = 0; k < n; k++) {
-      const a = headA - (k / n) * span
-      at(a, p)
-      at(a + 0.01, p2)
-      tan.subVectors(p2, p).normalize()
-      look.lookAt(p, p2.copy(p).sub(tan), up)
-      q.setFromRotationMatrix(look)
       const u = k / (n - 1)
-      // neck swells behind the head, then the body tapers to a thin tail
-      const thick = scale * (u < 0.08 ? 1.0 + u * 2 : 1.16 * (1 - Math.pow(u, 1.4) * 0.86))
-      // gentle side-to-side slither
-      p.x += Math.sin(t * 2 - k * 0.35) * 0.25 * scale
-      m4.compose(p, q, scl.set(thick, thick * 0.85, ((span * radius) / n) * 0.8 + thick * 0.3))
+      a.copy(pts[Math.max(0, k - 1)])
+      b.copy(pts[Math.min(n - 1, k + 1)])
+      tan.subVectors(a, b).normalize() // toward the head
+      look.lookAt(pts[k], tmp.copy(pts[k]).sub(tan), up)
+      q.setFromRotationMatrix(look)
+      const thick = thickness * (u < 0.15 ? 0.85 + u : 1.0 - Math.pow((u - 0.15) / 0.85, 1.3) * 0.85)
+      m4.compose(pts[k], q, scl.set(thick, thick * 0.85, segLen * 0.8 + thick * 0.35))
       S.setMatrixAt(k, m4)
-      if (k % 3 === 1 && f < finCount) {
+      if (k % finEvery === 1 && f < finCount) {
         yAxis.set(0, 1, 0).applyQuaternion(q)
-        m4.compose(p2.copy(p).addScaledVector(yAxis, thick * 0.75), q, scl.set(thick * 0.35, thick * 0.9, thick * 0.6))
+        m4.compose(tmp.copy(pts[k]).addScaledVector(yAxis, thick * 0.7), q, scl.set(thick * 0.3, thick * 1.1, thick * 0.7))
         F.setMatrixAt(f++, m4)
       }
     }
     S.instanceMatrix.needsUpdate = true
     F.instanceMatrix.needsUpdate = true
-
-    if (head.current) {
-      at(headA + 0.02, p)
-      at(headA + 0.03, p2)
-      tan.subVectors(p2, p).normalize()
-      head.current.position.copy(p)
-      look.lookAt(p, p2.copy(p).sub(tan), up)
-      head.current.quaternion.setFromRotationMatrix(look)
-    }
-    if (whiskers.current) whiskers.current.rotation.y = Math.sin(t * 1.7) * 0.25
-    if (orb.current) {
-      at(headA + 0.32, p)
-      orb.current.position.copy(p)
-      orb.current.position.y += Math.sin(t * 2.2) * 0.8
-    }
   })
-
-  // Colour the segments once: a darker back with paler bands.
-  useLayoutEffect(() => {
-    const mesh = segs.current
-    if (!mesh) return
-    for (let k = 0; k < n; k++) mesh.setColorAt(k, colors[k % 4 === 0 ? 1 : 0])
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
-  }, [n, colors])
 
   return (
     <group position={center}>
       <instancedMesh key={n} ref={segs} args={[SEG, bodyM, n]} frustumCulled={false} />
       <instancedMesh key={`f${n}`} ref={fins} args={[FIN, finM, finCount]} frustumCulled={false} />
-      <group ref={head} scale={scale}>
-        {/* skull, snout and jaw; +Z is forward */}
-        <mesh geometry={BOX} material={headM} position={[0, 0.1, 0.2]} scale={[1.5, 1.1, 1.8]} />
-        <mesh geometry={BOX} material={headM} position={[0, 0, 1.5]} scale={[1.1, 0.65, 1.4]} />
-        <mesh geometry={BOX} material={finM} position={[0, -0.5, 1.2]} rotation={[0.18, 0, 0]} scale={[1.0, 0.25, 1.4]} />
-        <mesh geometry={BOX} material={eyeM} position={[0.62, 0.35, 0.8]} scale={0.18} />
-        <mesh geometry={BOX} material={eyeM} position={[-0.62, 0.35, 0.8]} scale={0.18} />
-        {/* horns sweep back */}
-        <mesh geometry={HORN} material={hornM} position={[0.45, 0.6, -0.3]} rotation={[-1.1, 0, -0.25]} />
-        <mesh geometry={HORN} material={hornM} position={[-0.45, 0.6, -0.3]} rotation={[-1.1, 0, 0.25]} />
-        {/* whiskers trail from the snout */}
-        <group ref={whiskers} position={[0, -0.05, 2.6]}>
-          <mesh geometry={BOX} material={finM} position={[0.9, 0, -1.2]} rotation={[0, 0.5, 0]} scale={[0.07, 0.07, 2.8]} />
-          <mesh geometry={BOX} material={finM} position={[-0.9, 0, -1.2]} rotation={[0, -0.5, 0]} scale={[0.07, 0.07, 2.8]} />
-        </group>
-      </group>
-      <mesh ref={orb} material={pearlM}>
-        <sphereGeometry args={[1.1 * scale, 16, 12]} />
-      </mesh>
     </group>
   )
 }

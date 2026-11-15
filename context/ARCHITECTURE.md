@@ -62,6 +62,14 @@ React UI (src/ui/*)  ──spark/flicker/typing──►  zustand store  ──�
   the HUD chip "Ascended · relive" replays it.
 
 ## 3D world (src/scene)
-- Realms stacked on Y: realm i at `y = i * REALM_SPACING`; only view±1 is mounted; cloud ceiling above the highest unlocked realm.
+- The realm path (`layout.ts`): realms 0→1→2 (valley, gorge, lake) are laid out forward along -Z (`FORWARD_SPACING`), joined by a `JourneyPass` (river valley, cliffs, a gate) that the camera glides through low while `travelMist()` thickens the fog halfway. Realms 2→3→4→5 stack up on Y (`REALM_SPACING`) with cloud decks between. `realmOrigin(i)` places each realm.
+- `CameraRig` moves a fractional `travel` (realm index) with a critically damped, speed-capped spring and publishes it in `cameraState`; `pathPoint(travel)` gives the position. The palette, fog, sound mix and realm mounting all read `cameraState.travel`.
+- Mounted realms: the viewed realm ±1 plus whatever the camera is between (`useTravelSpan`, with a little hysteresis); locked realms never. `CloudBands` puts a deck over rising transitions and mist in forward passes (a mist wall when the next realm is locked).
+- Breakthrough: the camera follows the same path (`segmentSeconds`: forward journeys take longer).
 - `Cultivator` aura grows with lessons mastered in the current realm; `QiSparks` streams a mote per correct key; mistakes flash the aura red.
 - While typing, `Atmosphere` pulls the fog in slightly and the overlay UI hides behind the text card.
+
+## Sound (src/audio)
+- Procedural Web Audio, no files. `engine.ts` (singleton `sound`): ambience beds (wind band-pass noise with gusts, low-passed water, a low drone) mixed by `realmWeights(travel)` from `recipes.ts`, random events per realm (birds, chimes, drips, embers, crane calls, rumbles, far thunder), and one-shot effects (key tick, miss knock, lesson bell, star pips, thunder, whoosh, gong, shimmer).
+- `SoundDirector` wires store events to effects and schedules breakthrough / ascension cues (cancelled on skip). The context starts on the first key or pointer press and pauses when the tab is hidden.
+- Preferences `{ enabled, volume }` live in localStorage (`ascension-sound`): a per-browser convenience, not progress. `?debug` exposes `window.__sound`.

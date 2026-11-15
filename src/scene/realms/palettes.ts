@@ -1,6 +1,5 @@
-/** Per-realm sky, fog and light palettes (mirrors context/UI_TOKENS.md). Blended by camera height. */
+/** Per-realm sky, fog and light palettes (mirrors context/UI_TOKENS.md). Blended by the camera's place on the realm path. */
 import * as THREE from 'three'
-import { REALM_SPACING } from '../layout'
 import { smoothstep } from '../noise'
 
 export interface Palette {
@@ -72,9 +71,9 @@ export function createBlended(): BlendedPalette {
   }
 }
 
-/** Blends the two palettes around world height `y` into `out`. The switch happens inside the cloud band. */
-export function paletteAt(y: number, out: BlendedPalette): BlendedPalette {
-  const t = Math.min(PALETTES.length - 1, Math.max(0, y / REALM_SPACING))
+/** Blends the two palettes around fractional realm index `travel` into `out`. The switch happens mid-transition (in the cloud band or the misty pass). */
+export function paletteAt(travel: number, out: BlendedPalette): BlendedPalette {
+  const t = Math.min(PALETTES.length - 1, Math.max(0, travel))
   const i = Math.min(PALETTES.length - 2, Math.floor(t))
   const f = smoothstep(0.3, 0.7, t - i)
   const a = cache[i]

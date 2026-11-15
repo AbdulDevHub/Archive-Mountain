@@ -1,6 +1,7 @@
 /** UI state shared by the 3D world and the overlay (zustand). Persistent data lives in Dexie, not here. */
 import { create } from 'zustand'
 import { MAX_REALM } from './logic/curriculum'
+import { segmentSeconds } from './scene/layout'
 
 export type Quality = 'high' | 'low'
 
@@ -13,7 +14,10 @@ export interface Breakthrough {
 /** Timeline of the breakthrough cinematic, in seconds from its start. */
 export function breakthroughTimeline(from: number, to: number) {
   const stormEnd = 2.4
-  const riseEnd = stormEnd + 3.4 + 0.9 * Math.max(0, to - from - 1)
+  // The journey: the first transition at full length, any further ones (e.g. a restored backup) at half.
+  let journey = 0
+  for (let i = from; i < to; i++) journey += segmentSeconds(i) * (i === from ? 1 : 0.5)
+  const riseEnd = stormEnd + Math.max(journey, 1)
   return { strikeAt: 1.0, flashAt: 2.1, stormEnd, riseEnd, end: riseEnd + 3.2 }
 }
 

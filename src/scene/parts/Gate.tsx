@@ -12,6 +12,8 @@ export function Gate({
   roof = '#2a2730',
   trim = '#e0b25c',
   glow,
+  glowIntensity = 2.5,
+  lacquer = 0,
 }: {
   position: [number, number, number]
   rotation?: number
@@ -22,11 +24,14 @@ export function Gate({
   trim?: string
   /** Emissive colour for the plaque (e.g. a lit inscription). */
   glow?: string
+  glowIntensity?: number
+  /** Self-lit lacquer (0..1): keeps the posts' colour reading through fog and mist. */
+  lacquer?: number
 }) {
-  const postM = toon(post)
+  const postM = lacquer > 0 ? toon(post, { emissive: new THREE.Color(post), emissiveIntensity: lacquer }) : toon(post)
   const roofM = toon(roof)
   const trimM = toon(trim)
-  const plaqueM = glow ? toon(glow, { emissive: new THREE.Color(glow), emissiveIntensity: 2.5, toneMapped: false }) : trimM
+  const plaqueM = glow ? toon(glow, { emissive: new THREE.Color(glow), emissiveIntensity: glowIntensity, toneMapped: false }) : trimM
   const stone = toon('#8d877c')
   const half = width / 2
   return (

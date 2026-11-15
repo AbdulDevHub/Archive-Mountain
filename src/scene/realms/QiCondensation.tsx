@@ -43,7 +43,12 @@ export function QiCondensation() {
       }
     }
     // distant spires in the haze
-    for (let i = 0; i < 6; i++) out.push({ x: (r() - 0.5) * 120, z: -200 - r() * 60, rad: 8 + r() * 6, h: 70 + r() * 50, seed: 40 + i })
+    for (let i = 0; i < 6; i++) {
+      const x = (r() - 0.5) * 120
+      const z = -200 - r() * 60
+      if (Math.abs(x) < 32) continue // the glide path to the lake runs down the middle
+      out.push({ x, z, rad: 8 + r() * 6, h: 70 + r() * 50, seed: 40 + i })
+    }
     return out
   }, [])
 
@@ -56,6 +61,7 @@ export function QiCondensation() {
       const h = gorgeHeight(x, z)
       if (h < 0.5 || h > 14) continue
       if (Math.hypot(x - QI_SPOT[0], z - QI_SPOT[2]) < 8) continue
+      if (Math.abs(x) < 10 && z < 0) continue // keep the glide path clear
       out.push([x, h - 0.2, z, 1.3 + r() * 1.4])
     }
     return out
@@ -73,10 +79,10 @@ export function QiCondensation() {
         <Pillar key={i} position={[w.x, -6, w.z]} radius={w.rad} height={w.h} seed={w.seed} taper={0.6} rock="#3f3a4a" rockLight="#9a8fae" moss="#4f7d4a" />
       ))}
 
-      {/* central spire with the temple on top */}
-      <Pillar position={[6, -4, -46]} radius={10} height={44} seed={8} taper={0.8} rock="#4a4452" rockLight="#a497b5" moss="#5e8a52" />
-      <Pagoda position={[6, 40.5, -46]} tiers={4} width={7} wall="#8a3550" roof="#2c2a3a" trim="#e6c070" glow="#ffc6dd" />
-      <RoundTrees spots={[[0, 40, -40, 1.6], [12, 40, -42, 1.3], [3, 40, -52, 1.2]]} colors={BLOSSOM} />
+      {/* the temple spire, off to the left so the path down the gorge stays open */}
+      <Pillar position={[-30, -4, -46]} radius={10} height={44} seed={8} taper={0.8} rock="#4a4452" rockLight="#a497b5" moss="#5e8a52" />
+      <Pagoda position={[-30, 40.5, -46]} tiers={4} width={7} wall="#8a3550" roof="#2c2a3a" trim="#e6c070" glow="#ffc6dd" />
+      <RoundTrees spots={[[-36, 40, -40, 1.6], [-24, 40, -42, 1.3], [-33, 40, -52, 1.2]]} colors={BLOSSOM} />
 
       {/* waterfalls off the gorge walls */}
       <Waterfall position={[-46, 58, -60]} width={5} height={60} rotation={0.6} color="#d8f3ff" />

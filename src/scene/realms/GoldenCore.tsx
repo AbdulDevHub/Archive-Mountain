@@ -1,7 +1,7 @@
 /**
  * Realm 3 (Golden Core): stone pillars rising out of a sea of clouds. A temple and gate crown the
- * nearest pillar, rope bridges link it to its neighbours, a jade dragon winds around a far pillar
- * chasing its pearl, and cranes circle in the distance.
+ * nearest pillar, rope bridges link it to its neighbours, a colossal jade dragon swims through the
+ * cloud sea behind them (its arches rising and diving, head never shown), and cranes circle above.
  */
 import { useMemo } from 'react'
 import { Sparkles } from '@react-three/drei'
@@ -11,7 +11,7 @@ import { Pagoda } from '../parts/Pagoda'
 import { Waterfall } from '../parts/Water'
 import { Pines, RoundTrees, type TreeSpot } from '../parts/Trees'
 import { CloudSea } from '../parts/CloudSea'
-import { Dragon } from '../parts/Dragon'
+import { CloudDragon } from '../parts/Dragon'
 import { Cranes } from '../parts/Cranes'
 import { Gate } from '../parts/Gate'
 import { Instances, BOX, type Item } from '../parts/Instanced'
@@ -35,8 +35,12 @@ interface Spire {
 
 /** The temple pillar the cultivator sits on (the spot is at its front edge). */
 const TEMPLE: Spire = { x: 10, z: -50, rad: 14, top: 11.6, seed: 99, warm: false }
-/** The pillar the dragon coils around. */
-const DRAGON: Spire = { x: -62, z: -130, rad: 13, top: 34, seed: 77, warm: true }
+/** A tall shrine pillar inside the dragon's loop. */
+const SHRINE: Spire = { x: -50, z: -175, rad: 13, top: 34, seed: 77, warm: true }
+/** The dragon's loop through the cloud sea (centre x, z and radii x, z). */
+const LOOP = { x: 0, z: -170, rx: 160, rz: 55 }
+/** Distance from a point to the dragon's loop, roughly (in world units). */
+const fromLoop = (x: number, z: number) => Math.abs(Math.hypot((x - LOOP.x) / LOOP.rx, (z - LOOP.z) / LOOP.rz) - 1) * Math.min(LOOP.rx, LOOP.rz)
 /** Neighbours joined to the temple by rope bridges. */
 const LEFT: Spire = { x: -26, z: -64, rad: 8, top: 8, seed: 31, warm: true }
 const RIGHT: Spire = { x: 46, z: -78, rad: 9, top: 14, seed: 32, warm: false }
@@ -89,7 +93,7 @@ export function GoldenCore() {
 
   const spires = useMemo<Spire[]>(() => {
     const r = rng(303)
-    const out: Spire[] = [TEMPLE, DRAGON, LEFT, RIGHT]
+    const out: Spire[] = [TEMPLE, SHRINE, LEFT, RIGHT]
     let tries = 0
     while (out.length < (low ? 16 : 28) && tries++ < 400) {
       const x = (r() - 0.5) * 360
@@ -97,8 +101,9 @@ export function GoldenCore() {
       // keep the view to the temple open and don't overlap other pillars
       if (Math.abs(x - 10) < 40 && z > -95) continue
       const rad = 6 + r() * 10
-      // leave room between pillars, and a wide berth around the dragon's loop
-      if (out.some((s) => Math.hypot(s.x - x, s.z - z) < s.rad + rad + (s === DRAGON ? 22 : 8))) continue
+      // leave room between pillars, and keep them out of the dragon's path
+      if (out.some((s) => Math.hypot(s.x - x, s.z - z) < s.rad + rad + 8)) continue
+      if (fromLoop(x, z) < rad + 26) continue
       out.push({ x, z, rad, top: -10 + r() * 50, seed: out.length + 1, warm: r() > 0.6 })
     }
     return out
@@ -133,9 +138,9 @@ export function GoldenCore() {
       <RopeBridge from={BRIDGE_L[0]} to={BRIDGE_L[1]} sag={3} />
       <RopeBridge from={BRIDGE_R[0]} to={BRIDGE_R[1]} sag={3.5} />
 
-      {/* a shrine on the dragon's pillar, and the dragon itself */}
-      <Pagoda position={[DRAGON.x, DRAGON.top, DRAGON.z]} tiers={4} width={6} wall="#e8e2d6" roof="#2b3a4f" trim="#e8b45a" glow="#ffe3a0" />
-      <Dragon center={[DRAGON.x, DRAGON.top - 18, DRAGON.z]} radius={DRAGON.rad + 9} height={34} speed={0.22} scale={2.3} body="#2fa07e" belly="#9fe0b8" />
+      {/* a shrine pillar inside the loop, and the dragon swimming the cloud sea around it */}
+      <Pagoda position={[SHRINE.x, SHRINE.top, SHRINE.z]} tiers={4} width={6} wall="#e8e2d6" roof="#2b3a4f" trim="#e8b45a" glow="#ffe3a0" />
+      <CloudDragon center={[LOOP.x, -6, LOOP.z]} radius={[LOOP.rx, LOOP.rz]} length={640} thickness={12} amplitude={28} humps={8} phase={Math.PI / 2} speed={10} body="#16806a" belly="#7fd3a8" fin="#f2b84a" />
 
       <Waterfall position={[RIGHT.x + 2, RIGHT.top - 1, RIGHT.z + RIGHT.rad * 0.8]} width={3} height={22} color="#f2f8ff" mist={false} />
       <Cranes center={[30, 55, -120]} radius={70} count={9} />

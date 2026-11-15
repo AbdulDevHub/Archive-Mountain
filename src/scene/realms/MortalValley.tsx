@@ -16,7 +16,9 @@ export const VILLAGE = { x: -30, z: -42, r: 22, h: 11 }
 
 export function valleyHeight(x: number, z: number): number {
   const d = Math.abs(x - riverX(z))
-  const bank = smoothstep(5, 30, d)
+  // Toward the far end the valley floor opens out so the glide path into the pass stays low and clear.
+  const open = smoothstep(-40, -140, z) * 22
+  const bank = smoothstep(5 + open, 30 + open, d)
   const hills = fbm2(x * 0.018 + 3, z * 0.018) * 22
   const sides = Math.pow(Math.max(0, Math.abs(x - 10) - 60) / 40, 2) * 26
   let h = -3.5 + bank * (4 + hills) + sides
@@ -52,6 +54,7 @@ export function MortalValley() {
       const h = valleyHeight(x, z)
       if (h < 1.5 || Math.hypot(x - VILLAGE.x, z - VILLAGE.z) < VILLAGE.r) continue
       if (Math.hypot(x - MORTAL_SPOT[0], z - MORTAL_SPOT[2]) < 10) continue
+      if (Math.abs(x) < 10 && z < 0) continue // keep the glide path into the pass clear
       out.push([x, h - 0.3, z, 1.2 + r() * 1.6])
     }
     return out
@@ -73,7 +76,8 @@ export function MortalValley() {
       <Water position={[0, -0.6, -60]} size={[300, 260]} deep="#1d2a2a" shallow="#4a5a4a" sky="#f7b768" glint={1.3} glintColor="#ffcf6a" />
 
       {/* great mountain and spires behind the village */}
-      <Peak position={[20, -6, -210]} radius={70} height={120} seed={3} low="#3d3a2c" high="#8a7a55" top="#6d7a3a" scaleX={1.3} />
+      {/* the great mountain stands aside: the river runs on between the peaks into the misty pass */}
+      <Peak position={[-160, -6, -240]} radius={70} height={130} seed={3} low="#3d3a2c" high="#8a7a55" top="#6d7a3a" scaleX={1.3} />
       <Peak position={[-90, -6, -190]} radius={50} height={80} seed={9} low="#3a3427" high="#7a6a4a" />
       <Peak position={[110, -6, -170]} radius={46} height={70} seed={5} low="#3a3427" high="#7a6a4a" />
       <Pillar position={[-55, 0, -95]} radius={7} height={48} seed={11} rock="#4f463b" rockLight="#b59a6a" moss="#6b6f33" />
