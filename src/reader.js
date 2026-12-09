@@ -1,0 +1,794 @@
+// The reader: an open book over the ambience video.
+//
+// Pagination: the whole story is laid out once in a hidden CSS multi-column flow (one column =
+// one page; chapters use `break-before: column`). measure() reads where each page starts and
+// ends; each visible page then renders only its own few blocks, shifted and clipped to match.
+// That keeps page turns cheap even for 80k-word books (only ~4 pages of DOM are ever painted).
+//
+// Global page indices: 0 = inside front cover (author picture), 1 = title page, 2.. = flow columns.
+// A spread shows pages 2k (left) and 2k+1 (right). Progress is stored as a block index, so text
+// size, theme or window changes never lose your place.
+
+import { parseStory, escapeHtml, formatDuration, readingMinutes } from "./story.js"
+import { coverHTML, coverStyle, design } from "./covers.js"
+import { readStoryText, profileUrl, saveProgress } from "./library.js"
+import { db } from "./db.js"
+import { settings, save } from "./settings.js"
+import { $, h, icon, prefersReducedMotion, toast } from "./ui.js"
+import * as ambience from "./ambience.js"
+
+const GAP = 48
+const FONT_MIN = 14
+const FONT_MAX = 26
+
+const R = {
+  open: false,
+  story: null,
+  book: null,
+  pages: null, // { L, R, F, B }
+  leaf: null,
+  specials: {},
+  spread: true,
+  pw: 0,
+  stride: 1,
+  cols: 1,
+  total: 3,
+  page: 0,
+  colInfo: [],
+  blockFrags: [],
+  blockHeights: [],
+  blockHtml: [],
+  blockCols: [],
+  chapterCols: [],
+  chapterColSet: new Set(),
+  wordsBefore: [],
+  flip: null,
+  laidOut: false,
+  size: "",
+}
+
+let onClose = () => {}
+export const setOnClose = (fn) => (onClose = fn)
+export const isOpen = () => R.open
+export const state = R
+
+// ---------------------------------------------------------------------------
+// Open / close
+// ---------------------------------------------------------------------------
+
+let openSeq = 0
+
+export async function openReader(story) {
+  const seq = ++openSeq
+  ambience.activate() // first, while the click still counts as a user gesture
+  let text
+  try {
+    text = await readStoryText(story)
+  } catch (error) {
+    if (seq !== openSeq) return
+    console.warn(error)
+    toast(`Couldn't read “${story.fileName}”. It may have been moved.`)
+    ambience.deactivate()
+    return
+  }
+  const [book, picture, saved] = await Promise.all([parseStory(text, story.fileName), profileUrl(story), db.get("progress", story.id)])
+  if (seq !== openSeq) return
+
+  R.story = story
+  R.book = book
+  R.laidOut = false
+  R.wordsBefore = []
+  let acc = 0
+  for (const b of book.blocks) {
+    R.wordsBefore.push(acc)
+    acc += b.words
+  }
+  R.totalWords = Math.max(1, acc)
+  buildSpecials(story, book, picture)
+  buildBook(book)
+
+  const reader = $("reader")
+  reader.dataset.page = settings.pageTheme
+  $("rTitle").textContent = story.title
+  $("rAuthor").textContent = story.author
+  updateThemeButton()
+  reader.hidden = false
+  $("library").inert = true
+  R.open = true
+  wakeBars()
+
+  // Order matters for big books: size variables and fonts first, then the story text goes into
+  // the hidden flow, so it is laid out exactly once.
+  layout()
+  R.total = Infinity // front matter can show before the text is measured
+  R.page = 0
+  await fontsReady()
+  if (seq !== openSeq) return
+  const startBlock = saved && !saved.finished && Number.isInteger(saved.block) ? saved.block : -1
+  const startFrac = startBlock >= 0 ? saved.frac || 0 : 0
+  const animate = startBlock < 0 && !prefersReducedMotion()
+  if (animate) {
+    // The cover animation runs on the compositor, so it stays smooth while the text is measured.
+    openingAnimation()
+    await nextFrame()
+    if (seq !== openSeq) return
+  } else $("book").style.opacity = "0"
+  $("measure").innerHTML = R.blockHtml.join("")
+  measure()
+  R.laidOut = true
+  buildToc()
+  R.page = pageForBlock(startBlock, startFrac)
+  if (!animate) {
+    $("book").style.opacity = ""
+    render()
+    $("book").animate([{ opacity: 0, transform: "translateY(26px)" }, { opacity: 1, transform: "none" }], { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)" })
+  } else if (!R.flip) render()
+  else updateChrome()
+  // Merely opening a finished book shouldn't mark it unfinished; the first page turn will.
+  if (!saved?.finished) scheduleSave(0)
+  $("stage").focus({ preventScroll: true })
+}
+
+export function closeReader() {
+  openSeq++ // abandon an open that is still loading
+  if (!R.open) return ambience.deactivate()
+  settleFlip()
+  flushSave()
+  ambience.deactivate()
+  R.open = false
+  $("toc").hidden = true
+  $("ambPanel").hidden = true
+  $("rAmbBtn").setAttribute("aria-expanded", "false")
+  $("reader").hidden = true
+  $("library").inert = false
+  $("book").replaceChildren()
+  $("measure").replaceChildren()
+  R.pages = null
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+  onClose(R.story)
+}
+
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+
+async function fontsReady() {
+  const fs = settings.fontSize
+  await Promise.all(
+    [`${fs}px Literata`, `italic ${fs}px Literata`, `500 32px Fraunces`, `600 12px Inter`].map((f) => document.fonts.load(f).catch(() => null)),
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Building the book
+// ---------------------------------------------------------------------------
+
+function buildSpecials(story, book, picture) {
+  const d = design(story)
+  const initials = story.author
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("")
+  const portrait = picture ? `<img src="${picture}" alt="${escapeHtml(story.author)}">` : `<div class="monogram">${escapeHtml(initials || "?")}</div>`
+  R.specials = {
+    cover: coverHTML(story),
+    inside: `<div class="endpaper" style="${coverStyle(story)}">${portrait}<span class="ep-label">Written By</span><span class="ep-name">${escapeHtml(story.author)}</span></div>`,
+    title:
+      `<div class="titlepage"><span class="tp-series">${escapeHtml(d.series.name)}</span><h1>${escapeHtml(story.title)}</h1>` +
+      `<div class="tp-orn" aria-hidden="true">✦ ✦ ✦</div><div class="tp-author">${escapeHtml(story.author)}</div>` +
+      (story.description ? `<p class="tp-desc">${escapeHtml(story.description)}</p>` : "") +
+      `<div class="tp-imprint">${book.wordCount.toLocaleString("en-US")} words · ${formatDuration(readingMinutes(book.wordCount))}<br>Midnight Chronicles</div></div>`,
+  }
+}
+
+function makePage(cls) {
+  const el = h(
+    `<div class="pg ${cls}"><div class="pg-paper"></div><div class="pg-head"></div><div class="pg-body"><div class="pg-clip"><div class="flow flow--page"></div></div></div>` +
+      `<div class="pg-special"></div><div class="pg-foot"></div><div class="pg-shade"></div></div>`,
+  )
+  return {
+    el,
+    head: el.querySelector(".pg-head"),
+    clip: el.querySelector(".pg-clip"),
+    text: el.querySelector(".flow"),
+    special: el.querySelector(".pg-special"),
+    foot: el.querySelector(".pg-foot"),
+    shade: el.querySelector(".pg-shade"),
+    specialKind: "",
+    col: -1,
+  }
+}
+
+function buildBook(book) {
+  R.blockHtml = book.blocks.map((b, i) => b.html.replace(/^<(\w+)/, `<$1 data-b="${i}"`))
+  const bookEl = $("book")
+  const L = makePage("pg-l")
+  const Rp = makePage("pg-r")
+  const F = makePage("face-front")
+  const B = makePage("face-back")
+  const leaf = h('<div class="leaf"></div>')
+  leaf.append(F.el, B.el)
+  bookEl.replaceChildren(h('<div class="board board-l"></div>'), h('<div class="board board-r"></div>'), L.el, Rp.el, leaf)
+  bookEl.style.setProperty("--board", design(R.story).colours.bg)
+  // One hidden multi-column flow holds the whole story; it is laid out (never painted) to find
+  // where every page starts and ends.
+  $("measure").replaceChildren()
+  R.pages = { L, R: Rp, F, B }
+  R.leaf = leaf
+}
+
+// ---------------------------------------------------------------------------
+// Layout and measuring
+// ---------------------------------------------------------------------------
+
+function layout() {
+  const stage = $("stage").getBoundingClientRect()
+  const spread = stage.width >= 900
+  const maxH = Math.max(320, stage.height - 132)
+  const maxW = spread ? (stage.width - 150) / 2 : stage.width - 36
+  const pw = Math.floor(Math.max(240, Math.min(maxW, maxH * 0.68)))
+  const ph = Math.floor(Math.min(maxH, pw / 0.64))
+  const padx = Math.round(Math.max(22, pw * 0.105))
+  const padt = Math.round(Math.max(42, ph * 0.08))
+  const tw = pw - 2 * padx
+  const th = ph - 2 * padt
+  const reader = $("reader")
+  const vars = { pw, ph, bw: spread ? 2 * pw : pw, pr: spread ? pw : 0, padx, padt, padb: padt, tw, th, gap: GAP }
+  for (const [k, v] of Object.entries(vars)) reader.style.setProperty(`--${k}`, `${v}px`)
+  reader.style.setProperty("--fs", `${settings.fontSize}px`)
+  $("book").classList.toggle("single", !spread)
+  R.spread = spread
+  R.pw = pw
+  R.stride = tw + GAP
+  R.size = `${stage.width}x${stage.height}`
+}
+
+/**
+ * Reads every block's fragments from the hidden flow and records, per page (column): the first
+ * and last block on it, how far into its first block the page starts (for paragraphs continued
+ * from the previous page), where that block sits on the page, and where the text ends.
+ */
+function measure() {
+  const flow = $("measure")
+  const box = flow.getBoundingClientRect()
+  const els = flow.children
+  const cols = []
+  const blockCols = new Array(els.length).fill(0)
+  const frags = new Array(els.length) // per block: [[col, offset into block], ...]
+  const heights = new Array(els.length).fill(0)
+  const flowLineHeight = parseFloat(getComputedStyle(flow).lineHeight)
+  const colOf = (x) => Math.max(0, Math.floor((x - box.left + 2) / R.stride))
+  for (let i = 0; i < els.length; i++) {
+    const rects = [...els[i].getClientRects()].filter((r) => r.height >= 1)
+    // A block split across pages reports one fragment per page, but a fragment that continues
+    // is stretched to the page bottom. Count its text lines per page instead, so the next page
+    // knows exactly how far into the block it starts and this page clips after its last line.
+    // Line height of this block (code blocks use a smaller font, so a smaller line).
+    const lineHeight = rects.length > 1 ? parseFloat(getComputedStyle(els[i]).lineHeight) || flowLineHeight : flowLineHeight
+    const lines = rects.length > 1 ? linesPerColumn(els[i], box, colOf, lineHeight) : null
+    let before = 0
+    rects.forEach((r, f) => {
+      const col = colOf(r.left)
+      const top = r.top - box.top
+      const last = f === rects.length - 1
+      const span = last ? r.height : (lines.get(col) || 0) * lineHeight
+      if (f === 0) {
+        blockCols[i] = col
+        frags[i] = []
+      }
+      frags[i].push([col, before])
+      let c = cols[col]
+      if (!c) c = cols[col] = { start: i, offset: before, top, end: i, bottom: top + span }
+      c.end = i
+      c.bottom = Math.max(c.bottom, top + span)
+      before += span
+    })
+    heights[i] = before
+    if (!frags[i]) frags[i] = [[blockCols[i - 1] || 0, 0]]
+    if (!rects.length && i) blockCols[i] = blockCols[i - 1]
+  }
+  // Defensive: a column with no fragments (shouldn't happen) shows as blank.
+  for (let i = 0; i < cols.length; i++) cols[i] ||= { start: 0, end: -1, offset: 0, top: 0, bottom: 0 }
+  R.colInfo = cols
+  R.blockCols = blockCols
+  R.blockFrags = frags
+  R.blockHeights = heights
+  R.cols = Math.max(1, cols.length)
+  R.total = R.cols + 2
+  R.chapterCols = R.book.chapters.map((c) => blockCols[c.block] ?? 0)
+  R.chapterColSet = new Set(R.chapterCols)
+  for (const p of Object.values(R.pages)) p.col = -1
+}
+
+/** Number of text lines a block has on each page (column), from its line boxes' tops. */
+function linesPerColumn(el, box, colOf, lineHeight) {
+  const range = document.createRange()
+  range.selectNodeContents(el)
+  const tops = new Map()
+  for (const r of range.getClientRects()) {
+    if (!r.width && !r.height) continue
+    const col = colOf(r.left)
+    if (!tops.has(col)) tops.set(col, [])
+    tops.get(col).push(r.top - box.top)
+  }
+  const out = new Map()
+  for (const [col, list] of tops) {
+    list.sort((a, b) => a - b)
+    let n = 1
+    for (let k = 1; k < list.length; k++) if (list[k] - list[k - 1] > lineHeight * 0.5) n++
+    out.set(col, n)
+  }
+  return out
+}
+
+/** Index of the block at the top of page `col` (it may have started on an earlier page). */
+function blockAtCol(col) {
+  const c = R.colInfo?.[col]
+  return c ? c.start : 0
+}
+
+function chapterAtCol(col) {
+  let found = null
+  R.book.chapters.forEach((c, i) => {
+    if (R.chapterCols[i] <= col) found = c
+  })
+  return found
+}
+
+const lastPage = () => (R.spread ? R.total - 1 - ((R.total - 1) % 2) : R.total - 1)
+const norm = (p) => {
+  const q = Math.max(0, Math.min(lastPage(), p))
+  return R.spread ? q - (q % 2) : q
+}
+/** Page showing block `b`, `frac` of the way through it (so long paragraphs keep the exact line). */
+function pageForBlock(b, frac = 0) {
+  if (b < 0 || !R.blockFrags[b]) return 0
+  const y = frac * R.blockHeights[b]
+  let col = R.blockFrags[b][0][0]
+  for (const [c, off] of R.blockFrags[b]) if (off <= y + 1) col = c
+  return norm(col + 2)
+}
+
+/** Where the first text page shown starts: a block and how far into it, or block -1 on the front matter. */
+function anchor() {
+  if (R.page < 2) return { block: -1, frac: 0 }
+  const c = R.colInfo[R.page - 2]
+  if (!c) return { block: -1, frac: 0 }
+  const h = R.blockHeights[c.start] || 0
+  return { block: c.start, frac: h > 0 ? Math.min(1, c.offset / h) : 0 }
+}
+
+// ---------------------------------------------------------------------------
+// Rendering pages
+// ---------------------------------------------------------------------------
+
+function showPage(p, index, side) {
+  p.el.classList.toggle("side-l", side === "l")
+  p.el.classList.toggle("side-r", side === "r")
+  p.el.classList.toggle("side-s", side === "s")
+  let kind
+  if (index === "cover") kind = "cover"
+  else if (index === "blank") kind = "blank"
+  else if (index < 0) kind = "none"
+  else if (index >= R.total) kind = "blank"
+  else kind = index === 0 ? "inside" : index === 1 ? "title" : "flow"
+  p.el.dataset.kind = kind
+  if (kind === "flow") {
+    const col = index - 2
+    if (p.col !== col) {
+      // Render just this page's blocks, shifted so a continued paragraph lines up exactly as it
+      // did in the hidden flow, and clipped where that page's text ended.
+      const c = R.colInfo[col]
+      p.text.innerHTML = c.end >= c.start ? R.blockHtml.slice(c.start, c.end + 1).join("") : ""
+      p.text.style.transform = `translateY(${c.top - c.offset}px)`
+      p.clip.style.height = `${Math.ceil(c.bottom) + 1}px`
+      p.col = col
+    }
+    p.head.textContent = headFor(col, side)
+    p.foot.textContent = String(col + 1)
+  } else if (R.specials[kind] && p.specialKind !== kind) {
+    p.special.innerHTML = R.specials[kind]
+    p.specialKind = kind
+  }
+}
+
+function headFor(col, side) {
+  if (R.chapterColSet.has(col)) return ""
+  if (side === "l") return R.story.title
+  const ch = chapterAtCol(col)
+  if (ch) return ch.name || ch.label
+  return side === "s" ? R.story.title : R.story.author
+}
+
+function render() {
+  const { L, R: Rp } = R.pages
+  if (R.spread) {
+    showPage(L, R.page, "l")
+    showPage(Rp, R.page + 1, "r")
+  } else {
+    showPage(L, -1, "l")
+    showPage(Rp, R.page, "s")
+  }
+  updateChrome()
+  scheduleSave()
+}
+
+function updateChrome() {
+  const scrub = $("rScrub")
+  scrub.max = String(lastPage())
+  scrub.step = R.spread ? "2" : "1"
+  scrub.value = String(R.page)
+  const pct = Math.round(progressPct() * 100)
+  $("rPage").textContent = `${pageLabel(R.page)} · ${pct}%`
+  const firstCol = R.page - 2 + (R.spread && R.page >= 2 ? 0 : 0)
+  const ch = R.page >= 2 ? chapterAtCol(firstCol) : null
+  $("rChapter").textContent = ch ? [ch.label, ch.name].filter(Boolean).join(" · ") : R.page < 2 ? R.story.title : ""
+  $("turnPrev").disabled = R.page <= 0
+  $("turnNext").disabled = R.page >= lastPage()
+  markTocCurrent()
+}
+
+function pageLabel(page) {
+  if (page < 2) return R.spread || page === 1 ? "Title Page" : "Inside Cover"
+  const col = page - 2
+  if (R.spread && col + 1 < R.cols) return `Pages ${col + 1}–${col + 2} of ${R.cols}`
+  return `Page ${col + 1} of ${R.cols}`
+}
+
+function progressPct() {
+  if (R.page >= lastPage()) return 1
+  if (R.page < 2) return 0
+  const col = R.page - 2 + (R.spread ? 1 : 0)
+  const b = blockAtCol(col)
+  return Math.min(1, (R.wordsBefore[b] + (R.book.blocks[b]?.words || 0)) / R.totalWords)
+}
+
+// ---------------------------------------------------------------------------
+// Turning pages
+// ---------------------------------------------------------------------------
+
+const FLIP_MS = 760
+
+export function turn(dir) {
+  if (!R.open || !R.laidOut) return
+  settleFlip()
+  const target = norm(R.page + dir * (R.spread ? 2 : 1))
+  if (target === R.page) {
+    nudge(dir)
+    return
+  }
+  if (prefersReducedMotion()) {
+    R.page = target
+    render()
+    $("book").animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 220 })
+    return
+  }
+  if (R.spread) flipSpread(dir, target)
+  else flipSingle(dir, target)
+}
+
+function nudge(dir) {
+  if (prefersReducedMotion()) return
+  $("book").animate([{ transform: "none" }, { transform: `translateX(${-dir * 10}px)` }, { transform: "none" }], { duration: 300, easing: "ease-out" })
+}
+
+function startFlip(keyframes, extras, done, options = {}) {
+  const leaf = R.leaf
+  leaf.classList.add("turning")
+  const anim = leaf.animate(keyframes, { duration: FLIP_MS, easing: "cubic-bezier(.42,.06,.28,1)", ...options })
+  const flip = { anim, extras, done }
+  R.flip = flip
+  anim.onfinish = () => {
+    if (R.flip !== flip) return
+    R.flip = null
+    extras.forEach((a) => a.cancel())
+    done()
+  }
+}
+
+/** Ends a running flip immediately (used before any other navigation). */
+function settleFlip() {
+  const flip = R.flip
+  if (!flip) return
+  R.flip = null
+  flip.anim.cancel()
+  flip.extras.forEach((a) => a.cancel())
+  flip.done()
+}
+
+function shade(page, from, to, opts = {}) {
+  return page.shade.animate([{ opacity: from }, { opacity: to }], { duration: FLIP_MS, easing: "ease-in-out", fill: "both", ...opts })
+}
+
+function flipSpread(dir, target) {
+  const { L, R: Rp, F, B } = R.pages
+  const leaf = R.leaf
+  let keyframes
+  let extras
+  if (dir > 0) {
+    leaf.style.left = "var(--pw)"
+    leaf.style.transformOrigin = "left center"
+    showPage(F, R.page + 1, "r")
+    showPage(B, R.page + 2, "l")
+    showPage(Rp, R.page + 3, "r")
+    keyframes = [{ transform: "rotateY(0deg)" }, { transform: "rotateY(-90deg) translateZ(2px)", offset: 0.5 }, { transform: "rotateY(-180deg)" }]
+    extras = [shade(F, 0, 0.55), shade(B, 0.55, 0), shade(Rp, 0.5, 0)]
+  } else {
+    leaf.style.left = "0px"
+    leaf.style.transformOrigin = "right center"
+    showPage(F, R.page, "l")
+    showPage(B, R.page - 1, "r")
+    showPage(L, R.page - 2, "l")
+    keyframes = [{ transform: "rotateY(0deg)" }, { transform: "rotateY(90deg) translateZ(2px)", offset: 0.5 }, { transform: "rotateY(180deg)" }]
+    extras = [shade(F, 0, 0.55), shade(B, 0.55, 0), shade(L, 0.5, 0)]
+  }
+  startFlip(keyframes, extras, () => {
+    R.page = target
+    leaf.classList.remove("turning")
+    render()
+  })
+}
+
+function flipSingle(dir, target) {
+  const { R: Rp, F, B } = R.pages
+  const leaf = R.leaf
+  leaf.style.left = "0px"
+  leaf.style.transformOrigin = "left center"
+  showPage(B, "blank", "s")
+  let keyframes
+  let extras
+  if (dir > 0) {
+    showPage(F, R.page, "s")
+    showPage(Rp, target, "s")
+    keyframes = [
+      { transform: "rotateY(0deg)", opacity: 1 },
+      { transform: "rotateY(-150deg)", opacity: 1, offset: 0.8 },
+      { transform: "rotateY(-180deg)", opacity: 0 },
+    ]
+    extras = [shade(F, 0, 0.5), shade(Rp, 0.45, 0)]
+  } else {
+    showPage(F, target, "s")
+    keyframes = [
+      { transform: "rotateY(-180deg)", opacity: 0 },
+      { transform: "rotateY(-150deg)", opacity: 1, offset: 0.2 },
+      { transform: "rotateY(0deg)", opacity: 1 },
+    ]
+    extras = [shade(F, 0.5, 0), shade(Rp, 0, 0.45)]
+  }
+  startFlip(keyframes, extras, () => {
+    R.page = target
+    leaf.classList.remove("turning")
+    render()
+  })
+}
+
+/** The front cover swings open onto the inside cover and title page. */
+function openingAnimation() {
+  const { L, R: Rp, F, B } = R.pages
+  const bookEl = $("book")
+  const leaf = R.leaf
+  bookEl.classList.add("closed")
+  leaf.style.left = R.spread ? "var(--pw)" : "0px"
+  leaf.style.transformOrigin = "left center"
+  showPage(F, "cover", R.spread ? "r" : "s")
+  if (R.spread) {
+    showPage(B, 0, "l")
+    showPage(L, -1, "l")
+    showPage(Rp, 1, "r")
+  } else {
+    showPage(B, "blank", "s")
+    showPage(Rp, 0, "s")
+  }
+  updateChrome()
+  const shift = R.spread ? `${-R.pw / 2}px` : "0px"
+  const duration = 1900
+  const bookAnim = bookEl.animate(
+    [
+      { transform: `translateX(${shift}) translateY(40px) rotateX(14deg)`, opacity: 0 },
+      { transform: `translateX(${shift}) translateY(0) rotateX(0deg)`, opacity: 1, offset: 0.32 },
+      { transform: `translateX(${shift})`, offset: 0.42 },
+      { transform: "none" },
+    ],
+    { duration, easing: "cubic-bezier(.3,.1,.25,1)" },
+  )
+  const leafFrames = R.spread
+    ? [{ transform: "rotateY(0deg)" }, { transform: "rotateY(0deg)", offset: 0.42 }, { transform: "rotateY(-180deg)" }]
+    : [{ transform: "rotateY(0deg)", opacity: 1 }, { transform: "rotateY(0deg)", opacity: 1, offset: 0.42 }, { transform: "rotateY(-150deg)", opacity: 1, offset: 0.88 }, { transform: "rotateY(-180deg)", opacity: 0 }]
+  const extras = [bookAnim, shade(F, 0, 0.5, { duration, easing: "cubic-bezier(.7,0,.3,1)" }), shade(B, 0.6, 0, { duration, easing: "cubic-bezier(.7,0,.3,1)" })]
+  startFlip(
+    leafFrames,
+    extras,
+    () => {
+      bookEl.classList.remove("closed")
+      leaf.classList.remove("turning")
+      render()
+    },
+    { duration, easing: "cubic-bezier(.45,.05,.25,1)" },
+  )
+}
+
+export function goToPage(page) {
+  settleFlip()
+  R.page = norm(page)
+  render()
+}
+
+// ---------------------------------------------------------------------------
+// Relayout (resize, text size)
+// ---------------------------------------------------------------------------
+
+function relayout() {
+  if (!R.open || !R.laidOut) return
+  const at = anchor()
+  settleFlip()
+  layout()
+  measure()
+  R.page = pageForBlock(at.block, at.frac)
+  render()
+  buildToc()
+}
+
+export function changeFont(delta) {
+  const next = Math.max(FONT_MIN, Math.min(FONT_MAX, settings.fontSize + delta))
+  if (next === settings.fontSize) return
+  save({ fontSize: next })
+  fontsReady().then(relayout)
+}
+
+let resizeTimer = 0
+export function onResize() {
+  if (!R.open) return
+  clearTimeout(resizeTimer)
+  resizeTimer = setTimeout(() => {
+    const s = $("stage").getBoundingClientRect()
+    if (`${s.width}x${s.height}` !== R.size) relayout()
+  }, 140)
+}
+
+// ---------------------------------------------------------------------------
+// Progress
+// ---------------------------------------------------------------------------
+
+let saveTimer = 0
+let pendingSave = null
+
+function scheduleSave(delay = 500) {
+  if (!R.story) return
+  clearTimeout(saveTimer)
+  const id = R.story.id
+  pendingSave = { id, record: { ...anchor(), pct: progressPct(), lastRead: Date.now(), finished: R.page >= lastPage() && R.total > 2 } }
+  saveTimer = setTimeout(flushSave, delay)
+}
+
+addEventListener("pagehide", () => flushSave())
+
+function flushSave() {
+  clearTimeout(saveTimer)
+  if (!pendingSave) return
+  const { id, record } = pendingSave
+  pendingSave = null
+  saveProgress(id, record)
+}
+
+// ---------------------------------------------------------------------------
+// Contents
+// ---------------------------------------------------------------------------
+
+function buildToc() {
+  const list = $("tocList")
+  const items = [{ label: "", name: "Title Page", page: R.spread ? 0 : 1 }]
+  R.book.chapters.forEach((c, i) => items.push({ label: c.label, name: c.name || c.label, page: R.chapterCols[i] + 2, chapter: true }))
+  list.replaceChildren(
+    ...items.map((it) => {
+      const li = document.createElement("li")
+      const b = h(
+        `<button data-page="${it.page}"><span class="t-label">${escapeHtml(it.chapter && it.name !== it.label ? it.label : "")}</span>` +
+          `<span class="t-name">${escapeHtml(it.name)}</span><span class="t-page">${it.page >= 2 ? it.page - 1 : ""}</span></button>`,
+      )
+      b.addEventListener("click", () => {
+        goToPage(it.page)
+        $("toc").hidden = true
+      })
+      li.append(b)
+      return li
+    }),
+  )
+  $("rToc").hidden = R.book.chapters.length === 0
+  markTocCurrent()
+}
+
+function markTocCurrent() {
+  const buttons = [...$("tocList").querySelectorAll("button")]
+  let current = null
+  for (const b of buttons) if (norm(Number(b.dataset.page)) <= R.page) current = b
+  buttons.forEach((b) => b.classList.toggle("current", b === current))
+}
+
+export function toggleToc(force) {
+  const toc = $("toc")
+  if (force !== false && !R.book?.chapters.length) return // nothing to list
+  toc.hidden = force === undefined ? !toc.hidden : !force
+  if (!toc.hidden) toc.querySelector("button.current")?.focus()
+}
+
+// ---------------------------------------------------------------------------
+// Chrome: theme, bars, input
+// ---------------------------------------------------------------------------
+
+export function togglePageTheme() {
+  save({ pageTheme: settings.pageTheme === "dark" ? "light" : "dark" })
+  $("reader").dataset.page = settings.pageTheme
+  updateThemeButton()
+}
+
+function updateThemeButton() {
+  $("rPageTheme").innerHTML = icon(settings.pageTheme === "dark" ? "sun" : "moon")
+  $("rPageTheme").title = settings.pageTheme === "dark" ? "Light Pages (T)" : "Dark Pages (T)"
+}
+
+let idleTimer = 0
+export function wakeBars() {
+  const reader = $("reader")
+  reader.classList.remove("idle")
+  clearTimeout(idleTimer)
+  idleTimer = setTimeout(() => {
+    if (!$("toc").hidden || !$("ambPanel").hidden || reader.querySelector(".rbar:hover, .rfoot:hover")) return wakeBars()
+    reader.classList.add("idle")
+  }, 2800)
+}
+
+export function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+  else document.documentElement.requestFullscreen().catch(() => {})
+}
+
+let wheelAcc = 0
+let wheelLock = 0
+let wheelReset = 0
+export function onWheel(e) {
+  if (!R.open) return
+  e.preventDefault()
+  wheelAcc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX
+  clearTimeout(wheelReset)
+  wheelReset = setTimeout(() => (wheelAcc = 0), 220)
+  const now = performance.now()
+  if (Math.abs(wheelAcc) >= 40 && now > wheelLock) {
+    turn(wheelAcc > 0 ? 1 : -1)
+    wheelAcc = 0
+    wheelLock = now + 420
+  }
+}
+
+export function onBookClick(e) {
+  if (!R.open || String(getSelection()).trim()) return
+  const r = $("book").getBoundingClientRect()
+  const x = e.clientX - r.left
+  if (R.spread) turn(x < r.width / 2 ? -1 : 1)
+  else turn(x < r.width * 0.3 ? -1 : 1)
+}
+
+export function readerKey(e) {
+  if (e.target.closest?.("input, select, textarea")) {
+    if (e.key === "Escape") e.target.blur()
+    return
+  }
+  const k = e.key
+  if (k === "Escape") {
+    if (!$("toc").hidden) toggleToc(false)
+    else if (!$("ambPanel").hidden) ambience.togglePanel(false)
+    else closeReader()
+  } else if (k === "ArrowRight" || k === "PageDown" || (k === " " && !e.shiftKey)) turn(1)
+  else if (k === "ArrowLeft" || k === "PageUp" || (k === " " && e.shiftKey)) turn(-1)
+  else if (k === "Home") goToPage(0)
+  else if (k === "End") goToPage(lastPage())
+  else if (k === "t" || k === "T") togglePageTheme()
+  else if (k === "+" || k === "=") changeFont(1)
+  else if (k === "-" || k === "_") changeFont(-1)
+  else if (k === "c" || k === "C") toggleToc()
+  else if (k === "f" || k === "F") toggleFullscreen()
+  else if (k === "m" || k === "M") ambience.toggleMute()
+  else if (k === "a" || k === "A") ambience.togglePanel()
+  else return
+  e.preventDefault()
+  wakeBars()
+}

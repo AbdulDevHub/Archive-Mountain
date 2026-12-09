@@ -1,0 +1,282 @@
+// Library views: sorting/search, the 2D grid, the 3D bookcase and its pinned 3D preview.
+
+import { lib, profileUrl, progressOf } from "./library.js"
+import { coverHTML, spineHTML, design, coverStyle } from "./covers.js"
+import { escapeHtml, formatDuration, readingMinutes } from "./story.js"
+import { settings, save } from "./settings.js"
+import { $, h, icon, timeAgo, naturalCompare, prefersReducedMotion } from "./ui.js"
+
+let openBook = () => {}
+export const setOpener = (fn) => (openBook = fn)
+
+const view = { list: [], selected: null, rows: [] }
+export const currentList = () => view.list
+
+// ---------------------------------------------------------------------------
+// Sorting and search
+// ---------------------------------------------------------------------------
+
+export function sortedStories(stories, { sort = settings.sort, dir = settings.sortDir, query = "" } = {}) {
+  const q = query.trim().toLowerCase()
+  const list = q ? stories.filter((s) => `${s.title} ${s.author} ${s.description}`.toLowerCase().includes(q)) : [...stories]
+  const byName = (a, b) => naturalCompare(a.title, b.title) || naturalCompare(a.fileName, b.fileName)
+  const sign = dir === "desc" ? -1 : 1
+  if (sort === "words") list.sort((a, b) => sign * (a.wordCount - b.wordCount) || byName(a, b))
+  else if (sort === "lastRead") {
+    // Most recent first in the default direction; unread books always go last.
+    const t = (s) => progressOf(s.id)?.lastRead || 0
+    list.sort((a, b) => {
+      const ta = t(a)
+      const tb = t(b)
+      if (!ta !== !tb) return ta ? -1 : 1
+      return sign * (tb - ta) || byName(a, b)
+    })
+  } else list.sort((a, b) => sign * byName(a, b))
+  return list
+}
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+
+export function renderLibrary() {
+  const has = lib.stories.length > 0
+  $("empty").hidden = has
+  $("libTools").hidden = !has
+  $("source").hidden = !has
+  if (has) {
+    $("sourceName").textContent = lib.name
+    $("sourceCount").textContent = `${lib.stories.length} ${lib.stories.length === 1 ? "story" : "stories"}`
+  }
+  $("sortSelect").value = settings.sort
+  $("sortDir").innerHTML = icon(settings.sortDir === "desc" ? "desc" : "asc")
+  $("sortDir").title = settings.sortDir === "desc" ? "Descending" : "Ascending"
+  $("viewGrid").setAttribute("aria-pressed", settings.view === "grid")
+  $("viewShelf").setAttribute("aria-pressed", settings.view === "shelf")
+
+  view.list = sortedStories(lib.stories, { query: $("search").value })
+  $("noResults").hidden = !has || view.list.length > 0
+  $("gridView").hidden = !has || settings.view !== "grid" || !view.list.length
+  $("shelfView").hidden = !has || settings.view !== "shelf" || !view.list.length
+  if (!has) return
+  if (settings.view === "grid") renderGrid()
+  else renderShelf()
+}
+
+const statLine = (s) => `${s.wordCount.toLocaleString("en-US")} words · ${formatDuration(readingMinutes(s.wordCount))}`
+
+function progressLine(s) {
+  const p = progressOf(s.id)
+  if (!p?.lastRead) return "Not started"
+  if (p.finished) return `Finished · ${timeAgo(p.lastRead)}`
+  return `${Math.round((p.pct || 0) * 100)}% · ${timeAgo(p.lastRead)}`
+}
+
+function renderGrid() {
+  const grid = $("gridView")
+  grid.replaceChildren(
+    ...view.list.map((s) => {
+      const p = progressOf(s.id)
+      const card = h(
+        `<article class="card" tabindex="0" data-id="${escapeHtml(s.id)}" aria-label="${escapeHtml(`${s.title} by ${s.author}`)}">` +
+          `<div class="card-book">${coverHTML(s)}</div>` +
+          `<div class="card-meta"><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.author)}</p><p>${statLine(s)}</p>` +
+          `<div class="progress" title="${escapeHtml(progressLine(s))}"><i style="--p:${p?.finished ? 1 : p?.pct || 0}"></i></div>` +
+          `<p>${escapeHtml(progressLine(s))}</p></div></article>`,
+      )
+      card.addEventListener("click", () => openBook(s, card.querySelector(".cover")))
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          openBook(s, card.querySelector(".cover"))
+        }
+      })
+      return card
+    }),
+  )
+}
+
+// --- Bookcase ----------------------------------------------------------------
+
+const GAP = 3
+let lastPackWidth = 0
+
+function renderShelf() {
+  const bookcase = $("bookcase")
+  const width = bookcase.clientWidth - 32 - 12 // padding + inner padding
+  lastPackWidth = bookcase.clientWidth
+  const rows = []
+  let row = []
+  let used = 0
+  for (const s of view.list) {
+    const w = design(s).thickness + GAP
+    if (row.length && used + w > width) {
+      rows.push(row)
+      row = []
+      used = 0
+    }
+    row.push(s)
+    used += w
+  }
+  if (row.length) rows.push(row)
+  view.rows = rows
+
+  // Empty shelves fill the rest of the window so a short library still looks like a full bookcase.
+  const rowH = parseFloat(getComputedStyle(bookcase).getPropertyValue("--shelf-h")) + 48
+  const fill = Math.max(0, Math.ceil(($("libMain").clientHeight - 90) / rowH) - rows.length)
+  bookcase.replaceChildren(
+    ...rows.map((r) => {
+      const shelf = h('<div class="shelf"><div class="shelf-books"></div><div class="shelf-board"></div></div>')
+      shelf.firstChild.append(...r.map(spineButton))
+      return shelf
+    }),
+    ...Array.from({ length: fill }, () => h('<div class="shelf empty-shelf" aria-hidden="true"><div class="shelf-books"></div><div class="shelf-board"></div></div>')),
+  )
+  if (!view.selected || !view.list.includes(view.selected)) {
+    const recent = sortedStories(view.list, { sort: "lastRead", dir: "asc" })[0]
+    view.selected = progressOf(recent?.id)?.lastRead ? recent : view.list[0]
+  }
+  select(view.selected, { scroll: false, animate: !previewShown })
+}
+
+function spineButton(s) {
+  const d = design(s)
+  const b = h(
+    `<button class="sb" data-id="${escapeHtml(s.id)}" style="--t:${d.thickness}px;--hs:${d.heightScale.toFixed(3)}" aria-label="${escapeHtml(`${s.title} by ${s.author}`)}" title="${escapeHtml(s.title)}">` +
+      `<span class="sb-top" aria-hidden="true"></span>${spineHTML(s)}</button>`,
+  )
+  b.addEventListener("click", () => {
+    if (view.selected === s) openBook(s, null)
+    else select(s)
+  })
+  return b
+}
+
+/** Repack shelves when the bookcase width changes. */
+export function onResize() {
+  if (settings.view === "shelf" && !$("shelfView").hidden && Math.abs($("bookcase").clientWidth - lastPackWidth) > 2) renderShelf()
+}
+
+function spineOf(s) {
+  return $("bookcase").querySelector(`.sb[data-id="${CSS.escape(s.id)}"]`)
+}
+
+export function select(s, { scroll = true, animate = true } = {}) {
+  if (!s) return
+  const prev = view.selected
+  view.selected = s
+  $("bookcase")
+    .querySelectorAll(".sb.out")
+    .forEach((el) => el.classList.remove("out"))
+  const spine = spineOf(s)
+  spine?.classList.add("out")
+  if (scroll) spine?.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" })
+  // Keep keyboard focus on the selected spine so the focus ring and the selection never split.
+  if (spine && document.activeElement?.classList?.contains("sb") && document.activeElement !== spine) spine.focus({ preventScroll: true })
+  renderPreview(s, { animate: animate && (prev !== s || !previewShown) })
+}
+
+// --- Preview -------------------------------------------------------------------
+
+let previewShown = false
+let previewSeq = 0
+
+function renderPreview(s, { animate }) {
+  const seq = ++previewSeq
+  const d = design(s)
+  const p = progressOf(s.id)
+  const pv = $("preview")
+  const w = 230
+  const hgt = Math.round(w * 1.5)
+  const pct = p?.finished ? 1 : p?.pct || 0
+  const started = !!p?.lastRead
+  pv.innerHTML =
+    `<div class="pv-stage" id="pvStage"><div class="pv-float"><div class="b3d" id="pvBook" style="${coverStyle(s)};--w:${w}px;--h:${hgt}px;--d:${Math.round(d.thickness * 0.9)}px;--t:${d.thickness}px">` +
+    `<div class="b3d-front">${coverHTML(s)}</div><div class="b3d-back"></div><div class="b3d-spine">${spineHTML(s)}</div>` +
+    `<div class="b3d-edge"></div><div class="b3d-top"></div><div class="b3d-bottom"></div></div></div></div>` +
+    `<div class="pv-info"><span class="pv-chip">${escapeHtml(d.series.name)}</span>` +
+    `<h2 class="pv-title">${escapeHtml(s.title)}</h2>` +
+    `<div class="pv-author"><span class="avatar" id="pvAvatar">${escapeHtml(initials(s.author))}</span><span>${escapeHtml(s.author)}</span></div>` +
+    (s.description ? `<p class="pv-desc">${escapeHtml(s.description)}</p>` : "") +
+    `<div class="pv-stats"><span>${s.wordCount.toLocaleString("en-US")} words</span><span>${formatDuration(readingMinutes(s.wordCount))} read</span>` +
+    (s.chapters.length ? `<span>${s.chapters.length} ${s.chapters.length === 1 ? "chapter" : "chapters"}</span>` : "") +
+    `</div><div class="pv-actions"><button class="btn btn-primary" id="pvRead">${icon("book")}<span>${started && !p.finished ? "Continue Reading" : p?.finished ? "Read Again" : "Start Reading"}</span></button>` +
+    `<div class="pv-progress">${escapeHtml(progressLine(s))}<div class="progress"><i style="--p:${pct}"></i></div></div></div></div>`
+  previewShown = true
+  $("pvRead").addEventListener("click", () => openBook(s, null))
+  setupBookDrag($("pvStage"), $("pvBook"), animate)
+  profileUrl(s).then((url) => {
+    if (!url || seq !== previewSeq) return
+    $("pvAvatar").replaceWith(h(`<img class="avatar" alt="" src="${url}">`))
+  })
+}
+
+const initials = (name) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("")
+
+const REST = { y: -28, x: 6 }
+
+/** The preview book turns from its spine to its cover, and can be dragged around. */
+function setupBookDrag(stage, book, animate) {
+  const set = (y, x) => (book.style.transform = `rotateX(${x}deg) rotateY(${y}deg)`)
+  set(REST.y, REST.x)
+  if (animate && !prefersReducedMotion()) {
+    book.animate([{ transform: "rotateX(4deg) rotateY(92deg) translateZ(-40px)" }, { transform: `rotateX(${REST.x}deg) rotateY(${REST.y}deg)` }], {
+      duration: 1100,
+      easing: "cubic-bezier(.16,.84,.24,1)",
+    })
+  }
+  let start = null
+  stage.addEventListener("pointerdown", (e) => {
+    start = { x: e.clientX, y: e.clientY }
+    stage.setPointerCapture(e.pointerId)
+  })
+  stage.addEventListener("pointermove", (e) => {
+    if (!start) return
+    const y = REST.y + (e.clientX - start.x) * 0.6
+    const x = Math.max(-35, Math.min(35, REST.x - (e.clientY - start.y) * 0.3))
+    set(y, x)
+  })
+  const end = () => {
+    if (!start) return
+    start = null
+    const from = book.style.transform
+    set(REST.y, REST.x)
+    if (!prefersReducedMotion()) book.animate([{ transform: from }, { transform: book.style.transform }], { duration: 900, easing: "cubic-bezier(.2,.9,.25,1.15)" })
+  }
+  stage.addEventListener("pointerup", end)
+  stage.addEventListener("pointercancel", end)
+}
+
+// --- Keyboard ------------------------------------------------------------------
+
+export function libraryKey(e) {
+  if (settings.view !== "shelf" || !view.selected || $("shelfView").hidden) return false
+  const flat = view.list
+  const i = flat.indexOf(view.selected)
+  let next = null
+  if (e.key === "ArrowRight") next = flat[Math.min(flat.length - 1, i + 1)]
+  else if (e.key === "ArrowLeft") next = flat[Math.max(0, i - 1)]
+  else if (e.key === "Home") next = flat[0]
+  else if (e.key === "End") next = flat[flat.length - 1]
+  else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+    const r = view.rows.findIndex((row) => row.includes(view.selected))
+    const target = view.rows[r + (e.key === "ArrowUp" ? -1 : 1)]
+    if (target) {
+      const x = spineOf(view.selected).getBoundingClientRect().left
+      next = target.reduce((best, s) => (Math.abs(spineOf(s).getBoundingClientRect().left - x) < Math.abs(spineOf(best).getBoundingClientRect().left - x) ? s : best), target[0])
+    }
+  } else if (e.key === "Enter") {
+    openBook(view.selected, null)
+    return true
+  } else return false
+  if (next && next !== view.selected) select(next)
+  return true
+}
+
+export const selectedStory = () => view.selected

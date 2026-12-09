@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Midnight Chronicles",
+  "short_name": "Midnight",
+  "description": "Turn a folder of markdown stories into a designed bookcase, then read them page by page over ambient video.",
+  "version": "1.0.0",
+  "minimum_chrome_version": "122",
+  "offline_enabled": true,
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Open Midnight Chronicles (Alt+M)",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+M"
+      }
+    }
+  }
+}

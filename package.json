@@ -1,0 +1,18 @@
+{
+  "name": "midnight-chronicles",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome extension that turns a folder of markdown stories into a designed bookcase and page-turning reader.",
+  "type": "module",
+  "scripts": {
+    "serve": "node tools/serve.mjs . 4180",
+    "fixtures": "node tools/make-fixtures.mjs",
+    "fonts": "node tools/copy-fonts.mjs",
+    "icons": "node tools/make-icons.mjs",
+    "test": "node tools/make-fixtures.mjs && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0"
+  },
+  "license": "MIT"
+}

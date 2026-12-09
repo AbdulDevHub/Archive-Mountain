@@ -1,0 +1,294 @@
+/* Generated covers, spines and the 3D book. Colours come from --bg --fg --a1 --a2 --a3. */
+
+.cover {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: 2px 5px 5px 2px;
+  isolation: isolate;
+}
+.cover-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.cover-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 9cqw 9cqw 8cqw 11cqw;
+}
+.cover-series {
+  font: 650 3.6cqw/1 var(--font-ui);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+.cover-title {
+  margin: 3.5cqw 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 10.5cqw;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-wrap: balance;
+}
+.cover-author {
+  margin: 3cqw 0 0;
+  font: 500 4.2cqw/1.25 var(--font-ui);
+  letter-spacing: 0.02em;
+}
+.cover-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0, rgba(255, 255, 255, 0.16) 2.2%, rgba(0, 0, 0, 0.06) 4.5%, transparent 8%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.1), transparent 40%, rgba(0, 0, 0, 0.12));
+}
+
+/* Short Story: "Pocket" — sun rings and horizon lines, italic serif title. */
+.cover--pocket .cover-title {
+  font-style: italic;
+  font-weight: 560;
+}
+
+/* Novelette: "Meridian" — waveform skyline, bold sans caps. */
+.cover--meridian .cover-title {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 8.6cqw;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.02;
+}
+.cover--meridian .cover-author {
+  margin-top: auto;
+  font-size: 4cqw;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Novella: "Tessellate" — Bauhaus tiles above a type panel. */
+.cover--tessellate .cover-text {
+  top: 66.7%;
+  padding-top: 6cqw;
+  padding-bottom: 6cqw;
+  justify-content: center;
+}
+.cover--tessellate .cover-title {
+  margin-top: 2.5cqw;
+  font-size: 8.8cqw;
+  -webkit-line-clamp: 2;
+}
+.cover--tessellate .cover-author {
+  margin-top: 2cqw;
+  font-size: 3.8cqw;
+}
+
+/* Novel: "Nocturne" — night sky, gold rules, centred title. */
+.cover--nocturne .cover-text {
+  align-items: center;
+  text-align: center;
+  padding: 11cqw 13cqw 12cqw;
+}
+.cover--nocturne .cover-series {
+  margin-top: 1cqw;
+  color: var(--a1);
+}
+.cover--nocturne .cover-title {
+  margin-top: auto;
+  font-weight: 450;
+  font-size: 10cqw;
+  line-height: 1.08;
+  letter-spacing: 0.005em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+.cover--nocturne .cover-author {
+  margin-top: 5cqw;
+  margin-bottom: 12cqw;
+  font-size: 3.6cqw;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--a1);
+}
+
+/* --- Spines -------------------------------------------------------------- */
+
+.spine {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 9px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: 2px;
+  /* Long titles shrink to fit the spine height before they get cut off. */
+  --avail: calc(var(--sp-h, 230px) * 0.5);
+  font-size: clamp(8.5px, min(calc(var(--t, 30px) * 0.38), calc(var(--avail) / (var(--tl, 12) * 0.6))), 14px);
+  box-shadow:
+    inset 2px 0 0 rgba(255, 255, 255, 0.14),
+    inset -4px 0 8px rgba(0, 0, 0, 0.32),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+}
+.spine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.08) 30%, transparent 55%, rgba(0, 0, 0, 0.22));
+  pointer-events: none;
+}
+.spine-title,
+.spine-author {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 100%;
+}
+.spine-title {
+  flex: 1 1 auto;
+  min-height: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.spine-author {
+  flex: 0 1 auto;
+  max-height: 28%;
+  font: 500 max(7.5px, 0.68em)/1 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.spine-mark {
+  flex: none;
+  width: 52%;
+  aspect-ratio: 1;
+  max-width: 16px;
+}
+.spine--pocket .spine-mark {
+  border-radius: 50%;
+  background: var(--a1);
+}
+.spine--pocket .spine-title {
+  font-style: italic;
+}
+.spine--meridian .spine-mark {
+  background: repeating-linear-gradient(90deg, var(--a1) 0 2px, transparent 2px 4px);
+  aspect-ratio: 1 / 1.4;
+}
+.spine--meridian .spine-title {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.86em;
+}
+.spine--tessellate .spine-mark {
+  border-radius: 0 0 0 100%;
+  background: var(--a1);
+  box-shadow: 4px -4px 0 -1px var(--a2);
+}
+.spine--nocturne {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  border-top: 3px double var(--a1);
+  border-bottom: 3px double var(--a1);
+}
+.spine--nocturne .spine-mark {
+  background: var(--a1);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+.spine--nocturne .spine-title {
+  font-weight: 450;
+  letter-spacing: 0.04em;
+}
+.spine--nocturne .spine-author {
+  color: var(--a1);
+  opacity: 1;
+}
+
+/* --- 3D book ------------------------------------------------------------- */
+
+.b3d {
+  --w: 220px;
+  --h: 330px;
+  --d: 40px;
+  --sp-h: var(--h);
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+}
+.b3d > div {
+  position: absolute;
+}
+.b3d-front,
+.b3d-back {
+  inset: 0;
+}
+.b3d-front {
+  transform: translateZ(calc(var(--d) / 2));
+}
+.b3d-front .cover {
+  height: 100%;
+}
+.b3d-back {
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+  background: var(--bg);
+  border-radius: 5px 2px 2px 5px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35);
+}
+.b3d-spine {
+  top: 0;
+  height: 100%;
+  left: calc(50% - var(--d) / 2);
+  width: var(--d);
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+}
+.b3d-spine .spine {
+  border-radius: 1px;
+}
+.b3d-edge {
+  top: 1.2%;
+  height: 97.6%;
+  left: calc(50% - var(--d) / 2 + 2px);
+  width: calc(var(--d) - 4px);
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 4px));
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.18), transparent 20%, transparent 80%, rgba(0, 0, 0, 0.18)),
+    repeating-linear-gradient(90deg, #f4eddc 0 1px, #ddd2bb 1px 2px);
+}
+.b3d-top,
+.b3d-bottom {
+  left: 2px;
+  width: calc(var(--w) - 6px);
+  top: calc(50% - var(--d) / 2 + 2px);
+  height: calc(var(--d) - 4px);
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.15), transparent 25%, transparent 75%, rgba(0, 0, 0, 0.15)),
+    repeating-linear-gradient(0deg, #f4eddc 0 1px, #ddd2bb 1px 2px);
+}
+.b3d-top {
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 3px));
+}
+.b3d-bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2 - 3px));
+}
