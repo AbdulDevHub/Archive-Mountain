@@ -1,6 +1,7 @@
 /* Generated covers, spines and the 3D book.
-   Colours come from --base --paper --ink --accent --leather --gilt --title (see covers.js);
-   the marbled paper arrives later as an <img data-art> or a --art background. */
+   Every cover is one blueprint: marbled paper (an <img data-art> or a --art background, drawn
+   once per book) with the title in gold carved capitals on top. Colours come from --base --paper
+   --ink --leather --gilt --title, and --ts is the title size (see covers.js). */
 
 .cover {
   position: relative;
@@ -9,7 +10,6 @@
   width: 100%;
   overflow: hidden;
   background: var(--base);
-  color: var(--title);
   border-radius: 2px 4px 4px 2px;
   isolation: isolate;
 }
@@ -27,89 +27,93 @@
   opacity: 1;
 }
 .cover::before {
-  /* a soft shadow under the type, so it reads on any paper */
+  /* a soft pool of shadow behind the title, so gold reads on any paper */
   content: "";
   position: absolute;
-  inset: auto 0 0;
-  height: 52%;
+  inset: 0;
   z-index: -1;
-  background: linear-gradient(transparent, rgb(0 0 0 / 0.5) 58%, rgb(0 0 0 / 0.72));
+  background:
+    radial-gradient(ellipse 84% 32% at 50% 41%, rgb(0 0 0 / 0.62), transparent 76%),
+    linear-gradient(transparent 72%, rgb(0 0 0 / 0.45));
 }
-.cover--light::before {
-  background: linear-gradient(transparent, color-mix(in srgb, var(--paper) 70%, transparent) 70%);
+.cover--plate::before {
+  background: linear-gradient(transparent 72%, rgb(0 0 0 / 0.45));
 }
-.cover-text {
+.cover-face {
+  /* the title sits a little above the middle; the author along the foot */
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12cqw 8cqw 30cqw;
+}
+.cover-plate {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-height: 92cqw;
+}
+.cover--plate .cover-plate {
+  /* a framed plate: dark panel, gold double rule, like a pasted-on title label */
+  padding: 6cqw 5cqw;
+  background: color-mix(in srgb, var(--base) 88%, transparent);
+  border: 0.9cqw double var(--gilt);
+  outline: 0.35cqw solid color-mix(in srgb, var(--gilt) 55%, transparent);
+  outline-offset: 1.4cqw;
+  box-shadow: 0 1.5cqw 5cqw rgb(0 0 0 / 0.55);
+}
+.cover-title {
+  margin: 0;
+  font-family: var(--font-book);
+  font-weight: 700;
+  font-size: var(--ts, 10cqw);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  /* metal leaf: a light-to-deep gold gradient through the letters, pressed in with a shadow */
+  color: var(--gilt);
+  background: linear-gradient(172deg, #fbecb4 0%, #e2bd62 38%, #a97a2c 56%, #e9c874 78%, #c79a45 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0.22cqw rgb(40 22 6 / 0.55);
+  filter: drop-shadow(0 0.45cqw 0.3cqw rgb(0 0 0 / 0.8)) drop-shadow(0 0 1.6cqw rgb(0 0 0 / 0.55));
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+.cover-author {
   position: absolute;
   left: 8cqw;
   right: 8cqw;
   bottom: 8cqw;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 7cqw;
-}
-.cover-title,
-.cover-author {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 7.6cqw;
-  line-height: 1.08;
-  letter-spacing: -0.003em;
-  overflow-wrap: anywhere;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 0 12px rgb(0 0 0 / 0.35);
-  text-wrap: balance;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
+  font: 600 4.1cqw/1.2 var(--font-book);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #ecd290;
+  text-shadow: 0 0.4cqw 1.2cqw rgb(0 0 0 / 0.8);
+  white-space: nowrap;
   overflow: hidden;
-  text-shadow: 0 1px 14px rgb(0 0 0 / 0.45);
-}
-.cover-title {
-  flex: 0 1 58%;
-  -webkit-line-clamp: 4;
-}
-.cover-author {
-  flex: 0 1 40%;
-  text-align: right;
-  -webkit-line-clamp: 3;
-}
-.cover--light .cover-title,
-.cover--light .cover-author {
-  text-shadow: none;
-}
-.cover--short .cover-title {
-  font-style: italic;
-}
-.cover-seal {
-  /* the imprint mark: a crescent on a small square of paper */
-  position: absolute;
-  top: 6.5cqw;
-  right: 6.5cqw;
-  width: 9.5cqw;
-  aspect-ratio: 1;
-  background: #f2ecdf;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
-}
-.cover-seal::after {
-  content: "";
-  position: absolute;
-  inset: 20%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 70% 30%, transparent 0 46%, var(--ink) 48%);
-}
-.cover--light .cover-seal {
-  background: var(--ink);
-}
-.cover--light .cover-seal::after {
-  background: radial-gradient(circle at 70% 30%, transparent 0 46%, var(--paper) 48%);
+  text-overflow: ellipsis;
 }
 .cover-sheen {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgb(0 0 0 / 0.3) 0, rgb(255 255 255 / 0.14) 2%, rgb(0 0 0 / 0.08) 4.2%, transparent 8%),
-    linear-gradient(155deg, rgb(255 255 255 / 0.12), transparent 38%, rgb(0 0 0 / 0.1));
+    linear-gradient(90deg, rgb(0 0 0 / 0.32) 0, rgb(255 255 255 / 0.14) 2%, rgb(0 0 0 / 0.08) 4.2%, transparent 8%),
+    linear-gradient(155deg, rgb(255 255 255 / 0.12), transparent 38%, rgb(0 0 0 / 0.12));
 }
 
 /* --- Spines -------------------------------------------------------------- */
@@ -121,15 +125,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
-  padding: 9px 0 8px;
   overflow: hidden;
   border-radius: 2px;
+  padding: 14% 0 10%;
   color: var(--gilt);
-  background-color: var(--leather);
-  background-image: linear-gradient(rgb(255 255 255 / 0.05), rgb(0 0 0 / 0.16));
+  background-color: var(--base);
+  background-image: var(--art, none);
+  background-size: auto 100%;
+  background-position: var(--sx, 50%) 50%;
   /* Long titles shrink to fit before they are cut off. */
-  font-size: clamp(7.5px, min(calc(var(--t, 30px) * 0.42), calc(var(--avail) / (var(--tl, 12) * 0.6))), 15px);
+  font-size: clamp(7.5px, min(calc(var(--t, 30px) * 0.4), calc(var(--avail) / (var(--tl, 12) * 0.72))), 14px);
 }
 .spine::after {
   /* a rounded spine: dark at both edges, a highlight just left of centre */
@@ -139,20 +144,26 @@
   pointer-events: none;
   background: linear-gradient(90deg, rgb(0 0 0 / 0.42), rgb(255 255 255 / 0.13) 24%, rgb(255 255 255 / 0.03) 46%, rgb(0 0 0 / 0.12) 72%, rgb(0 0 0 / 0.46));
 }
-.spine-rules {
-  flex: none;
-  width: 72%;
-  height: calc(var(--rules, 1) * 4px - 3px);
-  background: repeating-linear-gradient(var(--gilt) 0 1px, transparent 1px 4px);
-  opacity: 0.8;
-}
-.spine-label {
-  flex: 1 1 auto;
-  min-height: 0;
+.spine-label,
+.spine-author {
+  width: 84%;
   display: flex;
   align-items: center;
   justify-content: center;
-  max-width: 100%;
+  background: color-mix(in srgb, var(--base) 92%, transparent);
+  border-block: 1px solid color-mix(in srgb, var(--gilt) 75%, transparent);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 0.45);
+}
+.spine-label {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: 9px 0;
+}
+.spine-author {
+  margin-top: auto;
+  flex: 0 1 auto;
+  max-height: 26%;
+  padding: 6px 0;
 }
 .spine-title,
 .spine-author {
@@ -163,49 +174,17 @@
   max-height: 100%;
 }
 .spine-title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-shadow: 0 1px 0 rgb(0 0 0 / 0.45);
-}
-.spine--short .spine-title {
-  font-style: italic;
+  font-family: var(--font-book);
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.5);
 }
 .spine-author {
-  flex: 0 1 auto;
-  max-height: 26%;
-  font: 600 max(7px, 0.62em)/1 var(--font-ui);
-  letter-spacing: 0.12em;
+  font: 600 max(6.5px, 0.6em)/1 var(--font-book);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  opacity: 0.85;
-}
-/* Marbled spines: the paper wraps round, the title sits on a leather label. */
-.spine--marble {
-  background-image: var(--art, none);
-  background-size: auto 100%;
-  background-position: var(--sx, 50%) 50%;
-  gap: 0;
-  padding: 14% 0 10%;
-}
-.spine--marble .spine-rules {
-  display: none;
-}
-.spine--marble .spine-label {
-  flex: 0 1 auto;
-  width: 86%;
-  padding: 9px 0;
-  background: var(--leather);
-  border-block: 1px solid color-mix(in srgb, var(--gilt) 70%, transparent);
-  box-shadow: 0 1px 5px rgb(0 0 0 / 0.45);
-}
-.spine--marble .spine-author {
-  margin-top: auto;
-  width: 86%;
-  padding: 6px 0;
-  display: flex;
-  justify-content: center;
-  background: var(--leather);
-  box-shadow: 0 1px 5px rgb(0 0 0 / 0.45);
+  opacity: 0.9;
 }
 
 /* --- 3D book ------------------------------------------------------------- */

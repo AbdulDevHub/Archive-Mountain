@@ -42,6 +42,8 @@ export function sortedStories(stories, { sort = settings.sort, dir = settings.so
 
 export function renderLibrary() {
   const has = lib.stories.length > 0
+  $("library").dataset.mode = has ? "books" : "home"
+  syncHomeVideo()
   $("empty").hidden = has
   $("libTools").hidden = !has
   $("source").hidden = !has
@@ -62,6 +64,34 @@ export function renderLibrary() {
   if (!has) return
   if (settings.view === "grid") renderGrid()
   else renderShelf()
+}
+
+// ---------------------------------------------------------------------------
+// Home: the cottage scene behind the library, and three sample covers
+// ---------------------------------------------------------------------------
+
+/**
+ * The scene plays behind the home screen only. Behind the shelves it is a still (blurred and
+ * dimmed by CSS), and it stops while a book is open, since the reader plays its own scene.
+ */
+export function syncHomeVideo() {
+  const video = $("homeVideo")
+  const play = $("library").dataset.mode === "home" && !$("library").inert && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches
+  if (play) video.play().catch(() => {})
+  else video.pause()
+}
+document.addEventListener("visibilitychange", () => syncHomeVideo())
+
+// Seeds chosen for an emerald stone paper, a sapphire flow and a crimson tide (palette = seed % 12).
+const HOME_BOOKS = [
+  { seed: 0 + 12 * 7, wordCount: 5000 },
+  { seed: 1 + 12 * 5, wordCount: 12000 },
+  { seed: 2 + 12 * 3, wordCount: 30000 },
+]
+
+/** Three tilted sample books beside the home panel: paper only, no words. */
+export function renderHomeBooks() {
+  $("homeBooks").innerHTML = HOME_BOOKS.map((b, i) => `<div class="hb hb-${i + 1}">${coverHTML({ title: "", author: "", ...b }, { bare: true })}</div>`).join("")
 }
 
 const statLine = (s) => `${s.wordCount.toLocaleString("en-US")} words · ${formatDuration(readingMinutes(s.wordCount))}`
@@ -102,9 +132,14 @@ function renderGrid() {
 const GAP = 3
 let lastPackWidth = 0
 
+/** Room the pulled-out book's cover needs: its turned front face covers about 0.56 of its width. */
+const pushFor = (spineHeight) => Math.round(spineHeight * (2 / 3) * 0.56 + 8)
+
 function renderShelf() {
   const bookcase = $("bookcase")
-  const width = bookcase.clientWidth - 32 - 12 // padding + inner padding
+  const shelfH = parseFloat(getComputedStyle(bookcase).getPropertyValue("--shelf-h")) || 250
+  // Each shelf keeps space free for one pulled-out book, so its neighbours can step aside.
+  const width = bookcase.clientWidth - 32 - 12 - pushFor(shelfH) // padding + inner padding + room
   lastPackWidth = bookcase.clientWidth
   const rows = []
   let row = []
@@ -200,6 +235,8 @@ export function select(s, { scroll = true, animate = true } = {}) {
     // The front cover only exists while a book is pulled out (one 3D face instead of hundreds).
     spine.append(h(`<span class="sb-cover" aria-hidden="true">${coverHTML(s)}</span>`))
     spine.classList.add("out")
+    // The books to its right slide over so the turned cover never lies across their spines.
+    spine.parentElement.style.setProperty("--push", `${pushFor(spine.offsetHeight)}px`)
   }
   if (prev && prev !== s && animate) sfx.play("slide")
   if (scroll) spine?.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" })

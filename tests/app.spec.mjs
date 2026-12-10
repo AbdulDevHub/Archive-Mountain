@@ -157,6 +157,36 @@ test("reader: inside cover, page turns, themes and progress that resumes", async
   expect(errors).toEqual([])
 })
 
+test("the book opens on its front cover and closes on its back cover", async ({ page }) => {
+  const errors = await openApp(page)
+  await openFixtureLibrary(page)
+  await page.locator(".sb", { hasText: "The Lantern Keeper" }).hover()
+  await page.click("#pvRead")
+  await page.waitForFunction(() => window.mc.reader.state.laidOut && !window.mc.reader.state.flip, null, { timeout: 20_000 })
+  // Home: the shut book, cover alone on the right, centred.
+  await page.keyboard.press("Home")
+  await expect(page.locator("#book")).toHaveAttribute("data-closed", "front")
+  await expect(page.locator(".pg-r")).toHaveAttribute("data-kind", "cover")
+  await expect(page.locator(".pg-r .cover-title")).toHaveText("The Lantern Keeper")
+  await expect(page.locator("#rPage")).toContainText("Cover")
+  await expect(page.locator("#turnPrev")).toBeDisabled()
+  // Turning the cover opens the book onto the inside cover and title page.
+  await page.keyboard.press("ArrowRight")
+  await page.waitForFunction(() => !window.mc.reader.state.flip)
+  await expect(page.locator("#book")).toHaveAttribute("data-closed", "")
+  await expect(page.locator(".pg-r .titlepage")).toBeVisible()
+  // End: the back cover, alone on the left, after the inside back cover.
+  await page.keyboard.press("End")
+  await expect(page.locator("#book")).toHaveAttribute("data-closed", "back")
+  await expect(page.locator(".pg-l")).toHaveAttribute("data-kind", "back")
+  await expect(page.locator("#turnNext")).toBeDisabled()
+  await page.keyboard.press("ArrowLeft")
+  await page.waitForFunction(() => !window.mc.reader.state.flip)
+  await expect(page.locator(".pg-r")).toHaveAttribute("data-kind", "end")
+  await expect(page.locator(".pg-r .ep-end")).toHaveText("The End")
+  expect(errors).toEqual([])
+})
+
 test("pagination of an 80k-word book covers every block, page by page", async ({ page }) => {
   await openApp(page)
   await openFixtureLibrary(page)

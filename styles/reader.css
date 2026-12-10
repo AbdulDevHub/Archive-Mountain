@@ -307,7 +307,8 @@
   border-radius: 2px 6px 6px 2px;
 }
 .book.single .board-l,
-.book.closed .board-l {
+.book[data-closed="front"] .board,
+.book[data-closed="back"] .board {
   opacity: 0;
 }
 .book.single .board-r {
@@ -410,6 +411,7 @@
   display: none;
 }
 .pg[data-kind="cover"] .pg-paper,
+.pg[data-kind="back"] .pg-paper,
 .pg[data-kind="none"] {
   visibility: hidden;
 }
@@ -458,7 +460,7 @@
 }
 .flow p.first::first-letter {
   float: left;
-  font-family: var(--font-display);
+  font-family: var(--font-book);
   font-weight: 500;
   font-size: 3.35em;
   line-height: 0.84;
@@ -487,7 +489,7 @@
 }
 .flow .ch-name {
   margin: 0.45em 0 0;
-  font-family: var(--font-display);
+  font-family: var(--font-book);
   font-weight: 500;
   font-size: 1.85em;
   line-height: 1.12;
@@ -519,7 +521,7 @@
 }
 .flow h3 {
   margin: 1.2em 0 0.5em;
-  font-family: var(--font-display);
+  font-family: var(--font-book);
   font-weight: 550;
   font-size: 1.12em;
   text-align: center;
@@ -551,7 +553,7 @@
   margin-top: 2.4em;
   text-align: center;
   text-indent: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-book);
   font-style: italic;
   font-size: 1.3em;
   color: var(--ink-accent);
@@ -602,7 +604,7 @@
 .endpaper .monogram {
   display: grid;
   place-items: center;
-  font-family: var(--font-display);
+  font-family: var(--font-book);
   font-size: clamp(36px, 5vw, 64px);
   background: var(--leather);
   color: #e3c47e;
@@ -615,7 +617,7 @@
   opacity: 0.75;
 }
 .endpaper .ep-name {
-  font-family: var(--font-display);
+  font-family: var(--font-book);
   font-size: clamp(18px, 2vw, 26px);
   font-weight: 500;
 }
@@ -637,7 +639,7 @@
 }
 .titlepage h1 {
   margin: 22px 0 0;
-  font-family: var(--font-display);
+  font-family: var(--font-book);
   font-weight: 500;
   font-size: clamp(24px, calc(var(--pw) * 0.085), 46px);
   line-height: 1.08;
@@ -674,6 +676,64 @@
 .pg-special .cover {
   height: 100%;
   border-radius: 2px 6px 6px 2px;
+}
+/* The closed book: the front cover lies on the right, the back cover on the left. */
+.pg-special .backcover {
+  border-radius: 6px 2px 2px 6px;
+}
+.backcover::before {
+  background: radial-gradient(ellipse 90% 40% at 50% 46%, rgb(0 0 0 / 0.5), transparent 76%);
+}
+.bc-plate {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 7% 7%;
+  background: color-mix(in srgb, var(--base) 90%, transparent);
+  border: 3px double var(--gilt);
+  outline: 1px solid color-mix(in srgb, var(--gilt) 55%, transparent);
+  outline-offset: 5px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.55);
+}
+.bc-plate p {
+  margin: 0;
+  font-family: var(--font-read);
+  font-style: italic;
+  font-size: clamp(12px, calc(var(--pw) * 0.034), 16px);
+  line-height: 1.6;
+  text-align: center;
+  color: #efe2bd;
+  display: -webkit-box;
+  -webkit-line-clamp: 10;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bc-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6%;
+  text-align: center;
+  font: 600 11px/1 var(--font-book);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #ecd290;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
+}
+.endpaper--end {
+  border-radius: 0 4px 4px 0;
+  box-shadow: inset 18px 0 30px -18px rgba(0, 0, 0, 0.6);
+}
+.endpaper .ep-end {
+  font: 600 clamp(22px, 2.4vw, 32px)/1.1 var(--font-book);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a6a2c;
+}
+.endpaper--end .ep-name {
+  font-size: clamp(15px, 1.5vw, 19px);
 }
 
 /* --- Leaf (turning page) ------------------------------------------------- */
@@ -789,7 +849,8 @@
 .leaf:not(.turning) {
   visibility: hidden;
 }
-.pg[data-kind="inside"] .pg-paper {
+.pg[data-kind="inside"] .pg-paper,
+.pg[data-kind="end"] .pg-paper {
   box-shadow: none;
 }
 
@@ -821,4 +882,9 @@
 }
 .stage:focus {
   outline: none;
+}
+
+/* The back cover's spine is on its right edge, so its shading is mirrored. */
+.backcover .cover-sheen {
+  transform: scaleX(-1);
 }

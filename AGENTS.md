@@ -31,6 +31,8 @@ page-turning two-page reader over a looping ambience video. Single user, fully o
 - Pagination (see `src/reader.js` header): the story is laid out once in the hidden `#measure` multicol flow; each visible page renders only its blocks, shifted by the measured offset and clipped after its last line. Never put the full story into visible pages: four 80k-word strips repaint on every turn (that was 1 s+ per flip).
 - Keep the turning leaf laid out while idle (`visibility`, not `display:none`).
 - Reading position is stored as `{ block, frac }`, never a page number, so text size / window size changes keep the place.
+- Covers are one blueprint (owner's choice): gold-veined marbled paper + gold Cinzel title centred, a third on a framed plate. Papers are images, words are HTML on top; never bake text into a paper. Interface headings use Inter, never a serif display face (owner dislikes it).
+- Reader pages: 1 = front cover, 2 = inside cover, 3 = title page, 4.. = text, then inside back cover and back cover (see `src/reader.js` header). The first and last pages must stay the covers.
 - Covers are deterministic: series by word count (`SERIES` in `src/covers.js`) picks the marbling pattern; palette + recipe are seeded by a hash of title|author (`src/marble.js`). Changing palettes or recipes changes every existing cover; do it deliberately and bump `MARBLE_VERSION` so cached papers are redrawn.
 - Marbling cost: keep a cover under ~30 ms on an integrated GPU (2 samples, JPEG, op counts ~100–130). Tests run Chromium with GPU flags (`playwright.config.mjs`); heavy recipes make the whole suite slow.
 - Shortcuts: library `/ v ← → ↑ ↓ Enter`; reader `← → Space PageUp/Down Home End t + - c f m a Esc`; anywhere `s` (book sounds). Add new ones, don't remap.
@@ -47,3 +49,4 @@ page-turning two-page reader over a looping ambience video. Single user, fully o
 - `context/ARCHITECTURE.md` — module map and data flow.
 - `context/PROGRESS_TRACKER.md` — current state, next steps and session log.
 - `context/UI_TOKENS.md` — colours, fonts, page and cover design values.
+- `design-references/` — the owner's design references: `chosen-design.jpeg` (the approved home and cover look), the other Gemini options, and before/after screenshots. The two `marbled-*-reference.png` files (third-party book covers) and the two `old-*.png` screenshots (real story titles) are gitignored and kept only locally.

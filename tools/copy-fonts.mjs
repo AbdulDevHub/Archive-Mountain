@@ -1,13 +1,12 @@
 // Copies the vendored OFL fonts out of @fontsource-variable packages into fonts/.
-// Run once after: npm install --no-save @fontsource-variable/literata @fontsource-variable/fraunces @fontsource-variable/inter
+// Run once after: npm install --no-save @fontsource-variable/literata @fontsource-variable/cinzel @fontsource-variable/inter
 import { copyFile, mkdir } from "node:fs/promises"
 
 const base = "node_modules/@fontsource-variable"
 const files = {
   "literata.woff2": `${base}/literata/files/literata-latin-opsz-normal.woff2`,
   "literata-italic.woff2": `${base}/literata/files/literata-latin-opsz-italic.woff2`,
-  "fraunces.woff2": `${base}/fraunces/files/fraunces-latin-opsz-normal.woff2`,
-  "fraunces-italic.woff2": `${base}/fraunces/files/fraunces-latin-opsz-italic.woff2`,
+  "cinzel.woff2": `${base}/cinzel/files/cinzel-latin-wght-normal.woff2`,
   "inter.woff2": `${base}/inter/files/inter-latin-wght-normal.woff2`,
 }
 await mkdir("fonts", { recursive: true })

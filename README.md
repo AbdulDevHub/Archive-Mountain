@@ -2,30 +2,32 @@
 
 A Chrome extension that turns a folder of markdown stories into a shelf of designed books. Pick one, and it opens into a two-page book that turns like paper, with your ambience video playing behind it.
 
-![Bookcase view](docs/screenshots/shelf.png)
+![Home screen](docs/screenshots/empty.png)
 
 ## Project Overview
+- **Home:** the Cozy Country Cottage scene plays behind a glass panel where you drop a folder or a story, beside three sample books. The navbar is a row of separate pill buttons.
 - **Library:** open a folder (stories at its root, author pictures in `profile/`) or a single `.md` file. The last folder reopens next time.
-- **Covers:** every story gets a marbled-paper cover, painted on your graphics card the way real marbling is made (ink drops, combs, swirls). The pattern depends on length, and the colours and marbling come from the title and author, so a cover never changes. Covers are drawn once and cached.
+- **Covers:** every cover follows one design. A jewel-toned marbled paper with gold veins, painted on your graphics card the way real marbling is made (ink drops over gold, combs, waves and swirls), with the title in gold carved capitals (Cinzel). About a third of the covers set the title on a framed plate. The pattern depends on length, and the colours and marbling come from the title and author, so a cover never changes. Each paper is drawn once and cached; the words are laid on top, so they never trigger a redraw.
 
   | Series | Words | Paper |
   | --- | --- | --- |
-  | Short Story | under 7,500 | suminagashi ink rings on pale paper |
-  | Novelette | 7,500–17,500 | stone marble |
-  | Novella | 17,500–40,000 | combed nonpareil and chevron |
-  | Novel | 40,000+ | bouquet and curl |
+  | Short Story | under 7,500 | veined agate stones |
+  | Novelette | 7,500–17,500 | long rolling bands |
+  | Novella | 17,500–40,000 | diagonal flame-like streams |
+  | Novel | 40,000+ | big whorls |
 
-  Spines are thicker for longer stories, and some are marbled while others are leather with gilt bands.
-- **Two views:** a 2D grid, or a 3D bookcase. In the bookcase, hovering a book slides it out and turns it to show its cover, and the panel beside the shelves shows it large. Click to start reading. Drag the large book to spin it.
+  Spines are thicker for longer stories and wrap the same paper, with the title on a dark gilt-edged label.
+- **Two views:** a 2D grid, or a 3D bookcase. In the bookcase, hovering a book slides it out and turns it to show its cover (the books beside it step aside), and the panel beside the shelves shows it large. Click to start reading. Drag the large book to spin it.
 - **Sort and search:** by name, last read or word count, ascending or descending. Search matches titles, authors and descriptions.
-- **Reader:** the cover swings open onto the inside cover, which shows the author's picture, and the title page. Chapters open on a fresh page with their tagline. Pages turn with a 3D flip, and narrow windows show one page at a time.
+- **Reader:** the first page is the front cover and the last is the back cover, which carries the story's description. The cover swings open onto the inside cover, which shows the author's picture, and the title page; the story ends on a "The End" endpaper. Chapters open on a fresh page with their tagline. Pages turn with a 3D flip, and narrow windows show one page at a time.
 - **Turning pages:** arrow keys, clicking a page, the mouse wheel, or grabbing a page and dragging it over. Let go early and it falls back.
 - **Light or dark pages**, adjustable text size, a contents list, a thin progress line with chapter marks, and fullscreen. Your place is saved as you read and restored when you come back, even after resizing.
 - **Book sounds:** soft page-turn, open, close and slide sounds (press **S** or the speaker button to turn them off).
 - **Ambience:** two scenes are included (Cozy Country Cottage and Smoothed Brown Noise) and play with their sound behind the book. You can also add your own folder of videos, switch scenes, and set volume, mute and background dim.
 
-| Grid | Reading |
+| Library | Reading |
 | --- | --- |
+| ![Bookcase view](docs/screenshots/shelf.png) | ![Front cover](docs/screenshots/reader-cover.png) |
 | ![Grid view](docs/screenshots/grid.png) | ![Inside cover and title page](docs/screenshots/reader-open.png) |
 | ![Dragging a page](docs/screenshots/reader-drag.png) | ![Two-page spread](docs/screenshots/reader-light.png) |
 
@@ -78,4 +80,4 @@ npm run serve
 ```
 `npm test` generates sample stories (1k–80k words) and author pictures, then runs the Playwright suite. The suite includes loading the folder as an unpacked extension. See `AGENTS.md` and `context/` for how the code is organised.
 
-Fonts: Literata, Fraunces and Inter (SIL Open Font License, see `fonts/`).
+Fonts: Literata, Cinzel and Inter (SIL Open Font License, see `fonts/`).

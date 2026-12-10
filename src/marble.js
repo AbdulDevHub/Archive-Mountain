@@ -4,31 +4,37 @@
 // (one tine or a comb, optionally back and forth), waves and swirls. Each of these moves the
 // surface in a way that can be undone exactly, so the shader works backwards for every pixel:
 // it undoes the operations from last to first until the point falls inside an ink drop (that
-// drop's colour) or reaches the starting surface (the base colour or stripes).
+// drop's colour) or reaches the starting surface (the base colour).
+//
+// Gold veins: every coloured drop is laid on top of a smaller gold drop at the same spot, which
+// squeezes the gold into a thin ring round it; the waves and swirls then pull those rings into
+// veins. Gold (palette slot 4) is shaded like metal leaf in the shader.
 //
 // Recipes are built from a seed, so the same story always gets the same paper.
 
 import { rng } from "./covers.js"
 
-export const MARBLE_VERSION = 1
+export const MARBLE_VERSION = 2
 export const WORLD = { w: 400, h: 600 } // recipe coordinates (a 2:3 cover)
 
 const OP = { drop: 1, rake: 2, wave: 3, swirl: 4 }
 
-// Palettes: [dark base, ink 1, ink 2, light, accent]. Classic marbled-paper colourings.
+export const GOLD = "#d9b45a"
+
+// Palettes: [deep base, ink 1, ink 2, ink 3 (lightest), gold]. Jewel tones, one family each.
 export const PALETTES = [
-  { name: "Peacock", c: ["#0e2433", "#2f8a8c", "#1c4e63", "#e7cf8a", "#c99a3b"] },
-  { name: "Oxblood", c: ["#2a0f14", "#6e1423", "#a33b2b", "#efe3c8", "#c28b3c"] },
-  { name: "Indigo", c: ["#121a36", "#2c4a8a", "#6f8fc8", "#f0e8d6", "#c45a3b"] },
-  { name: "Forest", c: ["#0f2a22", "#2e6b4f", "#7fa77f", "#e8dcc0", "#c8a24f"] },
-  { name: "Rose", c: ["#3b1f33", "#b5546b", "#7a8f6a", "#f3e6dc", "#e8b9a4"] },
-  { name: "Midnight", c: ["#0b1430", "#2b3f7a", "#9fb7d9", "#ece6d6", "#c9a45c"] },
-  { name: "Ember", c: ["#2a120c", "#b8461f", "#e8b04a", "#f2e3c4", "#6b2416"] },
-  { name: "Lagoon", c: ["#1b2f3a", "#1f6f78", "#e07a5f", "#f1ead8", "#f2cc8f"] },
-  { name: "Violet", c: ["#1b1030", "#5b3a8e", "#8e5bc8", "#eadff2", "#d6b25e"] },
-  { name: "Copper", c: ["#1d1d1f", "#5c6b73", "#b8693d", "#ece1cf", "#d9a066"] },
-  { name: "Sea Glass", c: ["#183a4a", "#3f8f8a", "#9cc9c2", "#f4f0e6", "#c9b27a"] },
-  { name: "Saffron", c: ["#1d3557", "#c0392b", "#e1a32a", "#f6e7b8", "#2a9d8f"] },
+  { name: "Emerald", c: ["#0b2419", "#1d5a3a", "#3c8a58", "#86b98a", GOLD] },
+  { name: "Sapphire", c: ["#0c1140", "#26318f", "#4b3ea3", "#6f93dc", GOLD] },
+  { name: "Crimson", c: ["#36060f", "#86131f", "#bd2a2c", "#e0644c", GOLD] },
+  { name: "Teal", c: ["#05272b", "#0e5960", "#1d8a88", "#72c3b9", GOLD] },
+  { name: "Amethyst", c: ["#1c0b31", "#46206b", "#7841a2", "#b48ad8", GOLD] },
+  { name: "Midnight", c: ["#060a1b", "#152448", "#2c4a7c", "#8ba7cc", GOLD] },
+  { name: "Wine", c: ["#22070e", "#5a1328", "#8b2b47", "#c8667f", GOLD] },
+  { name: "Bronze", c: ["#1c1109", "#563217", "#8d5828", "#c99b5b", GOLD] },
+  { name: "Peacock", c: ["#061c29", "#0f485b", "#1b7d85", "#4a67b0", GOLD] },
+  { name: "Onyx", c: ["#0a0a0f", "#20222d", "#3a3e52", "#6f7590", GOLD] },
+  { name: "Garnet", c: ["#2a0919", "#771a3b", "#b13a5b", "#e28ca2", GOLD] },
+  { name: "Jade", c: ["#0e1e20", "#2c4d4c", "#5e8a78", "#a9c7b1", GOLD] },
 ]
 
 // ---------------------------------------------------------------------------
@@ -37,8 +43,8 @@ export const PALETTES = [
 
 /**
  * Builds the marbling recipe for a cover.
- * pattern: "rings" (suminagashi), "stone", "nonpareil" or "bouquet"; the seed picks the palette,
- * a variant and every position, so the result is stable.
+ * pattern: "agate" (veined stones), "flow" (long waves), "tide" (diagonal pulls) or "whorl"
+ * (big swirls); the seed picks the palette and every position, so the result is stable.
  */
 export function marbleRecipe(seed, pattern) {
   seed >>>= 0
@@ -49,81 +55,87 @@ export function marbleRecipe(seed, pattern) {
   const drop = (x, y, radius, colour) => ops.push([OP.drop, x, y, radius, colour, 0, 0, 0])
   // Rake: tines run along `angle`; the surface moves along it. spacing 0 = a single tine at `offset`.
   const rake = (angle, shift, spacing, offset, sharp, alternate = false) => {
-    const mx = Math.cos(angle)
-    const my = Math.sin(angle)
-    ops.push([OP.rake, mx, my, shift, spacing, offset, sharp, alternate ? 1 : 0])
+    ops.push([OP.rake, Math.cos(angle), Math.sin(angle), shift, spacing, offset, sharp, alternate ? 1 : 0])
   }
   const wave = (angle, amp, length, phase) => ops.push([OP.wave, Math.cos(angle), Math.sin(angle), amp, length, phase, 0, 0])
   // Swirl: turns the surface around (x, y) by `turn` radians at the centre, easing to 0 at `reach`.
   const swirl = (x, y, turn, reach) => ops.push([OP.swirl, x, y, turn, reach, 0, 0, 0])
   const { w, h } = WORLD
   const H = Math.PI / 2
-  let base = { kind: "solid", colour: 0 }
+
+  // A drop with a gold rim: gold first, then the colour on top squeezes it into a ring
+  // `vein` units thick (ring thickness ≈ g² / 2R).
+  const veined = (x, y, R, colour, vein) => {
+    if (vein > 0) drop(x, y, Math.sqrt(2 * R * vein), 4)
+    drop(x, y, R, colour)
+  }
+  // Layers of drops, big to small. Most get a gold rim; a few big ones stay plain for calm areas.
+  const bath = (layers) => {
+    for (const [n, size, colours, veinChance, vein] of layers)
+      for (let i = 0; i < n; i++)
+        veined(pick(-50, w + 50), pick(-50, h + 50), pick(...size), colours[i % colours.length], r() < veinChance ? pick(...vein) : 0)
+  }
+  // A few solid gold pools, as when leaf is floated on the bath.
+  const pools = (n) => {
+    for (let i = 0; i < n; i++) drop(pick(0, w), pick(0, h), pick(7, 13), 4)
+  }
+
+  // The bath is covered edge to edge: big drops first (they get pushed out and squeezed by the
+  // later ones), so no bare base shows, like the dense agate papers in the reference.
   let variant = ""
-
-  // Stone: a bath scattered with drops, larger first, small accent veins last.
-  const stone = (counts, sizes, colours) => {
-    counts.forEach((n, layer) => {
-      for (let i = 0; i < n; i++) drop(pick(-40, w + 40), pick(-40, h + 40), pick(...sizes[layer]), colours[layer][i % colours[layer].length])
-    })
-  }
-
-  if (pattern === "rings") {
-    // Suminagashi: concentric rings floated from a few centres on pale paper, then breathed on.
-    base = { kind: "solid", colour: 3 }
-    const centres = 3 + Math.floor(r() * 3)
-    const inks = r() < 0.5 ? [0, 3, 1, 3] : [1, 3, 0, 3, 4, 3]
-    for (let c = 0; c < centres; c++) {
-      const x = pick(10, w - 10)
-      const y = pick(10, h - 10)
-      const rings = 24 + Math.floor(r() * 18)
-      const ink = pick(9, 15)
-      const water = pick(18, 28)
-      for (let i = 0; i < rings; i++) drop(x, y, (i % 2 ? water : ink) * pick(0.8, 1.2), inks[i % inks.length])
-    }
-    variant = r() < 0.5 ? "drift" : "breath"
-    if (variant === "drift") rake(pick(-0.5, 0.5) + H, pick(90, 160), 0, pick(-w * 0.7, -w * 0.3), pick(70, 140))
-    for (let i = 0; i < 3; i++) swirl(pick(0, w), pick(0, h), pick(-1.4, 1.4), pick(160, 320))
-    wave(0, pick(10, 22), pick(300, 520), pick(0, 6.28))
-    wave(H, pick(8, 16), pick(320, 560), pick(0, 6.28))
-  } else if (pattern === "stone") {
-    base = { kind: "solid", colour: 0 }
-    stone([22, 34, 30, 22], [[38, 64], [22, 40], [10, 22], [4, 9]], [[1], [2, 1], [3, 2], [4, 3]])
-    variant = r() < 0.5 ? "stone" : "gelgit"
-    if (variant === "gelgit") rake(0, pick(26, 44), pick(70, 110), pick(0, 60), pick(16, 26), true)
-    wave(H, pick(4, 9), pick(220, 360), pick(0, 6.28))
+  const sign = () => (r() < 0.5 ? -1 : 1)
+  if (pattern === "agate") {
+    // Veined stones, gently moved: like the green cover in the reference.
+    bath([
+      [26, [60, 95], [1, 2, 0, 3], 0.9, [3.5, 6]],
+      [20, [26, 46], [2, 3, 1], 0.85, [2.2, 4]],
+      [8, [10, 18], [3, 1], 0.6, [1.5, 2.5]],
+    ])
+    pools(3)
+    variant = r() < 0.5 ? "drift" : "curl"
+    if (variant === "curl") for (let i = 0; i < 2; i++) swirl(pick(60, w - 60), pick(100, h - 100), pick(1.4, 2.4) * sign(), pick(160, 240))
+    wave(0, pick(16, 26), pick(260, 380), pick(0, 6.28))
+    wave(H, pick(12, 20), pick(300, 420), pick(0, 6.28))
+  } else if (pattern === "flow") {
+    // Long rolling bands: the bath is pulled one way, then rolled with big waves (blue cover).
+    bath([
+      [30, [55, 90], [1, 2, 3, 0], 0.9, [3.5, 6]],
+      [20, [24, 42], [3, 2, 1], 0.85, [2, 3.5]],
+    ])
+    pools(2)
+    const a = pick(-0.35, 0.35)
+    rake(a, pick(140, 220), 0, pick(-80, 80), pick(100, 160))
+    wave(a + H, pick(40, 62), pick(300, 420), pick(0, 6.28))
+    wave(a, pick(20, 32), pick(220, 320), pick(0, 6.28))
+    swirl(pick(80, w - 80), pick(120, h - 120), pick(1.2, 2) * sign(), pick(160, 240))
+    variant = "flow"
+  } else if (pattern === "tide") {
+    // Diagonal pulls back and forth, then waved: flame-like streams (red cover).
+    bath([
+      [28, [55, 90], [1, 2, 0, 3], 0.9, [3.5, 6]],
+      [20, [24, 40], [2, 3, 1], 0.85, [2, 3.5]],
+    ])
+    pools(2)
+    const a = pick(0.6, 1.0) * sign()
+    rake(a, pick(100, 160), pick(120, 170), pick(0, 80), pick(30, 46), true)
+    wave(a + H, pick(30, 46), pick(300, 460), pick(0, 6.28))
+    swirl(pick(80, w - 80), pick(120, h - 120), pick(1.4, 2.2) * sign(), pick(180, 260))
+    swirl(pick(80, w - 80), pick(120, h - 120), pick(1.0, 1.8) * sign(), pick(140, 220))
+    variant = "tide"
   } else {
-    // Nonpareil family: a dense stone bath, raked back and forth into fine horizontal bands
-    // ("get-gel"), then combed downwards with fine tines into rows of small arches.
-    base = { kind: "solid", colour: 0 }
-    stone([40, 46, 34], [[18, 32], [12, 22], [7, 14]], [[1, 2, 3], [3, 4, 1], [4, 2, 3]])
-    rake(0, pick(160, 260), pick(18, 28), pick(0, 20), pick(10, 16), true)
-    if (pattern === "nonpareil") {
-      variant = r() < 0.55 ? "nonpareil" : "chevron"
-      if (variant === "nonpareil") rake(H, pick(16, 26), pick(7, 10), pick(0, 8), pick(2.5, 4))
-      else {
-        rake(H, pick(34, 52), pick(24, 34), pick(0, 24), pick(5, 8), true)
-        rake(H, pick(14, 20), pick(7, 10), pick(0, 8), pick(2.5, 4))
-      }
-      wave(0, pick(3, 7), pick(360, 560), pick(0, 6.28))
-    } else {
-      // Novels: the nonpareil pulled again with a wide comb into fans (bouquet), or curled.
-      rake(H, pick(18, 26), pick(7, 10), pick(0, 8), pick(2.5, 4))
-      variant = r() < 0.55 ? "bouquet" : "curl"
-      if (variant === "bouquet") {
-        const spacing = pick(44, 64)
-        rake(-H, pick(90, 140), spacing, pick(0, spacing), pick(5, 9))
-        wave(0, pick(6, 14), pick(420, 640), pick(0, 6.28))
-      } else {
-        const cols = 3 + Math.floor(r() * 2)
-        const cell = w / cols
-        const turn = pick(2.4, 3.6) * (r() < 0.5 ? -1 : 1)
-        for (let y = cell / 2; y < h + cell / 2; y += cell)
-          for (let x = cell / 2; x < w + cell / 2; x += cell) swirl(x + pick(-6, 6), y + pick(-6, 6), turn, cell * 0.62)
-      }
-    }
+    // Whorls: a few big swirls over the veined bath (the longest books).
+    bath([
+      [28, [55, 90], [1, 2, 3, 0], 0.9, [3.5, 6]],
+      [20, [22, 40], [3, 1, 2], 0.85, [2, 3.5]],
+    ])
+    pools(3)
+    const n = 2 + Math.floor(r() * 2)
+    for (let i = 0; i < n; i++) swirl(pick(40, w - 40), pick(60, h - 60), pick(2.4, 3.8) * (i % 2 ? -1 : 1), pick(160, 260))
+    wave(H, pick(18, 30), pick(300, 460), pick(0, 6.28))
+    wave(0, pick(10, 18), pick(260, 380), pick(0, 6.28))
+    variant = "whorl"
   }
-  return { ops, base, palette: palette.c, paletteName: palette.name, pattern, variant, seed }
+  return { ops, base: { kind: "solid", colour: 0 }, palette: palette.c, paletteName: palette.name, pattern, variant, seed }
 }
 
 // ---------------------------------------------------------------------------
@@ -146,7 +158,8 @@ uniform float uSeed;
 uniform int uSamples;
 out vec4 outColor;
 
-vec3 surface(vec2 p) {
+// rgb = colour, a = 1 where the point is gold leaf.
+vec4 surface(vec2 p) {
   for (int i = uCount - 1; i >= 0; i--) {
     vec4 a = texelFetch(uOps, ivec2(i, 0), 0);
     vec4 b = texelFetch(uOps, ivec2(i, 1), 0);
@@ -157,9 +170,11 @@ vec3 surface(vec2 p) {
       float d2 = max(dot(d, d), 1e-6);
       if (d2 < r2) {
         float q = sqrt(d2) / a.w;
-        vec3 col = uPal[int(b.x + 0.5)];
+        int ci = int(b.x + 0.5);
+        vec3 col = uPal[ci];
+        if (ci == 4) return vec4(col, 1.0);
         // Ink is a touch denser at the rim of a drop.
-        return col * (1.03 - 0.03 * q * q - 0.09 * smoothstep(0.82, 1.0, q));
+        return vec4(col * (1.03 - 0.03 * q * q - 0.09 * smoothstep(0.82, 1.0, q)), 0.0);
       }
       p = a.yz + d * sqrt(1.0 - r2 / d2);
     } else if (t == 2) {
@@ -195,7 +210,7 @@ vec3 surface(vec2 p) {
       p = a.yz + vec2(c * d.x - s * d.y, s * d.x + c * d.y);
     }
   }
-  return uPal[uBase];
+  return vec4(uPal[uBase], 0.0);
 }
 
 float grain(vec2 q) {
@@ -205,7 +220,7 @@ float grain(vec2 q) {
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
   vec2 scale = uWorld / uSize;
-  vec3 acc = vec3(0.0);
+  vec4 acc = vec4(0.0);
   if (uSamples == 1) acc = surface(px * scale);
   else {
     // Two samples on a diagonal: smooth enough edges at half the cost of four.
@@ -216,7 +231,16 @@ void main() {
   // Paper: faint grain and a soft fall-off towards the edges.
   vec2 uv = px / uSize;
   float vig = 1.0 - 0.10 * pow(length((uv - 0.5) * vec2(1.1, 0.9)), 2.0);
-  vec3 col = acc * vig * (0.975 + 0.05 * grain(floor(px)));
+  float g = grain(floor(px));
+  vec3 col = acc.rgb;
+  if (acc.a > 0.0) {
+    // Gold leaf: broad light and dark sweeps, a bright glint band and fine sparkle.
+    float sweep = 0.5 + 0.5 * sin(dot(uv, vec2(4.2, 6.1)) + uSeed * 0.37);
+    float glint = pow(0.5 + 0.5 * sin(dot(uv, vec2(-9.0, 13.0)) + uSeed), 6.0);
+    vec3 leaf = col * (0.72 + 0.42 * sweep) + vec3(1.0, 0.9, 0.62) * 0.32 * glint + (g - 0.5) * 0.12;
+    col = mix(col, leaf, acc.a);
+  }
+  col = col * vig * (0.975 + 0.05 * g);
   outColor = vec4(col, 1.0);
 }`
 

@@ -1,53 +1,74 @@
 /* Library: top bar, empty state, 2D grid, 3D bookcase and the pinned preview. */
 
 .library {
+  position: relative;
   height: 100%;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(1200px 600px at 80% -10%, var(--glow), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgba(90, 110, 200, 0.12), transparent 60%),
-    var(--bg);
+  isolation: isolate;
+  background: var(--bg);
 }
+
+/* The cottage scene: playing behind the home screen, a dim still behind the shelves. */
+.lib-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lib-bg video {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  object-fit: cover;
+  filter: blur(2px) saturate(1.05);
+  transition: filter 0.6s ease;
+}
+.lib-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(10 8 12 / 0.55), rgb(10 8 12 / 0.12) 55%, rgb(10 8 12 / 0.28)),
+    linear-gradient(rgb(10 8 12 / 0.35), transparent 22%);
+  transition: background 0.6s ease;
+}
+.library[data-mode="books"] .lib-bg video {
+  filter: blur(18px) saturate(0.9);
+}
+.library[data-mode="books"] .lib-veil {
+  background: var(--veil-books);
+}
+html[data-theme="light"] .library[data-mode="home"] .lib-veil {
+  background: linear-gradient(90deg, rgb(250 244 232 / 0.35), rgb(250 244 232 / 0.05) 55%);
+}
+
+/* --- Top bar: no bar at all, just floating pills ----------------------- */
 
 .topbar {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 22px;
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(8px);
+  gap: 10px;
+  padding: 14px 22px;
   z-index: 5;
   flex-wrap: wrap;
 }
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
   margin-right: 6px;
 }
 .brand-mark {
-  width: 32px;
-  height: 32px;
-  filter: drop-shadow(0 0 12px var(--glow));
-}
-.brand-name {
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.5));
 }
 .source {
-  display: flex;
-  align-items: center;
   gap: 7px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  max-width: 260px;
+  padding: 0 14px;
+  color: var(--on-glass-muted);
+  max-width: 280px;
   min-width: 0;
 }
 .source .icon {
@@ -55,10 +76,13 @@
   height: 16px;
 }
 #sourceName {
-  color: var(--text);
+  color: var(--on-glass);
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.source-count {
   white-space: nowrap;
 }
 .tools {
@@ -69,18 +93,13 @@
   min-width: 0;
 }
 .search {
-  display: flex;
-  align-items: center;
   gap: 8px;
-  height: 38px;
-  padding: 0 12px;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  padding: 0 14px;
   flex: 1;
   max-width: 340px;
   min-width: 150px;
-  color: var(--muted);
+  color: var(--on-glass-muted);
+  cursor: text;
 }
 .search:focus-within {
   border-color: var(--accent);
@@ -90,36 +109,49 @@
   background: none;
   outline: none;
   width: 100%;
-  color: var(--text);
+  color: var(--on-glass);
+}
+.search input::placeholder {
+  color: var(--on-glass-muted);
 }
 .sort {
-  display: flex;
-  align-items: center;
-  gap: 2px;
+  gap: 0;
+  padding: 0 4px 0 14px;
 }
 .sort select {
-  height: 38px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  padding: 0 10px;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--on-glass);
   cursor: pointer;
+  outline: none;
+}
+.sort select option {
+  color: var(--text);
+  background: var(--surface);
 }
 .seg {
-  display: flex;
-  padding: 2px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  padding: 0 3px;
+  gap: 2px;
 }
-.seg .ibtn {
+.pill .ibtn {
   width: 34px;
-  height: 32px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--on-glass);
+}
+.pill .ibtn:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.pill .ibtn[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.16);
+  border-color: transparent;
+  color: var(--accent);
 }
 .actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-left: auto;
 }
 
@@ -131,87 +163,158 @@
   scrollbar-gutter: stable;
 }
 
-/* --- Empty state --------------------------------------------------------- */
+/* --- Home ---------------------------------------------------------------- */
 
-.empty {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 10vh 24px 40px;
+.home {
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(340px, 500px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+  padding: 2vh clamp(20px, 5vw, 72px) 6vh;
+}
+.home-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
+  padding: 38px 34px 30px;
+  border-radius: 26px;
+  color: var(--on-glass);
+  background: var(--glass-panel);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.55);
 }
-.empty h1 {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(30px, 4vw, 46px);
-  line-height: 1.08;
-  margin: 26px 0 14px;
+.home h1 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: clamp(30px, 3.2vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
-.empty p {
-  color: var(--muted);
+.home-sub {
+  margin: 10px 0 0;
+  font-size: 17px;
+  color: var(--on-glass-muted);
+}
+.home-drop {
+  position: relative;
+  width: 100%;
+  margin-top: 28px;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+}
+.home-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.home-outline path {
+  fill: none;
+  stroke: var(--on-glass);
+  vector-effect: non-scaling-stroke;
+}
+.home-outline .ho-cover {
+  stroke-width: 1.6;
+  opacity: 0.55;
+  fill: rgb(255 255 255 / 0.04);
+}
+.home-outline .ho-page {
+  stroke-width: 1.3;
+  stroke-dasharray: 7 6;
+  opacity: 0.5;
+}
+.home-outline .ho-fold {
+  stroke-width: 1.2;
+  stroke-dasharray: 7 6;
+  opacity: 0.3;
+}
+.home-drop-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8%;
+}
+.home-upload {
+  width: 54px;
+  height: 54px;
+  color: var(--accent);
+}
+.home-drop-body p {
+  margin: 0;
   font-size: 16px;
-  line-height: 1.6;
+  font-weight: 550;
 }
-.empty .hint {
-  font-size: 13px;
-  margin-top: 26px;
-}
-.empty-actions {
+.home-actions {
   display: flex;
   gap: 10px;
-  justify-content: center;
-  margin-top: 26px;
+  margin-top: 14px;
+  /* the pills sit over the dashed fold */
+  position: relative;
+  z-index: 1;
 }
 #reconnectBtn {
-  margin-top: 26px;
+  margin-top: 18px;
 }
-.empty-books {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 4px;
-  height: 120px;
+.home .hint {
+  margin: 20px 0 0;
+  max-width: 34ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--on-glass-muted);
 }
-.empty-books span {
-  width: 26px;
-  border-radius: 3px;
+.home .hint code {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.home-books {
+  position: relative;
+  height: min(62vh, 520px);
+  perspective: 1600px;
+}
+.hb {
+  position: absolute;
+  bottom: 6%;
+  width: clamp(150px, 15vw, 230px);
+  transform-style: preserve-3d;
+  animation: hb-float 7s var(--ease-io) infinite;
+}
+.hb .cover {
+  border-radius: 2px 5px 5px 2px;
+  /* page block and a soft shadow, so each reads as a book, not a card */
   box-shadow:
-    inset -4px 0 8px rgba(0, 0, 0, 0.3),
-    inset 2px 0 0 rgba(255, 255, 255, 0.15);
-  animation: bob 4s var(--ease-io) infinite;
+    5px 3px 0 -1px #eee4cd,
+    9px 6px 0 -2px #d8cbb0,
+    22px 30px 40px rgb(0 0 0 / 0.55);
 }
-.empty-books span:nth-child(1) {
-  height: 96px;
-  background: #e9542f;
+.hb-1 {
+  left: 6%;
+  transform: rotateY(18deg) rotateZ(-6deg) translateZ(-40px);
+  animation-delay: -1.2s;
 }
-.empty-books span:nth-child(2) {
-  height: 116px;
-  width: 36px;
-  background: #0e2a47;
-  animation-delay: 0.3s;
+.hb-2 {
+  left: 31%;
+  bottom: 10%;
+  width: clamp(170px, 17vw, 260px);
+  z-index: 2;
+  transform: rotateY(-8deg) rotateZ(1.5deg);
+  animation-delay: -3.4s;
 }
-.empty-books span:nth-child(3) {
-  height: 104px;
-  background: #e9c46a;
-  animation-delay: 0.6s;
+.hb-3 {
+  left: 58%;
+  transform: rotateY(-22deg) rotateZ(7deg) translateZ(-60px);
+  animation-delay: -5s;
 }
-.empty-books span:nth-child(4) {
-  height: 120px;
-  width: 44px;
-  background: #1a0f2e;
-  border-top: 3px double #c9a45c;
-  border-bottom: 3px double #c9a45c;
-  animation-delay: 0.9s;
-}
-.empty-books span:nth-child(5) {
-  height: 90px;
-  background: #2a9d8f;
-  transform: rotate(8deg);
-  transform-origin: bottom left;
-  animation: none;
-}
-@keyframes bob {
+@keyframes hb-float {
   50% {
-    translate: 0 -6px;
+    translate: 0 -8px;
   }
 }
 
@@ -372,8 +475,14 @@
   background: none;
   cursor: pointer;
   transform-style: preserve-3d;
-  transition: transform 0.55s var(--ease-out);
+  transition:
+    transform 0.55s var(--ease-out),
+    translate 0.55s var(--ease-out);
   outline: none;
+}
+/* Neighbours to the right of a pulled-out book step aside to make room for its cover. */
+.sb.out ~ .sb {
+  translate: var(--push, 0px) 0;
 }
 .sb .spine {
   box-shadow: 1px 0 3px rgb(0 0 0 / 0.4);
@@ -400,6 +509,7 @@
 .sb-cover .cover {
   height: 100%;
   border-radius: 0 3px 3px 0;
+  box-shadow: 14px 6px 28px rgb(0 0 0 / 0.55);
 }
 .sb-cover::after {
   /* light falls off towards the back of the shelf */
@@ -560,6 +670,15 @@
     --shelf-h: 190px;
   }
 }
+@media (max-width: 980px) {
+  .home {
+    grid-template-columns: minmax(0, 520px);
+    justify-content: center;
+  }
+  .home-books {
+    display: none;
+  }
+}
 @media (max-width: 760px) {
   .topbar {
     padding: 10px 14px;
@@ -582,7 +701,12 @@
     border-width: 10px;
     padding: 6px 8px 12px;
   }
-  .actions .btn span {
+  .actions .pill-btn span {
     display: none;
+  }
+  .actions .pill-btn {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
   }
 }

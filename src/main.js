@@ -31,6 +31,7 @@ function applyTheme() {
 async function openStory(story) {
   if (!story) return
   await reader.openReader(story)
+  views.syncHomeVideo()
 }
 
 async function openFolder() {
@@ -113,7 +114,7 @@ function wireReader() {
   new ResizeObserver(() => reader.onResize()).observe($("stage"))
   reader.setOnClose(async () => {
     await library.refreshProgress()
-    views.renderLibrary()
+    views.renderLibrary() // also restarts the home scene
   })
 }
 
@@ -200,6 +201,7 @@ async function restore() {
 
 applyTheme()
 applySfx()
+views.renderHomeBooks()
 watchArt()
 sfx.initSfx()
 wireLibrary()

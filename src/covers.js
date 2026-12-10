@@ -1,21 +1,22 @@
-// Generated covers: marbled papers (see marble.js) with a small serif title, like a press series.
+// Generated covers. Every cover is the same blueprint: a marbled paper (see marble.js) with gold
+// veins, and the title set in gold carved capitals over it, sometimes on a framed plate. Only the
+// paper and the words change per book.
 // The series (by word count) picks the marbling technique; a hash of title|author picks the
 // palette and every detail of the paper, so a story's cover is identical on every visit.
-// Papers render on the GPU and are cached in IndexedDB; markup carries `data-art` and the image
+// Papers render on the GPU once and are cached in IndexedDB; the type is plain HTML on top, so
+// changing a title or the type never redraws a paper. Markup carries `data-art` and the image
 // is filled in when the element comes into view (watchArt).
 
 import { escapeHtml } from "./story.js"
 import { db } from "./db.js"
-import { MARBLE_VERSION, PALETTES, marbleRecipe, marbleQuality, renderMarble } from "./marble.js"
+import { MARBLE_VERSION, PALETTES, GOLD, marbleRecipe, marbleQuality, renderMarble } from "./marble.js"
 
 export const SERIES = [
-  { id: "short", name: "Short Story", max: 7500, pattern: "rings", rules: 1, height: [0.78, 0.86] },
-  { id: "novelette", name: "Novelette", max: 17500, pattern: "stone", rules: 2, height: [0.84, 0.92] },
-  { id: "novella", name: "Novella", max: 40000, pattern: "nonpareil", rules: 3, height: [0.88, 0.96] },
-  { id: "novel", name: "Novel", max: Infinity, pattern: "bouquet", rules: 4, height: [0.93, 1] },
+  { id: "short", name: "Short Story", max: 7500, pattern: "agate", height: [0.78, 0.86] },
+  { id: "novelette", name: "Novelette", max: 17500, pattern: "flow", height: [0.84, 0.92] },
+  { id: "novella", name: "Novella", max: 40000, pattern: "tide", height: [0.88, 0.96] },
+  { id: "novel", name: "Novel", max: Infinity, pattern: "whorl", height: [0.93, 1] },
 ]
-
-const GILT = "#d9b66e"
 
 /** FNV-1a 32-bit. */
 export function hash(text) {
@@ -43,32 +44,44 @@ export const seriesFor = (words) => SERIES.find((s) => words < s.max)
 
 const registry = new Map() // art key → { seed, pattern }
 
+/**
+ * Title size in container units (cqw): the longest word must fit the width, and the whole title
+ * should fit in about four lines. Carved capitals run about 0.74em per letter.
+ */
+function titleSize(title, plate) {
+  const words = title.split(/\s+/).filter(Boolean)
+  const longest = Math.max(4, ...words.map((w) => w.length))
+  const width = plate ? 66 : 80
+  const byWord = width / (longest * 0.74)
+  const byArea = Math.sqrt((width * (plate ? 46 : 60)) / (Math.max(6, title.length) * 0.74 * 1.15))
+  return Math.max(5.5, Math.min(plate ? 11.5 : 14, byWord, byArea)).toFixed(2)
+}
+
 /** Everything needed to draw a story's cover and spine. Cached on the story object. */
 export function design(story) {
   if (story._design) return story._design
   const series = seriesFor(story.wordCount)
-  const seed = hash(`${story.title.toLowerCase()}|${story.author.toLowerCase()}`)
+  const seed = story.seed ?? hash(`${story.title.toLowerCase()}|${story.author.toLowerCase()}`)
   const palette = PALETTES[seed % PALETTES.length].c
   const r = rng(seed ^ 0x9e3779b9)
-  const light = series.pattern === "rings" // pale suminagashi paper: dark type, no shading
   // Spine thickness follows length clearly: 1k words ≈ 14px, 10k ≈ 36px, 40k ≈ 68px, 80k ≈ 96px.
   const t = Math.min(1, Math.max(0, (story.wordCount - 1000) / 79000))
   const thickness = Math.round(14 + 82 * Math.pow(t, 0.6))
   const heightScale = series.height[0] + r() * (series.height[1] - series.height[0])
-  const spine = r() < 0.36 ? "marble" : "leather"
-  const leather = light && r() < 0.5 ? palette[1] : palette[0]
+  const plate = r() < 0.34 // about a third of the covers set the title on a framed plate
   const artKey = `${MARBLE_VERSION}|${seed}|${series.pattern}`
   registry.set(artKey, { seed, pattern: series.pattern })
   const vars = {
-    base: light ? palette[3] : palette[0],
+    base: palette[0],
     paper: palette[3],
     ink: palette[0],
-    accent: palette[4],
-    leather,
-    gilt: GILT,
-    title: light ? palette[0] : palette[3],
+    accent: palette[3],
+    leather: palette[1],
+    gilt: GOLD,
+    title: GOLD,
+    ts: `${titleSize(story.title, plate)}cqw`,
   }
-  story._design = { series, seed, palette, thickness, heightScale, spine, light, artKey, vars, spineX: Math.round(r() * 100) }
+  story._design = { series, seed, palette, thickness, heightScale, plate, artKey, vars, spineX: Math.round(r() * 100) }
   return story._design
 }
 
@@ -78,31 +91,30 @@ export const coverStyle = (story) =>
     .join(";")
 
 /**
- * Front cover markup. Text scales with the cover through container query units.
- * `large` asks for a paper image big enough for a full reader page.
+ * Front cover markup: the paper, then the title (and author) in gold on top.
+ * `large` asks for a paper image big enough for a full reader page; `bare` leaves the words off.
  */
-export function coverHTML(story, { large = false } = {}) {
+export function coverHTML(story, { large = false, bare = false } = {}) {
   const d = design(story)
+  const words = bare
+    ? ""
+    : `<div class="cover-face"><div class="cover-plate"><h3 class="cover-title">${escapeHtml(story.title)}</h3></div>` +
+      `<p class="cover-author">${escapeHtml(story.author)}</p></div>`
   return (
-    `<div class="cover cover--${d.series.id}${d.light ? " cover--light" : ""}" style="${coverStyle(story)}">` +
+    `<div class="cover cover--${d.series.id}${d.plate ? " cover--plate" : ""}" style="${coverStyle(story)}">` +
     `<img class="cover-art" alt="" decoding="async" data-art="${d.artKey}"${large ? ' data-size="l"' : ""}>` +
-    `<span class="cover-seal" aria-hidden="true"></span>` +
-    `<div class="cover-text"><h3 class="cover-title">${escapeHtml(story.title)}</h3>` +
-    `<p class="cover-author">${escapeHtml(story.author)}</p></div>` +
+    words +
     `<span class="cover-sheen" aria-hidden="true"></span></div>`
   )
 }
 
-/** Spine markup: gilt type on leather, or a leather label on marbled paper. */
+/** Spine markup: the marbled paper wraps round; title and author sit on dark gilt-edged labels. */
 export function spineHTML(story) {
   const d = design(story)
-  const art = d.spine === "marble" ? ` data-art="${d.artKey}"` : ""
   return (
-    `<div class="spine spine--${d.spine} spine--${d.series.id}"${art} style="${coverStyle(story)};--tl:${Math.max(4, story.title.length)};--rules:${d.series.rules};--sx:${d.spineX}%">` +
-    `<span class="spine-rules" aria-hidden="true"></span>` +
+    `<div class="spine spine--marble spine--${d.series.id}" data-art="${d.artKey}" style="${coverStyle(story)};--tl:${Math.max(4, story.title.length)};--sx:${d.spineX}%">` +
     `<span class="spine-label"><span class="spine-title">${escapeHtml(story.title)}</span></span>` +
     `<span class="spine-author">${escapeHtml(story.author)}</span>` +
-    `<span class="spine-rules" aria-hidden="true"></span>` +
     `</div>`
   )
 }
