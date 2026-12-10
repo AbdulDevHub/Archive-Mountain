@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Midnight Chronicles</title>
     <meta name="description" content="A private bookcase and page-turning reader for your markdown stories." />
-    <link rel="icon" href="icons/icon-32.png" />
+    <link rel="icon" href="icons/icon-32.png" sizes="32x32" />
+    <link rel="icon" href="icons/icon-16.png" sizes="16x16" />
     <link rel="stylesheet" href="styles/base.css" />
     <link rel="stylesheet" href="styles/covers.css" />
     <link rel="stylesheet" href="styles/library.css" />
@@ -45,19 +46,15 @@
         <div class="lib-veil"></div>
       </div>
       <header class="topbar">
-        <div class="brand">
-          <img class="brand-mark" src="icons/icon-48.png" alt="Midnight Chronicles" />
-        </div>
-        <div class="source pill" id="source" hidden>
-          <svg class="icon" aria-hidden="true"><use href="#i-folder" /></svg>
-          <span id="sourceName"></span>
-          <span class="source-count" id="sourceCount"></span>
-        </div>
+        <button class="brand" id="homeBtn" title="Home" aria-label="Home">
+          <img class="brand-mark" src="icons/icon-128.png" alt="" />
+        </button>
         <div class="tools" id="libTools" hidden>
           <label class="search pill">
             <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
             <input id="search" type="search" placeholder="Search Titles And Authors" aria-label="Search titles and authors" autocomplete="off" />
           </label>
+          <span class="tools-gap"></span>
           <div class="sort pill">
             <select id="sortSelect" aria-label="Sort by">
               <option value="name">Name</option>
@@ -72,8 +69,6 @@
           </div>
         </div>
         <div class="actions">
-          <button class="pill pill-btn" id="openFolderBtn"><svg class="icon" aria-hidden="true"><use href="#i-folder" /></svg><span>Open Folder</span></button>
-          <button class="pill pill-btn" id="openFileBtn"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg><span>Open Story</span></button>
           <button class="pill pill-round" id="sfxBtn" title="Book Sounds (S)" aria-label="Book sounds" aria-pressed="true"></button>
           <button class="pill pill-round" id="themeBtn" title="Light Or Dark Library" aria-label="Toggle light or dark library"></button>
         </div>
@@ -92,13 +87,12 @@
               </svg>
               <div class="home-drop-body">
                 <svg class="home-upload" aria-hidden="true"><use href="#i-upload" /></svg>
-                <p>Drop A Folder Or A Story Here</p>
-                <div class="home-actions">
-                  <button class="pill pill-btn pill-gold" id="emptyFolderBtn"><svg class="icon" aria-hidden="true"><use href="#i-folder" /></svg><span>Open Folder</span></button>
-                  <button class="pill pill-btn" id="emptyFileBtn"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg><span>Open Story</span></button>
-                </div>
+                <p>Drag And Drop Your Stories Here</p>
+                <button class="home-browse" id="emptyFolderBtn">or Browse Folders</button>
+                <button class="home-link" id="emptyFileBtn">or open a single story</button>
               </div>
             </div>
+            <button class="pill pill-btn pill-gold" id="backToLibBtn" hidden><svg class="icon" aria-hidden="true"><use href="#i-shelf" /></svg><span></span></button>
             <button class="pill pill-btn pill-gold" id="reconnectBtn" hidden></button>
             <p class="hint">Markdown stories, one per file. Author pictures go in a <code>profile</code> folder beside them.</p>
           </div>

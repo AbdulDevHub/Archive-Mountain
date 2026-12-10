@@ -10,8 +10,18 @@ import { $, h, icon, timeAgo, naturalCompare, prefersReducedMotion } from "./ui.
 let openBook = () => {}
 export const setOpener = (fn) => (openBook = fn)
 
-const view = { list: [], selected: null, rows: [] }
+const view = { list: [], selected: null, rows: [], home: false }
 export const currentList = () => view.list
+
+/** The logo goes Home even with a library open; opening or reopening a library leaves it. */
+export function showHome(on) {
+  if (view.home === on) return false
+  view.home = on
+  renderLibrary()
+  $("libMain").scrollTop = 0
+  return true
+}
+export const isHome = () => view.home || !lib.stories.length
 
 // ---------------------------------------------------------------------------
 // Sorting and search
@@ -41,16 +51,15 @@ export function sortedStories(stories, { sort = settings.sort, dir = settings.so
 // ---------------------------------------------------------------------------
 
 export function renderLibrary() {
-  const has = lib.stories.length > 0
+  const loaded = lib.stories.length > 0
+  const has = loaded && !view.home
   $("library").dataset.mode = has ? "books" : "home"
   syncHomeVideo()
   $("empty").hidden = has
   $("libTools").hidden = !has
-  $("source").hidden = !has
-  if (has) {
-    $("sourceName").textContent = lib.name
-    $("sourceCount").textContent = `${lib.stories.length} ${lib.stories.length === 1 ? "story" : "stories"}`
-  }
+  const back = $("backToLibBtn")
+  back.hidden = !loaded || has
+  if (loaded) back.querySelector("span").textContent = `Back To ${lib.name} (${lib.stories.length})`
   $("sortSelect").value = settings.sort
   $("sortDir").innerHTML = icon(settings.sortDir === "desc" ? "desc" : "asc")
   $("sortDir").title = settings.sortDir === "desc" ? "Descending" : "Ascending"
@@ -71,12 +80,12 @@ export function renderLibrary() {
 // ---------------------------------------------------------------------------
 
 /**
- * The scene plays behind the home screen only. Behind the shelves it is a still (blurred and
- * dimmed by CSS), and it stops while a book is open, since the reader plays its own scene.
+ * The scene plays behind the home screen and, softly dimmed by CSS, behind the shelves. It stops
+ * while a book is open, since the reader plays its own scene.
  */
 export function syncHomeVideo() {
   const video = $("homeVideo")
-  const play = $("library").dataset.mode === "home" && !$("library").inert && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches
+  const play = !$("library").inert && !$("library").hidden && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches
   if (play) video.play().catch(() => {})
   else video.pause()
 }
@@ -132,8 +141,8 @@ function renderGrid() {
 const GAP = 3
 let lastPackWidth = 0
 
-/** Room the pulled-out book's cover needs: its turned front face covers about 0.56 of its width. */
-const pushFor = (spineHeight) => Math.round(spineHeight * (2 / 3) * 0.56 + 8)
+/** Room the pulled-out book's cover needs: it turns to face the room, so its full width plus a gap. */
+const pushFor = (spineHeight) => Math.round(spineHeight * (2 / 3) + 10)
 
 function renderShelf() {
   const bookcase = $("bookcase")
@@ -161,6 +170,14 @@ function renderShelf() {
     ...rows.map((r) => {
       const shelf = h('<div class="shelf"><div class="shelf-books"></div><div class="shelf-board"></div></div>')
       shelf.firstChild.append(...r.map(spineButton))
+      // Leaving the shelf slides the pulled-out book back in; the preview keeps showing it.
+      // (Per shelf, not per spine: a turned book's spine is edge-on, so the pointer is rarely on it.)
+      shelf.firstChild.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "touch") return
+        clearTimeout(hoverTimer)
+        hoverTarget = null
+        retract()
+      })
       return shelf
     }),
   )
@@ -168,7 +185,8 @@ function renderShelf() {
     const recent = sortedStories(view.list, { sort: "lastRead", dir: "asc" })[0]
     view.selected = progressOf(recent?.id)?.lastRead ? recent : view.list[0]
   }
-  select(view.selected, { scroll: false, animate: !previewShown })
+  // The chosen book is shown in the preview; it only comes off the shelf on hover or keys.
+  select(view.selected, { scroll: false, animate: !previewShown, pull: false })
 }
 
 let hoverTimer = 0
@@ -189,12 +207,12 @@ function spineButton(s) {
     const moved = e.screenX !== lastPointer.x || e.screenY !== lastPointer.y
     lastPointer.x = e.screenX
     lastPointer.y = e.screenY
-    if (!moved || view.selected === s || hoverTarget === s) return
+    if (!moved || (view.selected === s && b.classList.contains("out")) || hoverTarget === s) return
     clearTimeout(hoverTimer)
     hoverTarget = s
     hoverTimer = setTimeout(() => {
       hoverTarget = null
-      if (view.selected !== s) select(s, { scroll: false })
+      select(s, { scroll: false, preview: view.selected !== s })
     }, 70)
   })
   b.addEventListener("pointerleave", () => {
@@ -220,20 +238,27 @@ function spineOf(s) {
   return $("bookcase").querySelector(`.sb[data-id="${CSS.escape(s.id)}"]`)
 }
 
-export function select(s, { scroll = true, animate = true } = {}) {
-  if (!s) return
-  const prev = view.selected
-  view.selected = s
+/** Slides any pulled-out book back onto the shelf (its cover face goes once it has turned back). */
+function retract() {
   $("bookcase")
     .querySelectorAll(".sb.out")
     .forEach((el) => {
       el.classList.remove("out")
-      el.querySelector(".sb-cover")?.remove()
+      const face = el.querySelector(".sb-cover")
+      if (face) setTimeout(() => !el.classList.contains("out") && face.remove(), 600)
     })
+}
+
+export function select(s, { scroll = true, animate = true, pull = true, preview = true } = {}) {
+  if (!s) return
+  const prev = view.selected
+  view.selected = s
+  retract()
   const spine = spineOf(s)
-  if (spine) {
-    // The front cover only exists while a book is pulled out (one 3D face instead of hundreds).
-    spine.append(h(`<span class="sb-cover" aria-hidden="true">${coverHTML(s)}</span>`))
+  if (spine && pull) {
+    // The front cover only exists while a book is pulled out (one 3D face instead of hundreds);
+    // a book pulled again while still turning back keeps its face.
+    if (!spine.querySelector(".sb-cover")) spine.append(h(`<span class="sb-cover" aria-hidden="true">${coverHTML(s)}</span>`))
     spine.classList.add("out")
     // The books to its right slide over so the turned cover never lies across their spines.
     spine.parentElement.style.setProperty("--push", `${pushFor(spine.offsetHeight)}px`)
@@ -242,7 +267,7 @@ export function select(s, { scroll = true, animate = true } = {}) {
   if (scroll) spine?.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" })
   // Keep keyboard focus on the selected spine so the focus ring and the selection never split.
   if (spine && document.activeElement?.classList?.contains("sb") && document.activeElement !== spine) spine.focus({ preventScroll: true })
-  renderPreview(s, { animate: animate && (prev !== s || !previewShown) })
+  if (preview) renderPreview(s, { animate: animate && (prev !== s || !previewShown) })
 }
 
 // --- Preview -------------------------------------------------------------------

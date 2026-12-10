@@ -53,10 +53,10 @@ async function openSingleFile() {
 }
 
 function wireLibrary() {
-  $("openFolderBtn").addEventListener("click", openFolder)
   $("emptyFolderBtn").addEventListener("click", openFolder)
-  $("openFileBtn").addEventListener("click", openSingleFile)
   $("emptyFileBtn").addEventListener("click", openSingleFile)
+  $("homeBtn").addEventListener("click", () => views.showHome(true))
+  $("backToLibBtn").addEventListener("click", () => views.showHome(false))
   $("sfxBtn").addEventListener("click", toggleSounds)
   $("themeBtn").addEventListener("click", () => {
     save({ theme: settings.theme === "dark" ? "light" : "dark" })
@@ -74,8 +74,21 @@ function wireLibrary() {
   })
   $("viewGrid").addEventListener("click", () => setView("grid"))
   $("viewShelf").addEventListener("click", () => setView("shelf"))
+  // A sideways wheel (tilt wheel, sideways swipe) scrolls the library up and down, as in Lumen.
+  $("libMain").addEventListener(
+    "wheel",
+    (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
+      e.preventDefault()
+      $("libMain").scrollBy(0, e.deltaX)
+    },
+    { passive: false },
+  )
   new ResizeObserver(() => views.onResize()).observe($("libMain"))
-  library.onLibraryChange(() => views.renderLibrary())
+  library.onLibraryChange(() => {
+    // Leaving Home already renders the library.
+    if (!(library.lib.stories.length && views.showHome(false))) views.renderLibrary()
+  })
   views.setOpener((story) => openStory(story))
 }
 
@@ -136,7 +149,7 @@ function wireKeys() {
       if (e.key === "Escape") e.target.blur()
       return
     }
-    if ((e.key === "v" || e.key === "V") && library.lib.stories.length) {
+    if ((e.key === "v" || e.key === "V") && !views.isHome()) {
       setView(settings.view === "grid" ? "shelf" : "grid")
       return
     }

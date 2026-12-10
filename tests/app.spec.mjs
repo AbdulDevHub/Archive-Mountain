@@ -56,8 +56,12 @@ test("library loads stories at the root and matches author pictures", async ({ p
   const errors = await openApp(page)
   await openFixtureLibrary(page)
   await expect(page.locator(".sb")).toHaveCount(5)
-  await expect(page.locator("#sourceName")).toHaveText("Stories")
-  await expect(page.locator("#sourceCount")).toHaveText("5 stories")
+  // The logo goes Home, which offers the way back to the open library.
+  await page.click("#homeBtn")
+  await expect(page.locator("#empty")).toBeVisible()
+  await expect(page.locator("#backToLibBtn")).toHaveText("Back To Stories (5)")
+  await page.click("#backToLibBtn")
+  await expect(page.locator("#shelfView")).toBeVisible()
   const info = await page.evaluate(() => Object.fromEntries(window.mc.library.lib.stories.map((s) => [s.title, { words: s.wordCount, profile: !!s.profile, chapters: s.chapters.length }])))
   expect(Object.keys(info).sort()).toEqual(["Cartographer of Ash", "Salt and Starlight", "The Lantern Keeper", "The Long Quiet", "untitled draft"])
   expect(info["Cartographer of Ash"].profile).toBe(true) // "Ada Marlowe.png"
@@ -73,6 +77,10 @@ test("library loads stories at the root and matches author pictures", async ({ p
   await page.locator(".sb", { hasText: "Salt and Starlight" }).hover()
   await expect(page.locator("#preview .pv-title")).toHaveText("Salt and Starlight")
   await expect(page.locator(".sb.out .sb-cover .cover")).toHaveCount(1)
+  // Leaving the shelf slides it back in; the preview keeps it.
+  await page.mouse.move(5, 5)
+  await expect(page.locator(".sb.out")).toHaveCount(0)
+  await expect(page.locator("#preview .pv-title")).toHaveText("Salt and Starlight")
   await expect(page.locator("#preview img.avatar")).toBeVisible()
 
   await page.click("#viewGrid")
@@ -123,6 +131,10 @@ test("reader: inside cover, page turns, themes and progress that resumes", async
   await expect(page.locator("#reader")).toBeVisible()
   await page.waitForFunction(() => window.mc.reader.state.laidOut)
   await page.waitForFunction(() => window.mc.reader.state.laidOut && !window.mc.reader.state.flip, null, { timeout: 20_000 })
+  // A new book waits shut on its cover until it is turned.
+  await expect(page.locator("#book")).toHaveAttribute("data-closed", "front")
+  await page.keyboard.press("ArrowRight")
+  await page.waitForFunction(() => !window.mc.reader.state.flip)
   // Inside front cover carries the author picture; the title page faces it.
   await expect(page.locator(".pg-l .endpaper img")).toBeVisible({ timeout: 4000 })
   await expect(page.locator(".pg-r .titlepage h1")).toHaveText("The Lantern Keeper")
@@ -257,6 +269,8 @@ test("a single markdown file opens straight into the reader", async ({ page }) =
   })
   await page.waitForFunction(() => window.mc.reader.state.laidOut)
   await page.waitForFunction(() => window.mc.reader.state.laidOut && !window.mc.reader.state.flip, null, { timeout: 20_000 })
+  await page.keyboard.press("ArrowRight")
+  await page.waitForFunction(() => !window.mc.reader.state.flip)
   await expect(page.locator(".pg-r .titlepage h1")).toHaveText("The Lantern Keeper")
   await expect(page.locator(".pg-l .endpaper .monogram")).toHaveText("AM")
   await page.keyboard.press("Escape")
@@ -383,6 +397,8 @@ test("pages turn by dragging, and fall back when let go early", async ({ page })
   await page.locator(".sb", { hasText: "Salt and Starlight" }).hover()
   await page.click("#pvRead")
   await page.waitForFunction(() => window.mc.reader.state.laidOut && !window.mc.reader.state.flip, null, { timeout: 20_000 })
+  await page.keyboard.press("ArrowRight") // off the shut cover first (the shut book sits off centre)
+  await page.waitForFunction(() => !window.mc.reader.state.flip)
   const box = await page.locator("#book").boundingBox()
   const y = box.y + box.height / 2
   const dragTo = async (from, to, { hold = false } = {}) => {

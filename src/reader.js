@@ -112,6 +112,7 @@ export async function openReader(story) {
   if (seq !== openSeq) return
   const startBlock = saved && !saved.finished && Number.isInteger(saved.block) ? saved.block : -1
   const startFrac = startBlock >= 0 ? saved.frac || 0 : 0
+  // A new book rises into view shut on its cover and waits there; a started one opens at its place.
   const animate = startBlock < 0 && !prefersReducedMotion()
   if (animate) {
     // The cover animation runs on the compositor, so it stays smooth while the text is measured.
@@ -126,7 +127,7 @@ export async function openReader(story) {
   measure()
   R.laidOut = true
   buildToc()
-  R.page = pageForBlock(startBlock, startFrac)
+  R.page = startBlock < 0 ? firstPage() : pageForBlock(startBlock, startFrac)
   if (!animate) {
     $("book").style.opacity = ""
     render()
@@ -793,20 +794,15 @@ export function onDragCancel(e) {
   onDragEnd()
 }
 
-/** The shut book rises into view on its cover, then the cover swings open onto the title page. */
+/** The shut book rises into view on its cover and stays shut until the reader turns it. */
 function openingAnimation() {
   const bookEl = $("book")
   R.page = firstPage()
   render()
-  const delay = 700
   bookEl.animate([{ transform: "translateY(40px) rotateX(14deg)", opacity: 0 }, { transform: "none", opacity: 1 }], {
     duration: 620,
     easing: "cubic-bezier(.3,.1,.25,1)",
   })
-  sfx.play("open", { delay })
-  // Composited animations, so the turn stays smooth while the text is measured.
-  if (R.spread) flipSpread(1, 2, { delay, duration: 1200 })
-  else flipSingle(1, 2, { delay, duration: 1200 })
 }
 
 export function goToPage(page) {

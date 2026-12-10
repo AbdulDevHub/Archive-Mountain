@@ -13,7 +13,7 @@ page-turning two-page reader over a looping ambience video. Single user, fully o
 - Vanilla HTML/CSS/JS, native ES modules in `src/`, no runtime dependencies, no bundler, no build step.
 - Storage: `localStorage` (settings, `src/settings.js`), IndexedDB `midnight-chronicles` (folder handles, reading progress, parsed-story cache) via `src/db.js`.
 - Browser APIs: File System Access (`showDirectoryPicker`, `showOpenFilePicker`), Web Animations, CSS multi-column (pagination), ResizeObserver, WebGL2 (marbled covers), Web Audio (book sounds).
-- Assets: `sounds/` (CC0 book sounds, see `sounds/CREDITS.md`), `ambience/` (two included scene videos, committed with the owner's OK), `icons/source.png` (owner's icon art).
+- Assets: `sounds/` (CC0 book sounds, see `sounds/CREDITS.md`), `ambience/` (two included scene videos, committed with the owner's OK), `icons/` (cover-style icon drawn by `tools/make-icons.mjs`; `icons/source.png` is the previous art, kept for reference).
 - Dev only: Node 22, `@playwright/test` 1.65.
 
 ## Commands
@@ -22,7 +22,7 @@ page-turning two-page reader over a looping ambience video. Single user, fully o
 - Test: `npm test` (generates fixtures into `tests/fixtures/`, then Playwright; ~15 s)
 - Verify: npm test
 - Screenshots: `node tools/make-shots.mjs <outDir>` (needs `npm run serve`); speed check: `node tools/perf.mjs`
-- Icons: `npm run icons` (crops `icons/source.png` into the PNG sizes); fonts: `npm run fonts` (see `tools/copy-fonts.mjs`)
+- Icons: `npm run icons` (draws the cover-style icon: GPU marbled paper + gold frame + crescent-and-book emblem, each size drawn at its own size); fonts: `npm run fonts` (see `tools/copy-fonts.mjs`)
 - Scratch dev scripts (gitignored) go in `tools/scratch/` so `@playwright/test` resolves, e.g. a marbling contact sheet.
 - Load in Chrome: chrome://extensions → Developer mode → Load unpacked → this folder. Shortcut Alt+M.
 
@@ -32,6 +32,9 @@ page-turning two-page reader over a looping ambience video. Single user, fully o
 - Keep the turning leaf laid out while idle (`visibility`, not `display:none`).
 - Reading position is stored as `{ block, frac }`, never a page number, so text size / window size changes keep the place.
 - Covers are one blueprint (owner's choice): gold-veined marbled paper + gold Cinzel title centred, a third on a framed plate. Papers are images, words are HTML on top; never bake text into a paper. Interface headings use Inter, never a serif display face (owner dislikes it).
+- Navigation: the logo is Home (`views.showHome`), even with a library open; there are no open buttons in the navbar (owner's choice), only the Home drop zone.
+- Bookcase hover: a book turns fully (rotateY -90deg) to face the room and slides back when the pointer leaves its shelf; the preview keeps the last hovered book.
+- Reader text: paragraphs are spaced (margin), never first-line indented (owner's choice). A new book opens shut on its cover and waits; a started book opens at its saved place.
 - Reader pages: 1 = front cover, 2 = inside cover, 3 = title page, 4.. = text, then inside back cover and back cover (see `src/reader.js` header). The first and last pages must stay the covers.
 - Covers are deterministic: series by word count (`SERIES` in `src/covers.js`) picks the marbling pattern; palette + recipe are seeded by a hash of title|author (`src/marble.js`). Changing palettes or recipes changes every existing cover; do it deliberately and bump `MARBLE_VERSION` so cached papers are redrawn.
 - Marbling cost: keep a cover under ~30 ms on an integrated GPU (2 samples, JPEG, op counts ~100–130). Tests run Chromium with GPU flags (`playwright.config.mjs`); heavy recipes make the whole suite slow.

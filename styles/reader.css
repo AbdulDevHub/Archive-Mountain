@@ -146,7 +146,8 @@
   border-radius: 9px;
   border: 1px solid var(--line);
   background: var(--surface);
-  padding: 0 8px;
+  padding: 0 8px 0 10px;
+  justify-content: space-between;
 }
 .field-row {
   display: flex;
@@ -450,9 +451,10 @@
   orphans: 2;
   widows: 2;
 }
+/* Paragraphs as written: a blank line between them, no first-line indent (owner's choice). */
 .flow p {
-  margin: 0;
-  text-indent: 1.4em;
+  margin: 0 0 0.85em;
+  text-indent: 0;
 }
 .flow p.first,
 .flow p.noindent {
