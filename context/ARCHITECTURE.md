@@ -10,10 +10,12 @@ storage key changes.
 | `main.js` | Entry: wires buttons, keyboard, drag-and-drop, restores the last folder; exposes `window.mc` for tests. |
 | `library.js` | Sources: folder/file pickers, persisted handle + permission, reads `*.md` at the folder root, `profile/` (or `profiles/`, `author(s)/`) pictures matched to authors by normalized name, parsed-meta cache keyed by `size|lastModified`, progress store. |
 | `story.js` | Frontmatter (`title`, `author`, `description`, `>`/`|` blocks), chapter detection (lowest heading level; a lone leading `#` is the title), `## Chapter 1 - Name` split, `###` right after a chapter = tagline, small prose markdown renderer, word counts. |
-| `covers.js` | Series by word count (Short Story < 7.5k, Novelette < 17.5k, Novella < 40k, Novel), FNV-1a hash → colourway + seeded SVG art, cover/spine markup, spine thickness from word count. |
-| `libraryView.js` | Sorting (name / last read / word count, asc-desc), search, 2D grid, bookcase (JS-packed shelves), pinned 3D preview with drag-to-rotate, bookcase keyboard nav. |
-| `reader.js` | Book build, layout sizes, hidden-flow measuring, page slices, page-flip (WAAPI on the leaf), cover-opening animation, progress saving, contents, reader keys. |
-| `ambience.js` | Ambience folder handle, video list, play/pause, volume/mute/dim, per-video resume time. |
+| `covers.js` | Series by word count (Short Story < 7.5k, Novelette < 17.5k, Novella < 40k, Novel) → marbling pattern; FNV-1a hash of title|author → palette + recipe seed; cover/spine markup; spine thickness from word count. `watchArt()` fills `[data-art]` elements (img src or `--art` var) as they near the viewport, through a one-at-a-time render queue (reader-sized "l" papers jump ahead) and the IndexedDB `covers` cache. |
+| `marble.js` | GPU paper marbling (Jaffer's mathematical marbling): recipes of drop / rake / wave / swirl ops, inverted per pixel in a WebGL2 shader; 12 palettes; JPEG output. Software GL renders smaller with 1 sample. |
+| `sfx.js` | Web Audio book sounds (`sounds/*.wav`): context starts on the first pointer/key, random variant, ±7% pitch, per-sound throttle. |
+| `libraryView.js` | Sorting (name / last read / word count, asc-desc), search, 2D grid, bookcase (JS-packed shelves, hover selects after 70 ms, the selected spine pulls out with its cover face), pinned 3D preview with drag-to-rotate, bookcase keyboard nav. |
+| `reader.js` | Book build, layout sizes, hidden-flow measuring, page slices, page-flip (WAAPI on the leaf; `manual` mode drives `currentTime` from the pointer for drag-to-turn), cover-opening animation, progress line with chapter ticks, progress saving, contents, reader keys. |
+| `ambience.js` | Scenes: built-in (`builtin:<id>`, files in `ambience/`), the user's folder (`file:<name>`, only if permission is already granted) or `none`; play/pause, volume/mute/dim, per-scene resume time. |
 | `db.js`, `settings.js`, `ui.js` | IndexedDB wrapper, localStorage settings, DOM helpers. |
 
 ## Reader data flow
@@ -26,4 +28,4 @@ storage key changes.
 
 ## Storage
 - `localStorage["mc.settings"]`: view, sort, themes, font size, ambience choice/volume/dim/times.
-- IndexedDB `midnight-chronicles`: `kv` (`libraryRoot`, `ambienceRoot` handles), `progress` (`{id, block, frac, pct, lastRead, finished}` by file name), `meta` (parsed metadata cache).
+- IndexedDB `midnight-chronicles` (v2): `kv` (`libraryRoot`, `ambienceRoot` handles), `progress` (`{id, block, frac, pct, lastRead, finished}` by file name), `meta` (parsed metadata cache), `covers` (marbled JPEG Blobs keyed `version|seed|pattern|size|quality`).

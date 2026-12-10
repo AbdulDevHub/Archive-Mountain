@@ -2,7 +2,8 @@
 
 import { lib, profileUrl, progressOf } from "./library.js"
 import { coverHTML, spineHTML, design, coverStyle } from "./covers.js"
-import { escapeHtml, formatDuration, readingMinutes } from "./story.js"
+import * as sfx from "./sfx.js"
+import { escapeHtml, inline, formatDuration, readingMinutes } from "./story.js"
 import { settings, save } from "./settings.js"
 import { $, h, icon, timeAgo, naturalCompare, prefersReducedMotion } from "./ui.js"
 
@@ -121,16 +122,12 @@ function renderShelf() {
   if (row.length) rows.push(row)
   view.rows = rows
 
-  // Empty shelves fill the rest of the window so a short library still looks like a full bookcase.
-  const rowH = parseFloat(getComputedStyle(bookcase).getPropertyValue("--shelf-h")) + 48
-  const fill = Math.max(0, Math.ceil(($("libMain").clientHeight - 90) / rowH) - rows.length)
   bookcase.replaceChildren(
     ...rows.map((r) => {
       const shelf = h('<div class="shelf"><div class="shelf-books"></div><div class="shelf-board"></div></div>')
       shelf.firstChild.append(...r.map(spineButton))
       return shelf
     }),
-    ...Array.from({ length: fill }, () => h('<div class="shelf empty-shelf" aria-hidden="true"><div class="shelf-books"></div><div class="shelf-board"></div></div>')),
   )
   if (!view.selected || !view.list.includes(view.selected)) {
     const recent = sortedStories(view.list, { sort: "lastRead", dir: "asc" })[0]
@@ -139,15 +136,42 @@ function renderShelf() {
   select(view.selected, { scroll: false, animate: !previewShown })
 }
 
+let hoverTimer = 0
+let hoverTarget = null
+const lastPointer = { x: -1, y: -1 }
+
 function spineButton(s) {
   const d = design(s)
   const b = h(
     `<button class="sb" data-id="${escapeHtml(s.id)}" style="--t:${d.thickness}px;--hs:${d.heightScale.toFixed(3)}" aria-label="${escapeHtml(`${s.title} by ${s.author}`)}" title="${escapeHtml(s.title)}">` +
-      `<span class="sb-top" aria-hidden="true"></span>${spineHTML(s)}</button>`,
+      `${spineHTML(s)}</button>`,
   )
-  b.addEventListener("click", () => {
-    if (view.selected === s) openBook(s, null)
-    else select(s)
+  // Hovering a spine pulls the book out and shows it in the preview; clicking opens it.
+  // Only a mouse that really moved counts: after scrolling or arrow keys, Chrome reports the
+  // spine that slid under a still cursor, which must not steal the keyboard's choice.
+  b.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return
+    const moved = e.screenX !== lastPointer.x || e.screenY !== lastPointer.y
+    lastPointer.x = e.screenX
+    lastPointer.y = e.screenY
+    if (!moved || view.selected === s || hoverTarget === s) return
+    clearTimeout(hoverTimer)
+    hoverTarget = s
+    hoverTimer = setTimeout(() => {
+      hoverTarget = null
+      if (view.selected !== s) select(s, { scroll: false })
+    }, 70)
+  })
+  b.addEventListener("pointerleave", () => {
+    clearTimeout(hoverTimer)
+    hoverTarget = null
+  })
+  b.addEventListener("click", (e) => {
+    clearTimeout(hoverTimer)
+    // On touch screens the first tap stands in for hovering.
+    if (e.pointerType === "touch" && view.selected !== s) return select(s, { scroll: false })
+    if (view.selected !== s) select(s, { scroll: false, animate: false })
+    openBook(s, null)
   })
   return b
 }
@@ -167,9 +191,17 @@ export function select(s, { scroll = true, animate = true } = {}) {
   view.selected = s
   $("bookcase")
     .querySelectorAll(".sb.out")
-    .forEach((el) => el.classList.remove("out"))
+    .forEach((el) => {
+      el.classList.remove("out")
+      el.querySelector(".sb-cover")?.remove()
+    })
   const spine = spineOf(s)
-  spine?.classList.add("out")
+  if (spine) {
+    // The front cover only exists while a book is pulled out (one 3D face instead of hundreds).
+    spine.append(h(`<span class="sb-cover" aria-hidden="true">${coverHTML(s)}</span>`))
+    spine.classList.add("out")
+  }
+  if (prev && prev !== s && animate) sfx.play("slide")
   if (scroll) spine?.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" })
   // Keep keyboard focus on the selected spine so the focus ring and the selection never split.
   if (spine && document.activeElement?.classList?.contains("sb") && document.activeElement !== spine) spine.focus({ preventScroll: true })
@@ -186,18 +218,19 @@ function renderPreview(s, { animate }) {
   const d = design(s)
   const p = progressOf(s.id)
   const pv = $("preview")
-  const w = 230
-  const hgt = Math.round(w * 1.5)
+  // Shorter series are smaller books; thickness follows the word count.
+  const hgt = Math.round(350 * d.heightScale)
+  const w = Math.round(hgt / 1.5)
   const pct = p?.finished ? 1 : p?.pct || 0
   const started = !!p?.lastRead
   pv.innerHTML =
     `<div class="pv-stage" id="pvStage"><div class="pv-float"><div class="b3d" id="pvBook" style="${coverStyle(s)};--w:${w}px;--h:${hgt}px;--d:${Math.round(d.thickness * 0.9)}px;--t:${d.thickness}px">` +
-    `<div class="b3d-front">${coverHTML(s)}</div><div class="b3d-back"></div><div class="b3d-spine">${spineHTML(s)}</div>` +
+    `<div class="b3d-front">${coverHTML(s)}</div><div class="b3d-back" data-art="${d.artKey}"></div><div class="b3d-spine">${spineHTML(s)}</div>` +
     `<div class="b3d-edge"></div><div class="b3d-top"></div><div class="b3d-bottom"></div></div></div></div>` +
     `<div class="pv-info"><span class="pv-chip">${escapeHtml(d.series.name)}</span>` +
     `<h2 class="pv-title">${escapeHtml(s.title)}</h2>` +
     `<div class="pv-author"><span class="avatar" id="pvAvatar">${escapeHtml(initials(s.author))}</span><span>${escapeHtml(s.author)}</span></div>` +
-    (s.description ? `<p class="pv-desc">${escapeHtml(s.description)}</p>` : "") +
+    (s.description ? `<p class="pv-desc">${inline(s.description)}</p>` : "") +
     `<div class="pv-stats"><span>${s.wordCount.toLocaleString("en-US")} words</span><span>${formatDuration(readingMinutes(s.wordCount))} read</span>` +
     (s.chapters.length ? `<span>${s.chapters.length} ${s.chapters.length === 1 ? "chapter" : "chapters"}</span>` : "") +
     `</div><div class="pv-actions"><button class="btn btn-primary" id="pvRead">${icon("book")}<span>${started && !p.finished ? "Continue Reading" : p?.finished ? "Read Again" : "Start Reading"}</span></button>` +
@@ -227,7 +260,7 @@ function setupBookDrag(stage, book, animate) {
   set(REST.y, REST.x)
   if (animate && !prefersReducedMotion()) {
     book.animate([{ transform: "rotateX(4deg) rotateY(92deg) translateZ(-40px)" }, { transform: `rotateX(${REST.x}deg) rotateY(${REST.y}deg)` }], {
-      duration: 1100,
+      duration: 900,
       easing: "cubic-bezier(.16,.84,.24,1)",
     })
   }

@@ -69,8 +69,10 @@ test("library loads stories at the root and matches author pictures", async ({ p
 
   // Preview shows the selected book with its author picture.
   await expect(page.locator("#preview .pv-title")).toBeVisible()
-  await page.locator(".sb", { hasText: "Salt and Starlight" }).click()
+  // Hovering a spine pulls the book out and shows it in the preview.
+  await page.locator(".sb", { hasText: "Salt and Starlight" }).hover()
   await expect(page.locator("#preview .pv-title")).toHaveText("Salt and Starlight")
+  await expect(page.locator(".sb.out .sb-cover .cover")).toHaveCount(1)
   await expect(page.locator("#preview img.avatar")).toBeVisible()
 
   await page.click("#viewGrid")
@@ -115,7 +117,8 @@ test("sorting by name, word count and last read, plus search", async ({ page }) 
 test("reader: inside cover, page turns, themes and progress that resumes", async ({ page }) => {
   const errors = await openApp(page)
   await openFixtureLibrary(page)
-  await page.locator(".sb", { hasText: "The Lantern Keeper" }).click()
+  await page.locator(".sb", { hasText: "The Lantern Keeper" }).hover()
+  await expect(page.locator("#preview .pv-title")).toHaveText("The Lantern Keeper")
   await page.click("#pvRead")
   await expect(page.locator("#reader")).toBeVisible()
   await page.waitForFunction(() => window.mc.reader.state.laidOut)
@@ -262,7 +265,7 @@ test("ambience plays a video from the chosen folder behind the book", async ({ p
   await expect.poll(() => page.evaluate(() => document.getElementById("ambVideo").getAttribute("src") || "")).toContain("blob:")
   await page.keyboard.press("a")
   await expect(page.locator("#ambPanel")).toBeVisible()
-  await expect(page.locator("#ambSelect")).toHaveValue("Cozy Cottage.webm")
+  await expect(page.locator("#ambSelect")).toHaveValue("file:Cozy Cottage.webm")
   await page.keyboard.press("m")
   expect(await page.evaluate(() => document.getElementById("ambVideo").muted)).toBe(true)
   await page.keyboard.press("m")
@@ -309,4 +312,94 @@ test("closing while a big book is still loading leaves no errors", async ({ page
   })
   await expect(page.locator("#reader")).toBeHidden()
   expect(errors).toEqual([])
+})
+
+test("marbled papers render for covers and the book's back", async ({ page }) => {
+  const errors = await openApp(page)
+  await openFixtureLibrary(page)
+  const quality = await page.evaluate(async () => (await import("/src/marble.js")).marbleQuality())
+  test.skip(quality === "none", "no WebGL2 in this browser")
+  // The preview's front cover gets its paper image once it is rendered.
+  await expect(page.locator("#preview .cover-art.ready")).toHaveCount(1, { timeout: 15_000 })
+  const size = await page.locator("#preview .cover-art").evaluate((img) => [img.naturalWidth, img.naturalHeight])
+  expect(size[1] / size[0]).toBeCloseTo(1.5, 1)
+  // Same story → same recipe; different patterns per series.
+  const r = await page.evaluate(async () => {
+    const m = await import("/src/marble.js")
+    return { same: JSON.stringify(m.marbleRecipe(42, "stone")) === JSON.stringify(m.marbleRecipe(42, "stone")), kinds: ["rings", "stone", "nonpareil", "bouquet"].map((p) => m.marbleRecipe(7, p).ops.length) }
+  })
+  expect(r.same).toBe(true)
+  expect(r.kinds.every((n) => n > 20)).toBe(true)
+  expect(errors).toEqual([])
+})
+
+test("the reader plays the included ambience scene with no folder picked", async ({ page }) => {
+  await openApp(page)
+  await openFixtureLibrary(page)
+  await page.click("#pvRead")
+  await page.waitForFunction(() => window.mc.reader.state.laidOut)
+  await expect.poll(() => page.evaluate(() => document.getElementById("ambVideo").getAttribute("src") || "")).toContain("ambience/cozy-cottage.webm")
+  await page.keyboard.press("a")
+  await expect(page.locator("#ambSelect")).toHaveValue("builtin:cozy-cottage")
+  await page.selectOption("#ambSelect", "builtin:brown-noise")
+  await expect.poll(() => page.evaluate(() => document.getElementById("ambVideo").getAttribute("src") || "")).toContain("ambience/brown-noise.webm")
+  await page.selectOption("#ambSelect", "none")
+  await expect.poll(() => page.evaluate(() => document.getElementById("ambVideo").getAttribute("src"))).toBe(null)
+})
+
+test("pages turn by dragging, and fall back when let go early", async ({ page }) => {
+  const errors = await openApp(page)
+  await openFixtureLibrary(page)
+  await page.locator(".sb", { hasText: "Salt and Starlight" }).hover()
+  await page.click("#pvRead")
+  await page.waitForFunction(() => window.mc.reader.state.laidOut && !window.mc.reader.state.flip, null, { timeout: 20_000 })
+  const box = await page.locator("#book").boundingBox()
+  const y = box.y + box.height / 2
+  const dragTo = async (from, to, { hold = false } = {}) => {
+    await page.mouse.move(box.x + box.width * from, y)
+    await page.mouse.down()
+    for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width * (from + ((to - from) * i) / 8), y)
+    // Holding still before letting go kills the flick speed, so only the distance counts.
+    if (hold) for (let i = 0; i < 6; i++) {
+      await page.waitForTimeout(40)
+      await page.mouse.move(box.x + box.width * to, y + (i % 2))
+    }
+    await page.mouse.up()
+    await page.waitForFunction(() => !window.mc.reader.state.flip)
+  }
+  const start = await page.evaluate(() => window.mc.reader.state.page)
+  await dragTo(0.92, 0.82, { hold: true }) // a small, slow pull: the page falls back
+  expect(await page.evaluate(() => window.mc.reader.state.page)).toBe(start)
+  await dragTo(0.92, 0.2) // pulled across the spine: it turns
+  expect(await page.evaluate(() => window.mc.reader.state.page)).toBe(start + 2)
+  await dragTo(0.1, 0.8) // the left page dragged right: back again
+  expect(await page.evaluate(() => window.mc.reader.state.page)).toBe(start)
+  // Pulled out, brought all the way back and let go: no turn, and the leaf is not left turning.
+  await page.mouse.move(box.x + box.width * 0.92, y)
+  await page.mouse.down()
+  for (const f of [0.85, 0.7, 0.6, 0.75, 0.9, 0.97]) await page.mouse.move(box.x + box.width * f, y)
+  for (let i = 0; i < 6; i++) {
+    await page.waitForTimeout(40)
+    await page.mouse.move(box.x + box.width * 0.97, y + (i % 2))
+  }
+  await page.mouse.up()
+  await page.waitForFunction(() => !window.mc.reader.state.flip)
+  expect(await page.evaluate(() => window.mc.reader.state.page)).toBe(start)
+  // The left page dragged left does nothing (it turns from its own side only).
+  await dragTo(0.3, 0.05)
+  expect(await page.evaluate(() => window.mc.reader.state.page)).toBe(start)
+  // The progress line is read-only and reports the percentage.
+  await expect(page.locator("#rProg")).toHaveAttribute("aria-valuenow", /\d+/)
+  await expect(page.locator("#rfoot input[type=range]")).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test("book sounds toggle with S and the speaker button", async ({ page }) => {
+  await openApp(page)
+  await expect(page.locator("#sfxBtn")).toHaveAttribute("aria-pressed", "true")
+  await page.keyboard.press("s")
+  await expect(page.locator("#sfxBtn")).toHaveAttribute("aria-pressed", "false")
+  expect(await page.evaluate(() => window.mc.settings.sfx)).toBe(false)
+  await page.click("#sfxBtn")
+  await expect(page.locator("#sfxBtn")).toHaveAttribute("aria-pressed", "true")
 })

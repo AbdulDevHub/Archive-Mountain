@@ -25,7 +25,10 @@ Radius 10–12 px for controls; easing `--ease-out: cubic-bezier(.2,.8,.2,1)`.
 | `--ink-accent` (drop caps, chapter labels) | #8c4a24 | #d7a866 |
 Page aspect ≈ 0.64–0.68 (w/h); spread from 900 px wide; page flip 760 ms; cover opening 1.9 s.
 
-## Covers (`src/covers.js`, `styles/covers.css`)
-- Per-cover vars: `--bg --fg --a1 --a2 --a3` from 6 colourways per series.
-- Series: Short Story (Pocket: sun rings), Novelette (Meridian: waveform, caps sans), Novella (Tessellate: Bauhaus tiles), Novel (Nocturne: night sky, gold rules).
-- Cover text sized in `cqw`; spine width 20–66 px by word count; shelf height 250 px (190 px under 900 px wide).
+## Covers (`src/covers.js`, `src/marble.js`, `styles/covers.css`)
+- Stripe Press–style marbled papers: 12 palettes `[dark base, ink1, ink2, light, accent]`; per-cover vars `--base --paper --ink --accent --leather --gilt(#d9b66e) --title`.
+- Series → paper: Short Story = suminagashi rings on light paper (italic title), Novelette = stone, Novella = nonpareil/chevron, Novel = bouquet/curl.
+- Type: Fraunces 500 at 7.6cqw, title bottom-left, author bottom-right; cream seal square top-right with a crescent.
+- Papers render at 380×570 (shelf, grid, preview) and 760×1140 (reader cover and endpaper).
+- Spine width `round(14 + 82·t^0.6)` px (t = words 1k→80k), height 78–100% by series; 36% marbled spines, the rest leather with gilt rules.
+- Progress line: 1 px hairline, gold fill with glow, chapter ticks.

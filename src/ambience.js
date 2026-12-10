@@ -1,5 +1,8 @@
-// Ambience: a looping video (with its sound) behind the open book, from a folder picked once.
-// Files stream from disk through object URLs, so multi-gigabyte videos are fine.
+// Ambience: a looping video (with its sound) behind the open book.
+// Two scenes ship with the extension (`ambience/`); a folder of your own videos can be added too.
+// Folder files stream from disk through object URLs, so multi-gigabyte videos are fine.
+//
+// A scene is identified by an id: "builtin:<name>", "file:<name in the folder>" or "none".
 
 import { db } from "./db.js"
 import { ensurePermission } from "./library.js"
@@ -7,6 +10,12 @@ import { settings, save } from "./settings.js"
 import { $, icon } from "./ui.js"
 
 const MEDIA = /\.(webm|mp4|m4v|mkv|mov|ogv|mp3|m4a|ogg|opus|wav|flac)$/i
+
+export const BUILT_IN = [
+  { id: "builtin:cozy-cottage", name: "Cozy Country Cottage", url: "ambience/cozy-cottage.webm" },
+  { id: "builtin:brown-noise", name: "Smoothed Brown Noise", url: "ambience/brown-noise.webm" },
+]
+const DEFAULT_SCENE = BUILT_IN[0].id
 
 const A = { handle: null, files: [], url: "", current: "", active: false }
 
@@ -28,7 +37,7 @@ export function initAmbience() {
   video.addEventListener("error", () => {
     if (!video.getAttribute("src")) return
     video.classList.remove("playing")
-    note(`Chrome can't play “${A.current}”. Try a .webm or .mp4 file.`)
+    note(`Chrome can't play “${labelOf(A.current)}”.`)
   })
   document.addEventListener("visibilitychange", () => {
     if (!A.active || !A.current) return
@@ -42,31 +51,33 @@ export function initAmbience() {
   applyDim()
 }
 
-/** Called when the reader opens (inside the click, so a permission prompt is allowed). */
+/** Called when the reader opens: plays the last scene (an included one by default). */
 export async function activate() {
   A.active = true
   if (!A.handle) A.handle = (await db.get("kv", "ambienceRoot")) || null
-  if (!A.handle) {
-    fillSelect()
-    note("Pick a folder of ambience videos to play behind your book.")
-    return
-  }
-  if (!(await ensurePermission(A.handle))) {
-    note(`Click “Choose Ambience Folder” to allow “${A.handle.name}” again.`)
-    fillSelect()
-    return
-  }
+  // Your own folder only joins the list while Chrome still allows it without asking.
+  if (A.handle && !A.files.length && (await ensurePermission(A.handle, { request: false }))) await scan()
   if (!A.active) return
-  if (!A.files.length) await scan()
-  if (!A.active) return
-  const name = A.files.some((f) => f.name === settings.ambience) ? settings.ambience : A.files[0]?.name || ""
   fillSelect()
-  if (name) play(name)
+  if (sceneExists(settings.ambience)) return play(settings.ambience)
+  // A scene from your folder that Chrome needs you to allow again: play the default for now,
+  // but keep your choice so it comes back after reconnecting.
+  const waiting = settings.ambience?.startsWith("file:") && A.handle
+  play(DEFAULT_SCENE, { persist: !waiting })
+  if (waiting) note(`Click “Add Your Own Videos” to reconnect ${A.handle.name}.`)
 }
 
 export function deactivate() {
   A.active = false
   pause()
+}
+
+const fileId = (name) => `file:${name}`
+const sceneExists = (id) => id === "none" || BUILT_IN.some((b) => b.id === id) || A.files.some((f) => fileId(f.name) === id)
+
+function labelOf(id) {
+  if (id.startsWith("file:")) return id.slice(5).replace(MEDIA, "")
+  return BUILT_IN.find((b) => b.id === id)?.name || id
 }
 
 async function scan() {
@@ -75,82 +86,102 @@ async function scan() {
     for await (const entry of A.handle.values()) if (entry.kind === "file" && MEDIA.test(entry.name)) files.push(entry)
   } catch (error) {
     console.warn(error)
-    note(`Couldn't read “${A.handle.name}”. Choose the folder again.`)
+    note(`Couldn't read “${A.handle.name}”. Add the folder again.`)
   }
   files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
   A.files = files
-  if (!files.length) note(`No videos found in “${A.handle.name}”.`)
-  else note("")
+  note(files.length ? "" : `No videos found in “${A.handle.name}”.`)
 }
 
 export async function chooseFolder() {
+  // The saved folder just needs Chrome's permission again (this click allows asking).
+  if (A.handle && !A.files.length && (await ensurePermission(A.handle))) {
+    await scan()
+    fillSelect()
+    if (A.active) play(sceneExists(settings.ambience) ? settings.ambience : A.files[0] ? fileId(A.files[0].name) : DEFAULT_SCENE)
+    return
+  }
+  let handle
   try {
-    A.handle = await window.showDirectoryPicker({ id: "mc-ambience", mode: "read", startIn: "videos" })
+    handle = await window.showDirectoryPicker({ id: "mc-ambience", mode: "read", startIn: "videos" })
   } catch (error) {
     if (error.name !== "AbortError") console.warn(error)
     return
   }
-  await db.put("kv", A.handle, "ambienceRoot")
-  A.files = []
-  rememberTime()
-  A.current = ""
-  await scan()
-  if (!A.files.length) stopVideo()
-  fillSelect()
-  if (A.active && A.files[0]) play(settings.ambience && A.files.some((f) => f.name === settings.ambience) ? settings.ambience : A.files[0].name)
+  await useFolder(handle)
+  if (A.active && A.files[0]) play(fileId(A.files[0].name))
 }
 
-/** Used by tests to point ambience at a folder without the picker. */
+/** Adds a folder of your own videos to the scene list and makes its first video the scene. */
 export async function useFolder(handle) {
   A.handle = handle
   A.files = []
   await db.put("kv", handle, "ambienceRoot")
   await scan()
+  if (A.files[0]) save({ ambience: fileId(A.files[0].name) })
   fillSelect()
 }
 
 function fillSelect() {
   const select = $("ambSelect")
-  const none = new Option("None", "")
-  select.replaceChildren(none, ...A.files.map((f) => new Option(f.name.replace(MEDIA, ""), f.name)))
-  select.value = A.current || ""
-  select.disabled = !A.files.length
+  const included = document.createElement("optgroup")
+  included.label = "Included"
+  included.append(...BUILT_IN.map((b) => new Option(b.name, b.id)))
+  const groups = [new Option("None", "none"), included]
+  if (A.files.length) {
+    const own = document.createElement("optgroup")
+    own.label = A.handle?.name || "Your Videos"
+    own.append(...A.files.map((f) => new Option(f.name.replace(MEDIA, ""), fileId(f.name))))
+    groups.push(own)
+  }
+  select.replaceChildren(...groups)
+  select.value = A.current || "none"
 }
 
-async function play(name) {
+async function play(id, { persist = true } = {}) {
   const video = $("ambVideo")
   rememberTime()
-  if (!name) {
+  if (!id || id === "none") {
     A.current = ""
-    save({ ambience: "" })
+    if (persist) save({ ambience: "none" })
     stopVideo()
     fillSelect()
     return
   }
-  if (name === A.current && video.getAttribute("src")) {
+  if (id === A.current && video.getAttribute("src")) {
     if (A.active) video.play().catch(() => {})
     return
   }
-  const entry = A.files.find((f) => f.name === name)
-  if (!entry) return
-  let file
-  try {
-    file = await entry.getFile()
-  } catch {
-    note(`“${name}” is no longer in the folder.`)
-    return
+  let src
+  if (id.startsWith("builtin:")) src = BUILT_IN.find((b) => b.id === id)?.url
+  else {
+    const entry = A.files.find((f) => fileId(f.name) === id)
+    if (!entry) return
+    try {
+      src = URL.createObjectURL(await entry.getFile())
+    } catch {
+      note(`“${labelOf(id)}” is no longer in the folder.`)
+      return
+    }
   }
+  if (!src) return
   stopVideo()
-  A.current = name
-  A.url = URL.createObjectURL(file)
-  save({ ambience: name })
-  $("ambSelect").value = name
-  video.src = A.url
-  const t = settings.ambienceTimes?.[name]
-  const url = A.url
-  if (t) video.addEventListener("loadedmetadata", () => {
-    if (A.url === url) video.currentTime = Math.min(t, Math.max(0, video.duration - 1))
-  }, { once: true })
+  A.current = id
+  if (src.startsWith("blob:")) A.url = src
+  if (persist) save({ ambience: id })
+  $("ambSelect").value = id
+  note("")
+  video.src = src
+  const t = settings.ambienceTimes?.[id]
+  if (t) {
+    video.addEventListener(
+      "loadedmetadata",
+      () => {
+        if (A.current === id) video.currentTime = Math.min(t, Math.max(0, video.duration - 1))
+      },
+      { once: true },
+    )
+  }
   applyAudio()
   if (A.active) video.play().catch((e) => e.name === "NotAllowedError" && note("Click the page to start the ambience sound."))
 }

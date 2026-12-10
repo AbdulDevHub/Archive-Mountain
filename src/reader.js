@@ -9,13 +9,14 @@
 // A spread shows pages 2k (left) and 2k+1 (right). Progress is stored as a block index, so text
 // size, theme or window changes never lose your place.
 
-import { parseStory, escapeHtml, formatDuration, readingMinutes } from "./story.js"
+import { parseStory, escapeHtml, inline, formatDuration, readingMinutes } from "./story.js"
 import { coverHTML, coverStyle, design } from "./covers.js"
 import { readStoryText, profileUrl, saveProgress } from "./library.js"
 import { db } from "./db.js"
 import { settings, save } from "./settings.js"
 import { $, h, icon, prefersReducedMotion, toast } from "./ui.js"
 import * as ambience from "./ambience.js"
+import * as sfx from "./sfx.js"
 
 const GAP = 48
 const FONT_MIN = 14
@@ -112,7 +113,10 @@ export async function openReader(story) {
     openingAnimation()
     await nextFrame()
     if (seq !== openSeq) return
-  } else $("book").style.opacity = "0"
+  } else {
+    $("book").style.opacity = "0"
+    sfx.play("open")
+  }
   $("measure").innerHTML = R.blockHtml.join("")
   measure()
   R.laidOut = true
@@ -132,7 +136,9 @@ export async function openReader(story) {
 export function closeReader() {
   openSeq++ // abandon an open that is still loading
   if (!R.open) return ambience.deactivate()
+  endDrag()
   settleFlip()
+  sfx.play("close")
   flushSave()
   ambience.deactivate()
   R.open = false
@@ -171,12 +177,15 @@ function buildSpecials(story, book, picture) {
     .join("")
   const portrait = picture ? `<img src="${picture}" alt="${escapeHtml(story.author)}">` : `<div class="monogram">${escapeHtml(initials || "?")}</div>`
   R.specials = {
-    cover: coverHTML(story),
-    inside: `<div class="endpaper" style="${coverStyle(story)}">${portrait}<span class="ep-label">Written By</span><span class="ep-name">${escapeHtml(story.author)}</span></div>`,
+    cover: coverHTML(story, { large: true }),
+    // Marbled endpaper (the cover's paper) with a pasted-in card for the author.
+    inside:
+      `<div class="endpaper" data-art="${d.artKey}" data-size="l" style="${coverStyle(story)}"><div class="ep-card">${portrait}` +
+      `<span class="ep-label">Written By</span><span class="ep-name">${escapeHtml(story.author)}</span></div></div>`,
     title:
       `<div class="titlepage"><span class="tp-series">${escapeHtml(d.series.name)}</span><h1>${escapeHtml(story.title)}</h1>` +
       `<div class="tp-orn" aria-hidden="true">✦ ✦ ✦</div><div class="tp-author">${escapeHtml(story.author)}</div>` +
-      (story.description ? `<p class="tp-desc">${escapeHtml(story.description)}</p>` : "") +
+      (story.description ? `<p class="tp-desc">${inline(story.description)}</p>` : "") +
       `<div class="tp-imprint">${book.wordCount.toLocaleString("en-US")} words · ${formatDuration(readingMinutes(book.wordCount))}<br>Midnight Chronicles</div></div>`,
   }
 }
@@ -209,7 +218,7 @@ function buildBook(book) {
   const leaf = h('<div class="leaf"></div>')
   leaf.append(F.el, B.el)
   bookEl.replaceChildren(h('<div class="board board-l"></div>'), h('<div class="board board-r"></div>'), L.el, Rp.el, leaf)
-  bookEl.style.setProperty("--board", design(R.story).colours.bg)
+  bookEl.style.setProperty("--board", design(R.story).vars.leather)
   // One hidden multi-column flow holds the whole story; it is laid out (never painted) to find
   // where every page starts and ends.
   $("measure").replaceChildren()
@@ -414,11 +423,10 @@ function render() {
 }
 
 function updateChrome() {
-  const scrub = $("rScrub")
-  scrub.max = String(lastPage())
-  scrub.step = R.spread ? "2" : "1"
-  scrub.value = String(R.page)
   const pct = Math.round(progressPct() * 100)
+  const bar = $("rProg")
+  bar.style.setProperty("--p", R.laidOut ? progressPct() : 0)
+  bar.setAttribute("aria-valuenow", String(pct))
   $("rPage").textContent = `${pageLabel(R.page)} · ${pct}%`
   const firstCol = R.page - 2 + (R.spread && R.page >= 2 ? 0 : 0)
   const ch = R.page >= 2 ? chapterAtCol(firstCol) : null
@@ -465,6 +473,7 @@ export function turn(dir) {
   }
   if (R.spread) flipSpread(dir, target)
   else flipSingle(dir, target)
+  sfx.play("turn")
 }
 
 function nudge(dir) {
@@ -475,8 +484,14 @@ function nudge(dir) {
 function startFlip(keyframes, extras, done, options = {}) {
   const leaf = R.leaf
   leaf.classList.add("turning")
-  const anim = leaf.animate(keyframes, { duration: FLIP_MS, easing: "cubic-bezier(.42,.06,.28,1)", ...options })
-  const flip = { anim, extras, done }
+  const { manual, ...timing } = options
+  // A dragged page follows the pointer, so its angle maps linearly to the animation time.
+  const anim = leaf.animate(keyframes, { duration: FLIP_MS, easing: manual ? "linear" : "cubic-bezier(.42,.06,.28,1)", ...timing })
+  const flip = { anim, extras, done, manual: !!manual }
+  if (manual) {
+    anim.pause()
+    extras.forEach((a) => a.pause())
+  }
   R.flip = flip
   anim.onfinish = () => {
     if (R.flip !== flip) return
@@ -500,7 +515,7 @@ function shade(page, from, to, opts = {}) {
   return page.shade.animate([{ opacity: from }, { opacity: to }], { duration: FLIP_MS, easing: "ease-in-out", fill: "both", ...opts })
 }
 
-function flipSpread(dir, target) {
+function flipSpread(dir, target, manual = false) {
   const { L, R: Rp, F, B } = R.pages
   const leaf = R.leaf
   let keyframes
@@ -522,14 +537,19 @@ function flipSpread(dir, target) {
     keyframes = [{ transform: "rotateY(0deg)" }, { transform: "rotateY(90deg) translateZ(2px)", offset: 0.5 }, { transform: "rotateY(180deg)" }]
     extras = [shade(F, 0, 0.55), shade(B, 0.55, 0), shade(L, 0.5, 0)]
   }
-  startFlip(keyframes, extras, () => {
-    R.page = target
-    leaf.classList.remove("turning")
-    render()
-  })
+  startFlip(
+    keyframes,
+    extras,
+    () => {
+      R.page = target
+      leaf.classList.remove("turning")
+      render()
+    },
+    { manual },
+  )
 }
 
-function flipSingle(dir, target) {
+function flipSingle(dir, target, manual = false) {
   const { R: Rp, F, B } = R.pages
   const leaf = R.leaf
   leaf.style.left = "0px"
@@ -555,11 +575,143 @@ function flipSingle(dir, target) {
     ]
     extras = [shade(F, 0.5, 0), shade(Rp, 0, 0.45)]
   }
-  startFlip(keyframes, extras, () => {
-    R.page = target
-    leaf.classList.remove("turning")
+  startFlip(
+    keyframes,
+    extras,
+    () => {
+      R.page = target
+      leaf.classList.remove("turning")
+      render()
+    },
+    { manual },
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Dragging a page
+// ---------------------------------------------------------------------------
+//
+// Press on a page and pull it sideways: the leaf follows the pointer (the point you grabbed stays
+// under it). Let go past halfway, or flick, and the page turns; otherwise it falls back.
+
+let drag = null
+let suppressClick = false
+
+export function onDragStart(e) {
+  if (!R.open || !R.laidOut || e.button !== 0 || !e.isPrimary) return
+  settleFlip()
+  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dir: 0, flip: null, p: 0, vx: 0, lx: e.clientX, lt: e.timeStamp }
+  // Capture now, so the release always comes back here even if it happens off the book.
+  $("book").setPointerCapture?.(e.pointerId)
+}
+
+export function onDragMove(e) {
+  if (!drag || e.pointerId !== drag.id) return
+  if (!(e.buttons & 1)) return onDragEnd(e) // the release was missed
+  const dx = e.clientX - drag.x0
+  if (!drag.dir) {
+    if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - drag.y0)) return
+    const dir = dx < 0 ? 1 : -1
+    const box0 = $("book").getBoundingClientRect()
+    // In a spread, a page turns from its own side: pull the right page left, or the left page right.
+    if (R.spread && (dir > 0) !== (drag.x0 > box0.left + box0.width / 2)) {
+      endDrag()
+      return
+    }
+    const target = norm(R.page + dir * (R.spread ? 2 : 1))
+    if (target === R.page || prefersReducedMotion()) {
+      drag = null
+      if (target === R.page) nudge(dir)
+      return
+    }
+    const book = $("book")
+    const box = book.getBoundingClientRect()
+    book.classList.add("dragging")
+    // Hinge: the spine for spreads, the page's left edge for a single page.
+    const hinge = R.spread ? box.left + box.width / 2 : box.left
+    const reach = Math.max(R.pw * 0.6, Math.abs(drag.x0 - hinge))
+    Object.assign(drag, { dir, target, hinge, reach })
+    if (R.spread) flipSpread(dir, target, true)
+    else flipSingle(dir, target, true)
+    drag.flip = R.flip
+  }
+  if (R.flip !== drag.flip) return endDrag()
+  const dt = Math.max(1, e.timeStamp - drag.lt)
+  drag.vx = 0.7 * ((e.clientX - drag.lx) / dt) + 0.3 * drag.vx
+  drag.lx = e.clientX
+  drag.lt = e.timeStamp
+  drag.p = dragProgress(e.clientX)
+  const t = drag.p * FLIP_MS
+  drag.flip.anim.currentTime = t
+  drag.flip.extras.forEach((a) => (a.currentTime = t))
+}
+
+/** How far the leaf has turned (0..1) with the pointer at x. */
+function dragProgress(x) {
+  const { dir, hinge, reach } = drag
+  if (!R.spread && dir < 0) return Math.min(1, Math.max(0, (x - drag.x0) / (R.pw * 0.9))) // the page comes back in
+  const along = dir > 0 ? x - hinge : hinge - x
+  return Math.acos(Math.min(1, Math.max(-1, along / reach))) / Math.PI
+}
+
+export function onDragEnd(e) {
+  if (!drag || (e && e.pointerId !== drag.id)) return
+  const d = drag
+  endDrag()
+  if (!d.dir) return
+  suppressClick = true
+  setTimeout(() => (suppressClick = false), 0)
+  const flip = d.flip
+  if (R.flip !== flip) return
+  // A flick in the turning direction completes the turn even if it is not halfway yet.
+  const flick = -d.dir * d.vx > 0.45
+  const complete = d.p > 0.5 || (flick && d.p > 0.04)
+  const rate = 1.7
+  const all = [flip.anim, ...flip.extras]
+  // At either end the animation is already there: play() would rewind and replay the whole turn.
+  const run = (a) => (complete ? d.p >= 0.999 : d.p <= 0.001) ? a.finish() : a.play()
+  if (complete) {
+    sfx.play("turn")
+    all.forEach((a) => {
+      a.playbackRate = rate
+      run(a)
+    })
+    return
+  }
+  // Fall back: run the turn backwards, then show the current pages again.
+  const restore = () => {
+    R.leaf.classList.remove("turning")
     render()
+  }
+  flip.done = restore
+  flip.anim.onfinish = () => {
+    if (R.flip !== flip) return
+    R.flip = null
+    flip.extras.forEach((a) => a.cancel())
+    flip.anim.cancel()
+    restore()
+  }
+  all.forEach((a) => {
+    a.playbackRate = -rate
+    run(a)
   })
+}
+
+function endDrag() {
+  if (!drag) return
+  const book = $("book")
+  book.classList.remove("dragging")
+  if (book.hasPointerCapture?.(drag.id)) book.releasePointerCapture(drag.id)
+  drag = null
+}
+
+/** Pointer capture lost (window blur, the book removed): drop the drag, falling back if a turn was started. */
+export function onDragCancel(e) {
+  if (!drag || (e && e.pointerId !== drag.id)) return
+  if (!drag.dir) return endDrag()
+  drag.p = Math.min(drag.p, 0.5)
+  drag.vx = 0
+  onDragEnd()
 }
 
 /** The front cover swings open onto the inside cover and title page. */
@@ -582,6 +734,7 @@ function openingAnimation() {
   updateChrome()
   const shift = R.spread ? `${-R.pw / 2}px` : "0px"
   const duration = 1900
+  sfx.play("open", { delay: 700 })
   const bookAnim = bookEl.animate(
     [
       { transform: `translateX(${shift}) translateY(40px) rotateX(14deg)`, opacity: 0 },
@@ -694,6 +847,14 @@ function buildToc() {
     }),
   )
   $("rToc").hidden = R.book.chapters.length === 0
+  // Chapter starts as ticks on the progress line (by share of words, like the progress itself).
+  $("rTicks").replaceChildren(
+    ...R.book.chapters.slice(1).map((c) => {
+      const tick = document.createElement("b")
+      tick.style.left = `${((R.wordsBefore[c.block] || 0) / R.totalWords) * 100}%`
+      return tick
+    }),
+  )
   markTocCurrent()
 }
 
@@ -760,7 +921,7 @@ export function onWheel(e) {
 }
 
 export function onBookClick(e) {
-  if (!R.open || String(getSelection()).trim()) return
+  if (!R.open || suppressClick || String(getSelection()).trim()) return
   const r = $("book").getBoundingClientRect()
   const x = e.clientX - r.left
   if (R.spread) turn(x < r.width / 2 ? -1 : 1)

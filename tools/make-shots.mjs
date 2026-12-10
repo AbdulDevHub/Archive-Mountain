@@ -6,7 +6,7 @@ import { fixtureFiles, makeOpfsFolder } from "../tests/helpers.mjs"
 
 const out = process.argv[2] || "shots"
 await mkdir(out, { recursive: true })
-const browser = await chromium.launch()
+const browser = await chromium.launch({ args: ["--enable-gpu", "--ignore-gpu-blocklist", ...(process.platform === "win32" ? ["--use-angle=d3d11"] : [])] })
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 const errors = []
 page.on("pageerror", (e) => errors.push(e.message))
@@ -52,11 +52,14 @@ await page.evaluate(async () => {
 await makeOpfsFolder(page, "Midnight Stories", fixtureFiles("tests/fixtures/shelf"))
 await page.evaluate(() => window.mc.library.openDirectory(window.__dirs["Midnight Stories"]))
 await page.waitForSelector(".sb")
-await page.waitForTimeout(1300)
+await page.waitForTimeout(1500)
+// Hover a book: it slides out, turns to show its cover and fills the preview.
+await page.locator(".sb").nth(5).hover()
+await page.waitForTimeout(1800)
 await page.screenshot({ path: `${out}/shelf.png` })
 
 await page.click("#viewGrid")
-await page.waitForTimeout(400)
+await page.waitForTimeout(2500)
 await page.screenshot({ path: `${out}/grid.png` })
 await page.click("#viewShelf")
 
@@ -73,6 +76,15 @@ await page.waitForTimeout(600)
 await page.keyboard.press("ArrowRight")
 await page.waitForTimeout(900)
 await page.screenshot({ path: `${out}/reader-light.png` })
+// Drag the right page half way over, as with a mouse.
+const box = await page.locator("#book").boundingBox()
+await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.5)
+await page.mouse.down()
+for (let i = 1; i <= 10; i++) await page.mouse.move(box.x + box.width * (0.9 - i * 0.028), box.y + box.height * 0.5 - i * 2)
+await page.waitForTimeout(100)
+await page.screenshot({ path: `${out}/reader-drag.png` })
+await page.mouse.up()
+await page.waitForTimeout(900)
 await page.keyboard.press("t")
 await page.waitForTimeout(300)
 await page.screenshot({ path: `${out}/reader-dark.png` })

@@ -9,11 +9,13 @@ const DEFAULTS = {
   theme: "dark", // library theme
   pageTheme: "light", // reader paper: "light" | "dark"
   fontSize: 18,
-  ambience: "", // video file name
+  ambience: "", // scene id: "builtin:…", "file:…" or "none" ("" = the first included scene)
   volume: 0.5,
   muted: false,
   dim: 0.35,
-  ambienceTimes: {}, // file name → seconds, so a long video resumes where it was
+  ambienceTimes: {}, // scene id → seconds, so a long video resumes where it was
+  sfx: true, // book sounds (shelf, cover, pages)
+  sfxVolume: 0.8,
 }
 
 function load() {

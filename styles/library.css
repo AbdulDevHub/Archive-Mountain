@@ -27,11 +27,9 @@
   margin-right: 6px;
 }
 .brand-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 68% 32%, transparent 9px, var(--accent) 9.5px);
-  box-shadow: 0 0 22px var(--glow);
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 0 12px var(--glow));
 }
 .brand-name {
   font-family: var(--font-display);
@@ -326,18 +324,20 @@
 }
 .shelf {
   position: relative;
-  padding-top: 26px;
+  padding-top: 30px;
+  perspective: 1300px;
+  perspective-origin: 50% 35%;
 }
 .shelf-books {
   display: flex;
   align-items: flex-end;
-  gap: 3px;
+  gap: 2px;
   padding: 0 6px;
   min-height: calc(var(--shelf-h) + 4px);
-  perspective: 1100px;
-  perspective-origin: 50% -30%;
   position: relative;
   z-index: 1;
+  /* one 3D scene per shelf, so a pulled-out book is hidden where its neighbours stand in front */
+  transform-style: preserve-3d;
 }
 .shelf-board {
   position: relative;
@@ -345,8 +345,8 @@
   margin: 0 -16px;
   background: linear-gradient(var(--wood-edge), var(--wood-2) 26%, var(--wood) 100%);
   box-shadow:
-    0 14px 22px -8px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    0 14px 22px -8px rgb(0 0 0 / 0.7),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
 }
 .shelf-board::before {
   /* shadow the books cast on the back panel */
@@ -356,7 +356,7 @@
   right: 16px;
   bottom: 100%;
   height: 30px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.35));
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.35));
   pointer-events: none;
 }
 .sb {
@@ -366,59 +366,51 @@
   position: relative;
   flex: none;
   width: var(--t);
-  height: calc(var(--shelf-h) * var(--hs));
+  height: var(--sp-h);
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
   transform-style: preserve-3d;
-  transition:
-    transform 0.4s var(--ease-out),
-    filter 0.3s;
+  transition: transform 0.55s var(--ease-out);
   outline: none;
 }
-.sb-top {
-  position: absolute;
-  left: 1px;
-  right: 1px;
-  top: 0;
-  height: 70px;
-  transform-origin: top center;
-  transform: rotateX(90deg);
-  background:
-    linear-gradient(rgba(0, 0, 0, 0.25), transparent 30%),
-    repeating-linear-gradient(90deg, #efe6d2 0 1px, #d6cab2 1px 2px);
+.sb .spine {
+  box-shadow: 1px 0 3px rgb(0 0 0 / 0.4);
 }
 .sb:hover {
-  transform: translateZ(22px) translateY(-8px);
+  transform: translateY(-5px) translateZ(8px);
 }
+/* The selected book slides out and turns, showing its front cover. */
 .sb.out {
-  transform: translateZ(46px) translateY(-18px);
-  filter: drop-shadow(0 0 14px var(--glow));
+  z-index: 2;
+  transform: translateY(-12px) translateZ(70px) rotateY(-32deg);
 }
-.sb.out::after {
-  /* marker under the selected book */
-  content: "";
+.sb-cover {
   position: absolute;
-  left: 15%;
-  right: 15%;
-  bottom: -9px;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--accent);
-}
-.shelf.empty-shelf .shelf-books {
+  top: 0;
+  left: 100%;
+  width: calc(var(--sp-h) * 2 / 3);
+  height: 100%;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  backface-visibility: hidden;
   pointer-events: none;
 }
-.sb:focus-visible {
-  transform: translateZ(22px) translateY(-8px);
+.sb-cover .cover {
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+}
+.sb-cover::after {
+  /* light falls off towards the back of the shelf */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.5));
 }
 .sb:focus-visible .spine {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-.bookcase:has(.sb:hover) .sb:not(:hover, .out) {
-  filter: brightness(0.82);
 }
 
 /* --- Preview ------------------------------------------------------------- */

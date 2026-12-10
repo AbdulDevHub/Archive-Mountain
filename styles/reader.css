@@ -153,6 +153,19 @@
   align-items: center;
   gap: 8px;
 }
+.check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
 .field-row input {
   flex: 1;
 }
@@ -187,9 +200,35 @@
   white-space: nowrap;
   opacity: 0.85;
 }
-#rScrub {
+/* Reading progress: a hairline, read-only. Chapter starts are faint ticks. */
+.rprog {
+  --p: 0;
+  position: relative;
   flex: 1;
   min-width: 80px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.rprog > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--p) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent), var(--accent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
+  transition: width 0.5s var(--ease-out);
+}
+.rprog-ticks {
+  position: absolute;
+  inset: -2px 0;
+}
+.rprog-ticks b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.28);
 }
 .rpage {
   flex: none;
@@ -240,6 +279,13 @@
   height: var(--ph);
   transform-style: preserve-3d;
   margin-top: 4px;
+  /* pages are turned by dragging (or clicking), not selected like text */
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.book.dragging {
+  cursor: grabbing;
 }
 .board {
   position: absolute;
@@ -521,38 +567,45 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  padding: 12%;
+  padding: 10%;
   text-align: center;
-  color: var(--fg);
-  background:
-    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.08), transparent 55%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 12px),
-    var(--bg);
+  color: #2a2520;
+  background: var(--base) var(--art, none) center / cover;
   border-radius: 4px 0 0 4px;
   box-shadow: inset -18px 0 30px -18px rgba(0, 0, 0, 0.6);
 }
 .leaf .endpaper {
   border-radius: 4px 0 0 4px;
 }
+.ep-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(80%, 300px);
+  padding: 9% 8% 8%;
+  background: #f4eee1;
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.08),
+    0 12px 34px rgb(0 0 0 / 0.38);
+}
 .endpaper img,
 .endpaper .monogram {
-  width: min(62%, 220px);
+  width: min(64%, 170px);
   aspect-ratio: 1;
   border-radius: 50%;
   object-fit: cover;
-  border: 3px solid var(--a1);
-  box-shadow:
-    0 0 0 8px rgba(0, 0, 0, 0.12),
-    0 16px 40px rgba(0, 0, 0, 0.4);
+  border: 2px solid #b8934a;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
 }
 .endpaper .monogram {
   display: grid;
   place-items: center;
   font-family: var(--font-display);
   font-size: clamp(36px, 5vw, 64px);
-  background: rgba(0, 0, 0, 0.15);
-  color: var(--a1);
+  background: var(--leather);
+  color: #e3c47e;
 }
 .endpaper .ep-label {
   margin-top: 10px;

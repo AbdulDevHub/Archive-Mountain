@@ -4,8 +4,23 @@ import * as library from "./library.js"
 import * as views from "./libraryView.js"
 import * as reader from "./reader.js"
 import * as ambience from "./ambience.js"
+import * as sfx from "./sfx.js"
+import { watchArt } from "./covers.js"
 import { settings, save } from "./settings.js"
 import { $, icon, toast } from "./ui.js"
+
+function applySfx() {
+  $("sfxBtn").innerHTML = icon(settings.sfx ? "volume" : "mute")
+  $("sfxBtn").setAttribute("aria-pressed", String(settings.sfx))
+  $("sfxBtn").title = settings.sfx ? "Book Sounds On (S)" : "Book Sounds Off (S)"
+  $("ambSfx").checked = settings.sfx
+}
+
+function toggleSounds() {
+  sfx.toggleSfx()
+  applySfx()
+  toast(settings.sfx ? "Book sounds on" : "Book sounds off")
+}
 
 function applyTheme() {
   document.documentElement.dataset.theme = settings.theme
@@ -41,6 +56,7 @@ function wireLibrary() {
   $("emptyFolderBtn").addEventListener("click", openFolder)
   $("openFileBtn").addEventListener("click", openSingleFile)
   $("emptyFileBtn").addEventListener("click", openSingleFile)
+  $("sfxBtn").addEventListener("click", toggleSounds)
   $("themeBtn").addEventListener("click", () => {
     save({ theme: settings.theme === "dark" ? "light" : "dark" })
     applyTheme()
@@ -79,8 +95,13 @@ function wireReader() {
   $("turnPrev").addEventListener("click", () => reader.turn(-1))
   $("turnNext").addEventListener("click", () => reader.turn(1))
   $("book").addEventListener("click", reader.onBookClick)
+  $("book").addEventListener("pointerdown", reader.onDragStart)
+  $("book").addEventListener("pointermove", reader.onDragMove)
+  $("book").addEventListener("pointerup", reader.onDragEnd)
+  $("book").addEventListener("pointercancel", reader.onDragCancel)
+  $("book").addEventListener("lostpointercapture", reader.onDragCancel)
+  $("ambSfx").addEventListener("change", toggleSounds)
   $("stage").addEventListener("wheel", reader.onWheel, { passive: false })
-  $("rScrub").addEventListener("change", (e) => reader.goToPage(Number(e.target.value)))
   $("reader").addEventListener("pointermove", reader.wakeBars)
   $("reader").addEventListener("focusin", reader.wakeBars)
   $("stage").addEventListener("click", (e) => {
@@ -99,8 +120,12 @@ function wireReader() {
 function wireKeys() {
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
-    if (reader.isOpen()) return reader.readerKey(e)
     const typing = e.target.closest?.("input, select, textarea")
+    if ((e.key === "s" || e.key === "S") && !typing && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      toggleSounds()
+      return
+    }
+    if (reader.isOpen()) return reader.readerKey(e)
     if (e.key === "/" && !typing) {
       e.preventDefault()
       $("search").focus()
@@ -174,6 +199,9 @@ async function restore() {
 }
 
 applyTheme()
+applySfx()
+watchArt()
+sfx.initSfx()
 wireLibrary()
 wireReader()
 wireKeys()
@@ -182,4 +210,4 @@ ambience.initAmbience()
 restore().finally(() => document.body.classList.add("ready"))
 
 // For tests and debugging.
-window.mc = { library, views, reader, ambience, settings }
+window.mc = { library, views, reader, ambience, settings, sfx }

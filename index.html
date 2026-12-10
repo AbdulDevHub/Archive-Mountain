@@ -41,7 +41,7 @@
     <section id="library" class="library" aria-label="Library">
       <header class="topbar">
         <div class="brand">
-          <span class="brand-mark" aria-hidden="true"></span>
+          <img class="brand-mark" src="icons/icon-48.png" alt="" />
           <span class="brand-name">Midnight Chronicles</span>
         </div>
         <div class="source" id="source" hidden>
@@ -70,6 +70,7 @@
         <div class="actions">
           <button class="btn btn-ghost" id="openFolderBtn"><svg class="icon" aria-hidden="true"><use href="#i-folder" /></svg><span>Open Folder</span></button>
           <button class="btn btn-ghost" id="openFileBtn"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg><span>Open Story</span></button>
+          <button class="ibtn" id="sfxBtn" title="Book Sounds (S)" aria-label="Book sounds" aria-pressed="true"></button>
           <button class="ibtn" id="themeBtn" title="Light Or Dark Library" aria-label="Toggle light or dark library"></button>
         </div>
       </header>
@@ -123,7 +124,8 @@
             <input id="ambVolume" type="range" min="0" max="1" step="0.01" aria-label="Ambience volume" />
           </div>
           <label class="field"><span>Dim Background</span><input id="ambDimRange" type="range" min="0" max="0.85" step="0.01" /></label>
-          <button class="btn btn-ghost btn-block" id="ambChoose"><svg class="icon" aria-hidden="true"><use href="#i-folder" /></svg><span>Choose Ambience Folder</span></button>
+          <label class="check"><input type="checkbox" id="ambSfx" /><span>Book Sounds (S)</span></label>
+          <button class="btn btn-ghost btn-block" id="ambChoose"><svg class="icon" aria-hidden="true"><use href="#i-folder" /></svg><span>Add Your Own Videos</span></button>
           <p class="pop-note" id="ambNote"></p>
         </div>
       </header>
@@ -137,7 +139,7 @@
 
       <footer class="rfoot" id="rfoot">
         <span class="rchapter" id="rChapter"></span>
-        <input id="rScrub" type="range" min="0" max="0" step="1" value="0" aria-label="Go to page" />
+        <div class="rprog" id="rProg" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="rprog-ticks" id="rTicks"></div><i></i></div>
         <span class="rpage" id="rPage"></span>
       </footer>
 

@@ -6,26 +6,28 @@ A Chrome extension that turns a folder of markdown stories into a shelf of desig
 
 ## Project Overview
 - **Library:** open a folder (stories at its root, author pictures in `profile/`) or a single `.md` file. The last folder reopens next time.
-- **Covers:** every story gets a generated cover. The series depends on length, and the colours and artwork come from the title, so a cover never changes.
+- **Covers:** every story gets a marbled-paper cover, painted on your graphics card the way real marbling is made (ink drops, combs, swirls). The pattern depends on length, and the colours and marbling come from the title and author, so a cover never changes. Covers are drawn once and cached.
 
-  | Series | Words | Look |
+  | Series | Words | Paper |
   | --- | --- | --- |
-  | Short Story | under 7,500 | sun rings and horizon lines, italic serif |
-  | Novelette | 7,500–17,500 | waveform skyline, bold capitals |
-  | Novella | 17,500–40,000 | Bauhaus tiles over a type panel |
-  | Novel | 40,000+ | night sky with gold rules |
+  | Short Story | under 7,500 | suminagashi ink rings on pale paper |
+  | Novelette | 7,500–17,500 | stone marble |
+  | Novella | 17,500–40,000 | combed nonpareil and chevron |
+  | Novel | 40,000+ | bouquet and curl |
 
-  Longer stories also get thicker spines.
-- **Two views:** a 2D grid, or a 3D bookcase. In the bookcase, the selected book slides out and turns to face you in a panel that stays put while you scroll the shelves. Drag the book to spin it.
+  Spines are thicker for longer stories, and some are marbled while others are leather with gilt bands.
+- **Two views:** a 2D grid, or a 3D bookcase. In the bookcase, hovering a book slides it out and turns it to show its cover, and the panel beside the shelves shows it large. Click to start reading. Drag the large book to spin it.
 - **Sort and search:** by name, last read or word count, ascending or descending. Search matches titles, authors and descriptions.
 - **Reader:** the cover swings open onto the inside cover, which shows the author's picture, and the title page. Chapters open on a fresh page with their tagline. Pages turn with a 3D flip, and narrow windows show one page at a time.
-- **Light or dark pages**, adjustable text size, a contents list, a page scrubber and fullscreen. Your place is saved as you read and restored when you come back, even after resizing.
-- **Ambience:** choose a folder of videos once. The selected video plays with its sound behind the book. You can switch scenes and set the volume, mute and background dim.
+- **Turning pages:** arrow keys, clicking a page, the mouse wheel, or grabbing a page and dragging it over. Let go early and it falls back.
+- **Light or dark pages**, adjustable text size, a contents list, a thin progress line with chapter marks, and fullscreen. Your place is saved as you read and restored when you come back, even after resizing.
+- **Book sounds:** soft page-turn, open, close and slide sounds (press **S** or the speaker button to turn them off).
+- **Ambience:** two scenes are included (Cozy Country Cottage and Smoothed Brown Noise) and play with their sound behind the book. You can also add your own folder of videos, switch scenes, and set volume, mute and background dim.
 
 | Grid | Reading |
 | --- | --- |
 | ![Grid view](docs/screenshots/grid.png) | ![Inside cover and title page](docs/screenshots/reader-open.png) |
-| ![Page turning](docs/screenshots/reader-flip.png) | ![Two-page spread](docs/screenshots/reader-light.png) |
+| ![Dragging a page](docs/screenshots/reader-drag.png) | ![Two-page spread](docs/screenshots/reader-light.png) |
 
 ## Install
 1. Open `chrome://extensions` and turn on **Developer mode**.
