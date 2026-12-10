@@ -7,7 +7,7 @@ import * as ambience from "./ambience.js"
 import * as sfx from "./sfx.js"
 import { watchArt } from "./covers.js"
 import { settings, save } from "./settings.js"
-import { $, icon, toast } from "./ui.js"
+import { $, icon, toast, initRipple } from "./ui.js"
 
 function applySfx() {
   $("sfxBtn").innerHTML = icon(settings.sfx ? "volume" : "mute")
@@ -20,12 +20,6 @@ function toggleSounds() {
   sfx.toggleSfx()
   applySfx()
   toast(settings.sfx ? "Book sounds on" : "Book sounds off")
-}
-
-function applyTheme() {
-  document.documentElement.dataset.theme = settings.theme
-  $("themeBtn").innerHTML = icon(settings.theme === "dark" ? "sun" : "moon")
-  $("themeBtn").title = settings.theme === "dark" ? "Light Library" : "Dark Library"
 }
 
 async function openStory(story) {
@@ -58,10 +52,6 @@ function wireLibrary() {
   $("homeBtn").addEventListener("click", () => views.showHome(true))
   $("backToLibBtn").addEventListener("click", () => views.showHome(false))
   $("sfxBtn").addEventListener("click", toggleSounds)
-  $("themeBtn").addEventListener("click", () => {
-    save({ theme: settings.theme === "dark" ? "light" : "dark" })
-    applyTheme()
-  })
   $("search").addEventListener("input", () => views.renderLibrary())
   $("sortSelect").addEventListener("change", (e) => {
     // Last Read and Word Count read best newest/longest first by default.
@@ -212,7 +202,7 @@ async function restore() {
   views.renderLibrary()
 }
 
-applyTheme()
+initRipple()
 applySfx()
 views.renderHomeBooks()
 watchArt()

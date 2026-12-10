@@ -695,9 +695,18 @@
   padding: 7% 7%;
   background: color-mix(in srgb, var(--base) 90%, transparent);
   border: 3px double var(--gilt);
-  outline: 1px solid color-mix(in srgb, var(--gilt) 55%, transparent);
-  outline-offset: 5px;
+  border-radius: 20px;
+  corner-shape: scoop; /* the same curved label corners as the front cover plates */
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.55);
+}
+.bc-plate::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 1px solid color-mix(in srgb, var(--gilt) 65%, transparent);
+  border-radius: 27px;
+  corner-shape: scoop;
+  pointer-events: none;
 }
 .bc-plate p {
   margin: 0;
@@ -755,6 +764,34 @@
 }
 .leaf .face-back {
   transform: rotateY(180deg);
+}
+/* Outer strips of a bending leaf (see turnAnimations in src/reader.js): each is hinged on a fold. */
+.leaf .joint {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+/* The shadow a lifted page casts just past its edge onto the page below. */
+.pg-castbox {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pg-cast {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform-origin: left center;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.18) 45%, transparent);
+}
+.pg-cast.from-right {
+  transform-origin: right center;
+  background: linear-gradient(to left, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.18) 45%, transparent);
+}
+.leaf .pg-castbox {
+  display: none;
 }
 
 /* --- Contents ------------------------------------------------------------ */

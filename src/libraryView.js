@@ -91,14 +91,14 @@ export function syncHomeVideo() {
 }
 document.addEventListener("visibilitychange", () => syncHomeVideo())
 
-// Seeds chosen for an emerald stone paper, a sapphire flow and a crimson tide (palette = seed % 12).
+// A green short story, a blue novelette and a red novella, like the chosen design (colour family by length).
 const HOME_BOOKS = [
   { seed: 0 + 12 * 7, wordCount: 5000 },
   { seed: 1 + 12 * 5, wordCount: 12000 },
   { seed: 2 + 12 * 3, wordCount: 30000 },
 ]
 
-/** Three tilted sample books beside the home panel: paper only, no words. */
+/** Three tilted sample books beside the home panel: paper only, no words (owner's choice). */
 export function renderHomeBooks() {
   $("homeBooks").innerHTML = HOME_BOOKS.map((b, i) => `<div class="hb hb-${i + 1}">${coverHTML({ title: "", author: "", ...b }, { bare: true })}</div>`).join("")
 }
@@ -119,8 +119,10 @@ function renderGrid() {
       const p = progressOf(s.id)
       const card = h(
         `<article class="card" tabindex="0" data-id="${escapeHtml(s.id)}" aria-label="${escapeHtml(`${s.title} by ${s.author}`)}">` +
-          `<div class="card-book">${coverHTML(s)}</div>` +
-          `<div class="card-meta"><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.author)}</p><p>${statLine(s)}</p>` +
+          // The page block sits under the cover; on hover the cover swings open a little to show it.
+          `<div class="card-book"><div class="card-pages" aria-hidden="true"></div>${coverHTML(s)}</div>` +
+          // The cover already carries the title and author, so the card shows only length and progress.
+          `<div class="card-meta"><p>${statLine(s)}</p>` +
           `<div class="progress" title="${escapeHtml(progressLine(s))}"><i style="--p:${p?.finished ? 1 : p?.pct || 0}"></i></div>` +
           `<p>${escapeHtml(progressLine(s))}</p></div></article>`,
       )

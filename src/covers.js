@@ -1,15 +1,15 @@
 // Generated covers. Every cover is the same blueprint: a marbled paper (see marble.js) with gold
 // veins, and the title set in gold carved capitals over it, sometimes on a framed plate. Only the
 // paper and the words change per book.
-// The series (by word count) picks the marbling technique; a hash of title|author picks the
-// palette and every detail of the paper, so a story's cover is identical on every visit.
+// The series (by word count) picks the marbling technique and colour family; a hash of title|author picks the
+// variant of the series colour family and every detail of the paper, so a story's cover is identical on every visit.
 // Papers render on the GPU once and are cached in IndexedDB; the type is plain HTML on top, so
 // changing a title or the type never redraws a paper. Markup carries `data-art` and the image
 // is filled in when the element comes into view (watchArt).
 
 import { escapeHtml } from "./story.js"
 import { db } from "./db.js"
-import { MARBLE_VERSION, PALETTES, GOLD, marbleRecipe, marbleQuality, renderMarble } from "./marble.js"
+import { MARBLE_VERSION, GOLD, paletteFor, marbleRecipe, marbleQuality, renderMarble } from "./marble.js"
 
 export const SERIES = [
   { id: "short", name: "Short Story", max: 7500, pattern: "agate", height: [0.78, 0.86] },
@@ -46,14 +46,14 @@ const registry = new Map() // art key → { seed, pattern }
 
 /**
  * Title size in container units (cqw): the longest word must fit the width, and the whole title
- * should fit in about four lines. Carved capitals run about 0.74em per letter.
+ * should fit in about four lines. Spaced carved capitals run about 0.8em per letter.
  */
 function titleSize(title, plate) {
   const words = title.split(/\s+/).filter(Boolean)
   const longest = Math.max(4, ...words.map((w) => w.length))
   const width = plate ? 66 : 80
-  const byWord = width / (longest * 0.74)
-  const byArea = Math.sqrt((width * (plate ? 46 : 60)) / (Math.max(6, title.length) * 0.74 * 1.15))
+  const byWord = width / (longest * 0.8)
+  const byArea = Math.sqrt((width * (plate ? 46 : 60)) / (Math.max(6, title.length) * 0.8 * 1.15))
   return Math.max(5.5, Math.min(plate ? 11.5 : 14, byWord, byArea)).toFixed(2)
 }
 
@@ -62,7 +62,7 @@ export function design(story) {
   if (story._design) return story._design
   const series = seriesFor(story.wordCount)
   const seed = story.seed ?? hash(`${story.title.toLowerCase()}|${story.author.toLowerCase()}`)
-  const palette = PALETTES[seed % PALETTES.length].c
+  const palette = paletteFor(seed, series.pattern).c
   const r = rng(seed ^ 0x9e3779b9)
   // Spine thickness follows length clearly: 1k words ≈ 14px, 10k ≈ 36px, 40k ≈ 68px, 80k ≈ 96px.
   const t = Math.min(1, Math.max(0, (story.wordCount - 1000) / 79000))
@@ -85,6 +85,24 @@ export function design(story) {
   return story._design
 }
 
+// Short linking words set small on their own line, as on the chosen covers ("ECHOES / in the / RAIN").
+const MINOR = new Set(["a", "an", "the", "of", "in", "at", "and", "to", "for", "on", "by", "with", "from", "or", "&"])
+
+/** Title markup: runs of main words and runs of small linking words, each on its own line. */
+export function titleHTML(title) {
+  const words = title.split(/\s+/).filter(Boolean)
+  if (words.length < 2) return escapeHtml(title)
+  const runs = []
+  for (const w of words) {
+    const minor = MINOR.has(w.toLowerCase())
+    const last = runs[runs.length - 1]
+    if (last && last.minor === minor) last.words.push(w)
+    else runs.push({ minor, words: [w] })
+  }
+  if (runs.every((x) => !x.minor)) return escapeHtml(title)
+  return runs.map((x) => `<span class="${x.minor ? "t-minor" : "t-major"}">${escapeHtml(x.words.join(" "))}</span>`).join(" ")
+}
+
 export const coverStyle = (story) =>
   Object.entries(design(story).vars)
     .map(([k, v]) => `--${k}:${v}`)
@@ -98,11 +116,11 @@ export function coverHTML(story, { large = false, bare = false } = {}) {
   const d = design(story)
   const words = bare
     ? ""
-    : `<div class="cover-face"><div class="cover-plate"><h3 class="cover-title">${escapeHtml(story.title)}</h3></div>` +
+    : `<div class="cover-face"><div class="cover-plate"><h3 class="cover-title">${titleHTML(story.title)}</h3></div>` +
       `<p class="cover-author">${escapeHtml(story.author)}</p></div>`
   return (
     `<div class="cover cover--${d.series.id}${d.plate ? " cover--plate" : ""}" style="${coverStyle(story)}">` +
-    `<img class="cover-art" alt="" decoding="async" data-art="${d.artKey}"${large ? ' data-size="l"' : ""}>` +
+    `<img class="cover-art" alt="" decoding="async" data-art="${d.artKey}"${large ? ' data-size="l"' : bare ? ' data-size="b"' : ""}>` +
     words +
     `<span class="cover-sheen" aria-hidden="true"></span></div>`
   )
@@ -123,8 +141,10 @@ export function spineHTML(story) {
 // Paper images
 // ---------------------------------------------------------------------------
 
-// Two sizes: "s" for shelves, grid and preview, "l" for a full page in the reader.
-const SIZES = { s: [380, 570], l: [760, 1140] }
+// Sizes: "s" for shelves, grid and preview, "l" for a full page in the reader, and "b" for a
+// bare paper with no title (the home samples), drawn without the calm title pool.
+const SIZES = { s: [380, 570], l: [760, 1140], b: [380, 570] }
+const POOL = { s: 0.86, l: 1, b: 0 }
 const urls = new Map() // art key|size → Promise<object URL | null>
 const ready = new Map() // art key|size → object URL (already loaded)
 const queue = [] // jobs waiting for the GPU; reader-sized papers jump the queue
@@ -167,7 +187,7 @@ async function loadArt(key, size) {
   const cacheKey = `${key}|${size}|${quality}`
   let blob = await db.get("covers", cacheKey)
   if (!(blob instanceof Blob)) {
-    blob = await renderMarble(marbleRecipe(spec.seed, spec.pattern), ...SIZES[size])
+    blob = await renderMarble(marbleRecipe(spec.seed, spec.pattern, { pool: POOL[size] }), ...SIZES[size])
     if (blob) db.put("covers", blob, cacheKey)
   }
   if (!blob) return null
@@ -176,7 +196,7 @@ async function loadArt(key, size) {
   return url
 }
 
-const sizeOf = (el) => (el.dataset.size === "l" ? "l" : "s")
+const sizeOf = (el) => (el.dataset.size in SIZES ? el.dataset.size : "s")
 
 function applyArt(el, url) {
   if (el.tagName === "IMG") {

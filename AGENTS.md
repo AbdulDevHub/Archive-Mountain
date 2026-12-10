@@ -13,7 +13,7 @@ page-turning two-page reader over a looping ambience video. Single user, fully o
 - Vanilla HTML/CSS/JS, native ES modules in `src/`, no runtime dependencies, no bundler, no build step.
 - Storage: `localStorage` (settings, `src/settings.js`), IndexedDB `midnight-chronicles` (folder handles, reading progress, parsed-story cache) via `src/db.js`.
 - Browser APIs: File System Access (`showDirectoryPicker`, `showOpenFilePicker`), Web Animations, CSS multi-column (pagination), ResizeObserver, WebGL2 (marbled covers), Web Audio (book sounds).
-- Assets: `sounds/` (CC0 book sounds, see `sounds/CREDITS.md`), `ambience/` (two included scene videos, committed with the owner's OK), `icons/` (cover-style icon drawn by `tools/make-icons.mjs`; `icons/source.png` is the previous art, kept for reference).
+- Assets: `sounds/` (CC0 book sounds, see `sounds/CREDITS.md`), `ambience/` (two included scene videos, committed with the owner's OK), `icons/` (marbled paper + gold frame + gold full moon, drawn by `tools/make-icons.mjs`; `icons/source.png` is the previous art, kept for reference).
 - Dev only: Node 22, `@playwright/test` 1.65.
 
 ## Commands
@@ -22,7 +22,7 @@ page-turning two-page reader over a looping ambience video. Single user, fully o
 - Test: `npm test` (generates fixtures into `tests/fixtures/`, then Playwright; ~15 s)
 - Verify: npm test
 - Screenshots: `node tools/make-shots.mjs <outDir>` (needs `npm run serve`); speed check: `node tools/perf.mjs`
-- Icons: `npm run icons` (draws the cover-style icon: GPU marbled paper + gold frame + crescent-and-book emblem, each size drawn at its own size); fonts: `npm run fonts` (see `tools/copy-fonts.mjs`)
+- Icons: `npm run icons` (GPU marbled paper + gold frame + a gold full moon straight on the paper, no plate; each size drawn at its own size); fonts: `npm run fonts` (see `tools/copy-fonts.mjs`)
 - Scratch dev scripts (gitignored) go in `tools/scratch/` so `@playwright/test` resolves, e.g. a marbling contact sheet.
 - Load in Chrome: chrome://extensions → Developer mode → Load unpacked → this folder. Shortcut Alt+M.
 
@@ -30,13 +30,20 @@ page-turning two-page reader over a looping ambience video. Single user, fully o
 - No remote scripts/fonts/CDNs and no inline `<script>` (MV3 CSP). Fonts are vendored OFL woff2 in `fonts/`.
 - Pagination (see `src/reader.js` header): the story is laid out once in the hidden `#measure` multicol flow; each visible page renders only its blocks, shifted by the measured offset and clipped after its last line. Never put the full story into visible pages: four 80k-word strips repaint on every turn (that was 1 s+ per flip).
 - Keep the turning leaf laid out while idle (`visibility`, not `display:none`).
+- Page turns bend (`turnAnimations` in `src/reader.js`): the leaf is cut into strips at `FOLDS` (outer strips are clones, removed on render) with per-fold rotation `CURL`; covers turn flat. Opacity on the leaf or a joint would flatten the 3D, so fades go on the faces.
+- The library is dark only (owner removed the light library); only the reader pages have light/dark.
+- Buttons get a ripple from one delegated listener (`initRipple` in `src/ui.js`, selector `RIPPLE`).
 - Reading position is stored as `{ block, frac }`, never a page number, so text size / window size changes keep the place.
-- Covers are one blueprint (owner's choice): gold-veined marbled paper + gold Cinzel title centred, a third on a framed plate. Papers are images, words are HTML on top; never bake text into a paper. Interface headings use Inter, never a serif display face (owner dislikes it).
+- Covers are one blueprint (owner's choice): gold-veined marbled paper + gold Cinzel title centred on a calm "title pool" (two plain, rimless drops of one ink laid last in every recipe; the second centre must sit inside the first or a sliver shows), a third on a framed plate. Papers are images, words are HTML on top; never bake text into a paper. Interface headings use Inter, never a serif display face (owner dislikes it).
 - Navigation: the logo is Home (`views.showHome`), even with a library open; there are no open buttons in the navbar (owner's choice), only the Home drop zone.
 - Bookcase hover: a book turns fully (rotateY -90deg) to face the room and slides back when the pointer leaves its shelf; the preview keeps the last hovered book.
 - Reader text: paragraphs are spaced (margin), never first-line indented (owner's choice). A new book opens shut on its cover and waits; a started book opens at its saved place.
 - Reader pages: 1 = front cover, 2 = inside cover, 3 = title page, 4.. = text, then inside back cover and back cover (see `src/reader.js` header). The first and last pages must stay the covers.
-- Covers are deterministic: series by word count (`SERIES` in `src/covers.js`) picks the marbling pattern; palette + recipe are seeded by a hash of title|author (`src/marble.js`). Changing palettes or recipes changes every existing cover; do it deliberately and bump `MARBLE_VERSION` so cached papers are redrawn.
+- Covers are deterministic: series by word count (`SERIES` in `src/covers.js`) picks the marbling pattern AND the colour family (`FAMILIES` in `src/marble.js`: short green, novelette blue, novella red, novel purple; owner wants colour by length); a hash of title|author picks the variant in the family and the recipe. Inks in a family stay close in value (no pastel blobs); ink texture comes from noise at the source point (`streak`), plus gold flecks.
+- Title pool: full size in the reader ("l" papers), 0.86 in the gallery/shelf ("s"); the owner found it too big in the gallery. Titles set small linking words (the, in, at, of…) on their own smaller line (`titleHTML`).
+- Grid cards show only length and progress (title and author are on the cover). Hover swings the cover open on its spine (rotateY) over a `.card-pages` page block, never a lift. No `content-visibility` on cards: it clipped the hover.
+- Home sample books are bare (no titles) at their original overlapping positions (owner's choice); bare papers use art size "b", drawn with no title pool.
+- Title plates (front and back cover) have scooped curved corners via CSS `corner-shape: scoop` plus a thin outer rule (`::before`) following the same curve, as in the chosen design. Changing palettes or recipes changes every existing cover; do it deliberately and bump `MARBLE_VERSION` so cached papers are redrawn.
 - Marbling cost: keep a cover under ~30 ms on an integrated GPU (2 samples, JPEG, op counts ~100–130). Tests run Chromium with GPU flags (`playwright.config.mjs`); heavy recipes make the whole suite slow.
 - Shortcuts: library `/ v ← → ↑ ↓ Enter`; reader `← → Space PageUp/Down Home End t + - c f m a Esc`; anywhere `s` (book sounds). Add new ones, don't remap.
 - UI titles and labels use Title Case.

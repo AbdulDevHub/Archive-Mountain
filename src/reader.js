@@ -208,7 +208,7 @@ function buildSpecials(story, book, picture) {
 function makePage(cls) {
   const el = h(
     `<div class="pg ${cls}"><div class="pg-paper"></div><div class="pg-head"></div><div class="pg-body"><div class="pg-clip"><div class="flow flow--page"></div></div></div>` +
-      `<div class="pg-special"></div><div class="pg-foot"></div><div class="pg-shade"></div></div>`,
+      `<div class="pg-special"></div><div class="pg-foot"></div><div class="pg-shade"></div><div class="pg-castbox"><div class="pg-cast"></div></div></div>`,
   )
   return {
     el,
@@ -218,6 +218,7 @@ function makePage(cls) {
     special: el.querySelector(".pg-special"),
     foot: el.querySelector(".pg-foot"),
     shade: el.querySelector(".pg-shade"),
+    cast: el.querySelector(".pg-cast"),
     specialKind: "",
     col: -1,
   }
@@ -462,7 +463,7 @@ function closedMotion(fromPage, toPage, timing) {
   if (a === b) return []
   const book = $("book")
   book.dataset.closed = "" // the animations below own the boards until the turn ends
-  const t = { duration: FLIP_MS, easing: "cubic-bezier(.42,.06,.28,1)", fill: "both", ...timing }
+  const t = { duration: FLIP_MS, easing: TURN_EASE, fill: "both", ...timing }
   const fade = a ? [{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0, offset: 0.6 }, { opacity: 0 }]
   const boards = [...book.querySelectorAll(R.spread ? ".board" : ".board-r")].map((el) => el.animate(fade, t))
   return [book.animate([{ translate: shiftFor(a) }, { translate: shiftFor(b) }], t), ...boards]
@@ -470,6 +471,7 @@ function closedMotion(fromPage, toPage, timing) {
 
 function render() {
   const { L, R: Rp } = R.pages
+  unfoldLeaf() // drop the turn's cloned strips
   setClosed(closedAt(R.page))
   if (R.spread) {
     showPage(L, R.page, "l")
@@ -519,7 +521,9 @@ function progressPct() {
 // Turning pages
 // ---------------------------------------------------------------------------
 
-const FLIP_MS = 760
+const FLIP_MS = 820
+// A page lifts gently, sweeps over and floats down onto the other side.
+const TURN_EASE = "cubic-bezier(.45,.05,.25,1)"
 
 export function turn(dir) {
   if (!R.open || !R.laidOut) return
@@ -550,7 +554,7 @@ function startFlip(keyframes, extras, done, options = {}) {
   leaf.classList.add("turning")
   const { manual, ...timing } = options
   // A dragged page follows the pointer, so its angle maps linearly to the animation time.
-  const anim = leaf.animate(keyframes, { duration: FLIP_MS, easing: manual ? "linear" : "cubic-bezier(.42,.06,.28,1)", ...timing })
+  const anim = leaf.animate(keyframes, { duration: FLIP_MS, easing: manual ? "linear" : TURN_EASE, ...timing })
   const flip = { anim, extras, done, manual: !!manual }
   if (manual) {
     anim.pause()
@@ -575,8 +579,126 @@ function settleFlip() {
   flip.done()
 }
 
-function shade(page, from, to, opts = {}) {
-  return page.shade.animate([{ opacity: from }, { opacity: to }], { duration: FLIP_MS, easing: "ease-in-out", fill: "both", ...opts })
+// A paper leaf bends as it turns: it is cut into strips along fold lines (the hinge strip holds the
+// real faces, the outer strips hold clones) and each fold adds a little rotation, so the free edge
+// lifts first and trails as the page settles. Covers are boards and turn flat. Shading follows each
+// strip's angle, and the lifted page casts a soft shadow just past its edge onto the page below.
+const FOLDS = [0, 0.5, 0.78, 1] // fold lines across the leaf, from the hinge to the free edge
+const CURL = 22 // degrees per fold at the strongest
+
+/** Clips a face to the strip lo..hi of the page (fractions from the page's left), 1px overlap. */
+function clipStrip(el, lo, hi) {
+  el.style.clipPath = lo <= 0 && hi >= 1 ? "" : `inset(0 calc(${(1 - hi) * 100}% - 1px) 0 calc(${lo * 100}% - 1px))`
+}
+
+/** Builds the leaf's strips for a turn hinged on the left or right edge; returns them hinge first. */
+function foldLeaf(hingeRight, bend) {
+  const { F, B } = R.pages
+  unfoldLeaf()
+  const at = (i) => (hingeRight ? 1 - FOLDS[i] : FOLDS[i]) // fold i, from the page's left edge
+  const strips = []
+  let parent = R.leaf
+  const count = bend ? FOLDS.length - 1 : 1
+  for (let k = 0; k < count; k++) {
+    let front = F.el
+    let back = B.el
+    if (k > 0) {
+      const joint = document.createElement("div")
+      joint.className = "joint"
+      joint.style.transformOrigin = `${at(k) * 100}% 50%`
+      front = F.el.cloneNode(true)
+      back = B.el.cloneNode(true)
+      joint.append(front, back)
+      parent.append(joint)
+      parent = joint
+      strips[k - 1].joint = joint
+    }
+    const lo = bend ? Math.min(at(k), at(k + 1)) : 0
+    const hi = bend ? Math.max(at(k), at(k + 1)) : 1
+    clipStrip(front, lo, hi)
+    clipStrip(back, 1 - hi, 1 - lo) // the back face is mirrored
+    strips.push({ front, back, len: bend ? FOLDS[k + 1] - FOLDS[k] : 1, joint: null })
+  }
+  return strips
+}
+
+function unfoldLeaf() {
+  if (!R.leaf) return
+  R.leaf.querySelector(":scope > .joint")?.remove()
+  R.pages.F.el.style.clipPath = ""
+  R.pages.B.el.style.clipPath = ""
+}
+
+/**
+ * Animations for one turn. The leaf goes from angle `from` to `to` (0 = lying on the `near` page,
+ * 180 = lying on the `far` page). `near`/`far` are the pages under it, with `nearRight` telling
+ * which side of the spine the near page is on. `fade` fades the leaf out as it passes 150°
+ * (a single page turns over onto nothing).
+ */
+function turnAnimations({ hingeRight, from, to, bend, near, far, fade, timing, manual }) {
+  const strips = foldLeaf(hingeRight, bend)
+  const sgn = hingeRight ? 1 : -1
+  const way = Math.sign(to - from)
+  const N = 24
+  const leafK = []
+  const jointK = strips.map(() => [])
+  const shadeK = strips.map(() => ({ f: [], b: [], fo: [], bo: [] }))
+  const castK = { near: [], far: [] }
+  for (let i = 0; i <= N; i++) {
+    const s = i / N
+    const base = from + (to - from) * s
+    // The free edge leads while the page lifts and trails as it falls (manual drags keep leading).
+    const shape = manual ? Math.sin(Math.PI * s) * 0.8 : Math.sin(Math.PI * s) * (0.3 + 0.9 * Math.cos(Math.PI * s))
+    const lead = CURL * shape * way
+    let angle = base
+    let edge = 0
+    let lift = 0
+    strips.forEach((st, k) => {
+      const prev = angle
+      angle = k === 0 ? base : Math.min(180, Math.max(0, angle + lead))
+      if (k > 0) jointK[k - 1].push({ offset: s, transform: `rotateY(${(sgn * (angle - prev)).toFixed(2)}deg)` })
+      const rad = (angle * Math.PI) / 180
+      edge += st.len * Math.cos(rad)
+      lift += st.len * Math.sin(rad)
+      // Light from the reader: a face darkens as it turns away.
+      const c = Math.cos(rad / 2) ** 2
+      shadeK[k].f.push({ offset: s, opacity: (0.6 * (1 - c)).toFixed(3) })
+      shadeK[k].b.push({ offset: s, opacity: (0.6 * c).toFixed(3) })
+      if (fade) {
+        const o = Math.min(1, Math.max(0, 1 - (angle - 150) / 30)).toFixed(3)
+        shadeK[k].fo.push({ offset: s, opacity: o })
+        shadeK[k].bo.push({ offset: s, opacity: o })
+      }
+    })
+    leafK.push({ offset: s, transform: `rotateY(${(sgn * base).toFixed(2)}deg) translateZ(${(2 * Math.sin(Math.PI * s)).toFixed(2)}px)` })
+    // Cast shadow: short and dark while the page is low, wide and soft as it rises.
+    const width = 0.05 + 0.5 * Math.min(1, lift)
+    const dark = 0.6 - 0.32 * Math.min(1, lift)
+    const cast = (on, x) => ({
+      offset: s,
+      transform: `translateX(${(x > 0 ? x * 100 : 0).toFixed(2)}%) scaleX(${width.toFixed(3)})`,
+      opacity: (dark * (x > 0 ? 1 : Math.max(0, 1 + x / 0.25))).toFixed(3),
+    })
+    castK.near.push(cast("near", edge))
+    castK.far.push(cast("far", -edge))
+  }
+  const t = { duration: FLIP_MS, fill: "both", ...timing }
+  const extras = []
+  strips.forEach((st, k) => {
+    if (st.joint) extras.push(st.joint.animate(jointK[k], t))
+    extras.push(st.front.querySelector(".pg-shade").animate(shadeK[k].f, t))
+    extras.push(st.back.querySelector(".pg-shade").animate(shadeK[k].b, t))
+    if (fade) extras.push(st.front.animate(shadeK[k].fo, t), st.back.animate(shadeK[k].bo, t))
+  })
+  const castOn = (page, onRight, frames) => {
+    if (!page) return
+    const el = page.cast
+    el.classList.toggle("from-right", !onRight) // spine on the page's right: the shadow runs left
+    extras.push(el.animate(onRight ? frames : frames.map((f) => ({ ...f, transform: f.transform.replace(/translateX\(/, "translateX(-") })), t))
+  }
+  castOn(near, hingeRight ? false : true, castK.near)
+  castOn(far, hingeRight ? true : false, castK.far)
+  return { keyframes: leafK, extras }
 }
 
 /** Timing for a turn: `manual` (dragged), and optional delay/duration (the opening). */
@@ -592,25 +714,25 @@ function flipSpread(dir, target, opts) {
   const leaf = R.leaf
   const { manual, t } = turnTiming(opts)
   const from = R.page
-  let keyframes
-  let extras
+  const bend = !closedAt(from) && !closedAt(target) // boards turn flat
+  const ease = manual ? { ...t, easing: "linear" } : { easing: TURN_EASE, ...t }
+  let turnAnim
   if (dir > 0) {
     leaf.style.left = "var(--pw)"
     leaf.style.transformOrigin = "left center"
     showPage(F, R.page + 1, "r")
     showPage(B, R.page + 2, "l")
     showPage(Rp, R.page + 3, "r")
-    keyframes = [{ transform: "rotateY(0deg)" }, { transform: "rotateY(-90deg) translateZ(2px)", offset: 0.5 }, { transform: "rotateY(-180deg)" }]
-    extras = [shade(F, 0, 0.55, t), shade(B, 0.55, 0, t), shade(Rp, 0.5, 0, t)]
+    turnAnim = turnAnimations({ hingeRight: false, from: 0, to: 180, bend, near: Rp, far: L, timing: ease, manual })
   } else {
     leaf.style.left = "0px"
     leaf.style.transformOrigin = "right center"
     showPage(F, R.page, "l")
     showPage(B, R.page - 1, "r")
     showPage(L, R.page - 2, "l")
-    keyframes = [{ transform: "rotateY(0deg)" }, { transform: "rotateY(90deg) translateZ(2px)", offset: 0.5 }, { transform: "rotateY(180deg)" }]
-    extras = [shade(F, 0, 0.55, t), shade(B, 0.55, 0, t), shade(L, 0.5, 0, t)]
+    turnAnim = turnAnimations({ hingeRight: true, from: 0, to: 180, bend, near: L, far: Rp, timing: ease, manual })
   }
+  const { keyframes, extras } = turnAnim
   extras.push(...closedMotion(from, target, manual ? { ...t, easing: "linear" } : t))
   startFlip(
     keyframes,
@@ -629,29 +751,26 @@ function flipSingle(dir, target, opts) {
   const leaf = R.leaf
   const { manual, t } = turnTiming(opts)
   const from = R.page
+  const bend = !closedAt(from) && !closedAt(target)
+  const ease = manual ? { ...t, easing: "linear" } : { easing: TURN_EASE, ...t }
   leaf.style.left = "0px"
   leaf.style.transformOrigin = "left center"
   showPage(B, "blank", "s")
-  let keyframes
-  let extras
   if (dir > 0) {
     showPage(F, R.page, "s")
     showPage(Rp, target, "s")
-    keyframes = [
-      { transform: "rotateY(0deg)", opacity: 1 },
-      { transform: "rotateY(-150deg)", opacity: 1, offset: 0.8 },
-      { transform: "rotateY(-180deg)", opacity: 0 },
-    ]
-    extras = [shade(F, 0, 0.5, t), shade(Rp, 0.45, 0, t)]
-  } else {
-    showPage(F, target, "s")
-    keyframes = [
-      { transform: "rotateY(-180deg)", opacity: 0 },
-      { transform: "rotateY(-150deg)", opacity: 1, offset: 0.2 },
-      { transform: "rotateY(0deg)", opacity: 1 },
-    ]
-    extras = [shade(F, 0.5, 0, t), shade(Rp, 0, 0.45, t)]
-  }
+  } else showPage(F, target, "s")
+  const { keyframes, extras } = turnAnimations({
+    hingeRight: false,
+    from: dir > 0 ? 0 : 180,
+    to: dir > 0 ? 180 : 0,
+    bend,
+    near: Rp,
+    far: null,
+    fade: true,
+    timing: ease,
+    manual,
+  })
   extras.push(...closedMotion(from, target, manual ? { ...t, easing: "linear" } : t))
   startFlip(
     keyframes,

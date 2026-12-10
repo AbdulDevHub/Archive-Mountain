@@ -8,15 +8,16 @@ source of truth is the CSS; keep this list in step when a token changes. Titles 
 - Book world (covers, spines, title page, chapter names, drop caps, endpapers): Cinzel carved capitals (`--font-book`).
 - Reading: Literata (`--font-read`), default 18 px, range 14–26, line-height 1.62, justified with hyphenation.
 
-## Library (`styles/base.css`, `html[data-theme]`)
-| Token | Dark (default) | Light |
-| --- | --- | --- |
-| `--bg` | #0b0d17 | #f3eee4 |
-| `--surface` / `--surface-2` | #151829 / #1d2135 | #fffdf8 / #ebe4d6 |
-| `--line` | #2a2f48 | #d9d0bf |
-| `--text` / `--muted` | #ece7dc / #9a9fb6 | #1e1b18 / #6d655a |
-| `--accent` | #e3b66b (gold) | #9a5b25 |
-| `--wood` / `--wood-2` / `--wood-edge` | #2a1d14 / #3b2a1d / #5a4030 | #8a6141 / #a77a55 / #c79a70 |
+## Library (`styles/base.css`, `html`; dark only)
+| Token | Value |
+| --- | --- |
+| `--bg` | #0b0d17 |
+| `--surface` / `--surface-2` | #151829 / #1d2135 |
+| `--line` | #2a2f48 |
+| `--text` / `--muted` | #ece7dc / #9a9fb6 |
+| `--accent` | #e3b66b (gold) |
+| `--wood` / `--wood-2` / `--wood-edge` | #2a1d14 / #3b2a1d / #5a4030 |
+- Button ripple: warm white radial (`.ripple`), 420 ms grow, 380 ms fade; brighter on gold buttons.
 Radius 10–12 px for controls; easing `--ease-out: cubic-bezier(.2,.8,.2,1)`.
 - Navbar and home buttons are separate frosted pills (`.pill`, `.pill-btn`, `.pill-round`, `.pill-gold`; 40 px high, radius 999 px), never one full-width bar. Glass tokens: `--glass --glass-hover --glass-panel --glass-line --on-glass --on-glass-muted --veil-books`.
 - The library sits over `ambience/cozy-cottage.webm`: playing (light blur) on the home screen, a blurred still under `--veil-books` behind the shelves.

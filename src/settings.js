@@ -6,7 +6,6 @@ const DEFAULTS = {
   view: "shelf", // "grid" | "shelf"
   sort: "name", // "name" | "lastRead" | "words"
   sortDir: "asc",
-  theme: "dark", // library theme
   pageTheme: "light", // reader paper: "light" | "dark"
   fontSize: 18,
   ambience: "", // scene id: "builtin:…", "file:…" or "none" ("" = the first included scene)

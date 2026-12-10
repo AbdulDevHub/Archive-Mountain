@@ -6,23 +6,23 @@ A Chrome extension that turns a folder of markdown stories into a shelf of desig
 
 ## Project Overview
 - **Home:** the Cozy Country Cottage scene plays behind a glass panel where you drop a folder or a story (or browse for one), beside three sample books. Click the logo to come back Home any time; a button there returns to the open library. The navbar is a row of separate pill buttons, and the cottage stays softly in view behind the shelves.
-- **Icon:** a small book cover of its own: sapphire marbling with gold veins, a gold frame and a crescent moon over an open book, bright enough to stand out on a dark tab strip.
+- **Icon:** sapphire marbling with gold veins, a thin gold frame and a gold full moon laid straight on the paper, bright enough to stand out on a dark tab strip.
 - **Library:** open a folder (stories at its root, author pictures in `profile/`) or a single `.md` file. The last folder reopens next time.
-- **Covers:** every cover follows one design. A jewel-toned marbled paper with gold veins, painted on your graphics card the way real marbling is made (ink drops over gold, combs, waves and swirls), with the title in gold carved capitals (Cinzel). About a third of the covers set the title on a framed plate. The pattern depends on length, and the colours and marbling come from the title and author, so a cover never changes. Each paper is drawn once and cached; the words are laid on top, so they never trigger a redraw.
+- **Covers:** every cover follows one design. A jewel-toned marbled paper with gold veins, painted on your graphics card the way real marbling is made (ink drops over gold, combs, waves and swirls), with the title in gold carved capitals (Cinzel) on a calm pool of plain ink that pushes the veins aside, so it stays easy to read. About a third of the covers set the title on a framed label plate with curved, scooped corners. Length picks both the pattern and the colour: short stories are green, novelettes blue, novellas red and novels purple. The exact shade and the marbling come from the title and author, so a cover never changes. Small linking words in a title ("in the", "of") are set smaller on their own line. Each paper is drawn once and cached; the words are laid on top, so they never trigger a redraw.
 
   | Series | Words | Paper |
   | --- | --- | --- |
-  | Short Story | under 7,500 | veined agate stones |
-  | Novelette | 7,500–17,500 | long rolling bands |
-  | Novella | 17,500–40,000 | diagonal flame-like streams |
-  | Novel | 40,000+ | big whorls |
+  | Short Story | under 7,500 | green veined agate stones |
+  | Novelette | 7,500–17,500 | blue rolling bands |
+  | Novella | 17,500–40,000 | red flame-like streams |
+  | Novel | 40,000+ | purple whorls |
 
   Spines are thicker for longer stories and wrap the same paper, with the title on a dark gilt-edged label.
-- **Two views:** a 2D grid, or a 3D bookcase. In the bookcase, hovering a book slides it out and turns it all the way round to face you (the books beside it step aside); move off the shelf and it slides back, and the panel beside the shelves shows it large. Click to start reading. Drag the large book to spin it.
+- **Two views:** a 2D grid, or a 3D bookcase. In the bookcase, hovering a book slides it out and turns it all the way round to face you (the books beside it step aside); move off the shelf and it slides back, and the panel beside the shelves shows it large. Click to start reading. In the grid, hovering a book swings its cover open a little, showing the first page. Drag the large book in the bookcase panel to spin it.
 - **Sort and search:** by name, last read or word count, ascending or descending. Search matches titles, authors and descriptions.
-- **Reader:** the first page is the front cover and the last is the back cover, which carries the story's description. A new book waits shut on its cover until you turn it; a started one opens where you left off. Inside are the inside cover, which shows the author's picture, and the title page; paragraphs are spaced, not indented; the story ends on a "The End" endpaper. Chapters open on a fresh page with their tagline. Pages turn with a 3D flip, and narrow windows show one page at a time.
+- **Reader:** the first page is the front cover and the last is the back cover, which carries the story's description. A new book waits shut on its cover until you turn it; a started one opens where you left off. Inside are the inside cover, which shows the author's picture, and the title page; paragraphs are spaced, not indented; the story ends on a "The End" endpaper. Chapters open on a fresh page with their tagline. Pages bend as they turn: the free edge lifts first and trails as the page floats down, the paper darkens as it turns away, and it casts a soft shadow on the page below (covers turn flat, like boards). Narrow windows show one page at a time.
 - **Turning pages:** arrow keys, clicking a page, the mouse wheel (sideways too), or grabbing a page and dragging it over. Let go early and it falls back. In the library a sideways wheel scrolls up and down.
-- **Light or dark pages**, adjustable text size, a contents list, a thin progress line with chapter marks, and fullscreen. Your place is saved as you read and restored when you come back, even after resizing.
+- **Always-dark library** with a soft ripple on every button. **Light or dark pages**, adjustable text size, a contents list, a thin progress line with chapter marks, and fullscreen. Your place is saved as you read and restored when you come back, even after resizing.
 - **Book sounds:** soft page-turn, open, close and slide sounds (press **S** or the speaker button to turn them off).
 - **Ambience:** two scenes are included (Cozy Country Cottage and Smoothed Brown Noise) and play with their sound behind the book. You can also add your own folder of videos, switch scenes, and set volume, mute and background dim.
 

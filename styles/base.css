@@ -39,7 +39,8 @@
   color-scheme: dark;
 }
 
-html[data-theme="dark"] {
+/* The library is always dark (the light library was removed); the reader keeps its own light/dark paper. */
+html {
   --bg: #0b0d17;
   --bg-2: #11142200;
   --surface: #151829;
@@ -61,29 +62,6 @@ html[data-theme="dark"] {
   --on-glass: #f5efe4;
   --on-glass-muted: rgb(245 239 228 / 0.7);
   --veil-books: rgb(9 8 14 / 0.58);
-}
-html[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f3eee4;
-  --surface: #fffdf8;
-  --surface-2: #ebe4d6;
-  --line: #d9d0bf;
-  --text: #1e1b18;
-  --muted: #6d655a;
-  --accent: #9a5b25;
-  --accent-ink: #fff8ef;
-  --glow: rgba(154, 91, 37, 0.18);
-  --wood: #8a6141;
-  --wood-2: #a77a55;
-  --wood-edge: #c79a70;
-  --case-back: #e2d6c3;
-  --glass: rgb(255 252 246 / 0.62);
-  --glass-hover: rgb(255 252 246 / 0.82);
-  --glass-panel: rgb(255 250 240 / 0.5);
-  --glass-line: rgb(60 40 20 / 0.14);
-  --on-glass: #241d16;
-  --on-glass-muted: rgb(36 29 22 / 0.68);
-  --veil-books: rgb(243 238 228 / 0.72);
 }
 
 * {
@@ -374,10 +352,6 @@ select:open::picker-icon {
     translate: 0 -6px;
   }
 }
-html[data-theme="light"] ::picker(select) {
-  background: rgb(255 251 244 / 0.9);
-  color: #241d16;
-}
 /* Option styles only where the menu is drawn by the page, never inside a native menu. */
 @supports (appearance: base-select) {
 select option {
@@ -396,10 +370,6 @@ select option:focus-visible {
   background: rgb(255 255 255 / 0.09);
   outline: none;
 }
-html[data-theme="light"] select option:hover,
-html[data-theme="light"] select option:focus-visible {
-  background: rgb(60 40 20 / 0.08);
-}
 select option:checked {
   color: var(--accent);
   font-weight: 650;
@@ -409,4 +379,24 @@ select option::checkmark {
   margin-left: auto;
   color: var(--accent);
 }
+}
+
+/* Button ripple (initRipple in src/ui.js): clipped to the button's own shape. */
+.ripple-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 244 220 / 0.9), rgb(255 236 200 / 0.5) 60%, transparent 72%);
+  transform: scale(0);
+  pointer-events: none;
+}
+.btn-primary .ripple,
+.pill-gold .ripple {
+  background: radial-gradient(circle, rgb(255 255 255 / 0.95), rgb(255 250 235 / 0.55) 60%, transparent 72%);
 }

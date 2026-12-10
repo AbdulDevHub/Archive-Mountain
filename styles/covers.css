@@ -27,14 +27,14 @@
   opacity: 1;
 }
 .cover::before {
-  /* a soft pool of shadow behind the title, so gold reads on any paper */
+  /* a faint shade behind the title (the paper's own calm pool does most of the work) */
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(ellipse 84% 32% at 50% 41%, rgb(0 0 0 / 0.62), transparent 76%),
-    linear-gradient(transparent 72%, rgb(0 0 0 / 0.45));
+    radial-gradient(ellipse 80% 28% at 50% 42%, rgb(0 0 0 / 0.36), transparent 76%),
+    linear-gradient(transparent 76%, rgb(0 0 0 / 0.35));
 }
 .cover--plate::before {
   background: linear-gradient(transparent 72%, rgb(0 0 0 / 0.45));
@@ -59,21 +59,32 @@
   max-height: 92cqw;
 }
 .cover--plate .cover-plate {
-  /* a framed plate: dark panel, gold double rule, like a pasted-on title label */
+  /* a framed plate like a pasted-on title label: dark panel, gold double rule, and corners scooped
+     inwards in a curve (corner-shape), with a thin outer rule that follows the same curves */
+  position: relative;
   padding: 6cqw 5cqw;
   background: color-mix(in srgb, var(--base) 88%, transparent);
   border: 0.9cqw double var(--gilt);
-  outline: 0.35cqw solid color-mix(in srgb, var(--gilt) 55%, transparent);
-  outline-offset: 1.4cqw;
+  border-radius: 5.2cqw;
+  corner-shape: scoop;
   box-shadow: 0 1.5cqw 5cqw rgb(0 0 0 / 0.55);
+}
+.cover--plate .cover-plate::before {
+  content: "";
+  position: absolute;
+  inset: -2cqw;
+  border: 0.35cqw solid color-mix(in srgb, var(--gilt) 70%, transparent);
+  border-radius: 7.4cqw;
+  corner-shape: scoop;
+  pointer-events: none;
 }
 .cover-title {
   margin: 0;
   font-family: var(--font-book);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--ts, 10cqw);
-  line-height: 1.1;
-  letter-spacing: 0.02em;
+  line-height: 1.12;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   text-align: center;
   text-wrap: balance;
@@ -84,12 +95,21 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 0.22cqw rgb(40 22 6 / 0.55);
-  filter: drop-shadow(0 0.45cqw 0.3cqw rgb(0 0 0 / 0.8)) drop-shadow(0 0 1.6cqw rgb(0 0 0 / 0.55));
+  filter: drop-shadow(0 0.35cqw 0.25cqw rgb(0 0 0 / 0.75)) drop-shadow(0 0 1.2cqw rgb(0 0 0 / 0.35));
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
+  -webkit-line-clamp: 6;
   overflow: hidden;
+}
+/* Main words and the small linking words between them ("ECHOES / in the / RAIN"), each a line. */
+.cover-title .t-major,
+.cover-title .t-minor {
+  display: block;
+}
+.cover-title .t-minor {
+  font-size: 0.6em;
+  letter-spacing: 0.14em;
+  line-height: 1.35;
 }
 .cover-author {
   position: absolute;

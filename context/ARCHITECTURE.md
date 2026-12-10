@@ -27,5 +27,5 @@ storage key changes.
 6. Global page index: 0 nothing (left of the shut book), 1 front cover, 2 inside cover (author picture), 3 title page, 4.. text columns (`TEXT0`), then `R.endAt` inside back cover ("The End") and `R.endAt + 1` back cover. Spread k = pages 2k, 2k+1 (so the cover shows alone on the right, the back cover alone on the left); in a spread `R.endAt` is always a right-hand page. A single page starts at 1.
 
 ## Storage
-- `localStorage["mc.settings"]`: view, sort, themes, font size, ambience choice/volume/dim/times.
+- `localStorage["mc.settings"]`: view, sort, page theme, font size, ambience choice/volume/dim/times.
 - IndexedDB `midnight-chronicles` (v2): `kv` (`libraryRoot`, `ambienceRoot` handles), `progress` (`{id, block, frac, pct, lastRead, finished}` by file name), `meta` (parsed metadata cache), `covers` (marbled JPEG Blobs keyed `version|seed|pattern|size|quality`).
