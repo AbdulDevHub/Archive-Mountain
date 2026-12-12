@@ -1,8 +1,13 @@
-# 🏔️ Archive Mountain: Every Project I've Built, In One Repo
+# 🏔️ Archive Mountain: Every Project I've Built, in One Repo
 
-[![Archive Mountain: a low-poly 3D island with four valleys of web projects](Gallery/Screenshot.png)](https://archive-mountain.netlify.app/)
+[<img src="Gallery/Screenshot.png" alt="Archive Mountain: a low-poly 3D island with four valleys of web projects" width="100%">](https://archive-mountain.netlify.app/)
 
-## Project Overview
+[![Live Site](https://img.shields.io/badge/explore-the%20island-2ea44f?style=for-the-badge)](https://archive-mountain.netlify.app/)
+![Graphics: Three.js](https://img.shields.io/badge/graphics-Three.js-000000?logo=threedotjs&style=for-the-badge)
+
+---
+
+## 🧭 Project Overview
 
 This repo holds all of my projects in one place: web apps, browser tools, designs and effects, AI tools, mobile apps, automation scripts, backend experiments and university coursework. It used to be seven repos (Web Mountain, University Mountain, Automation Mountain, Mobile Mountain, Case-Cobra, Modern-AliExpress and the original Archive Mountain). They were merged with their full commit history, so every commit keeps its original author and date.
 
@@ -17,7 +22,21 @@ The front page is a **low-poly 3D island** built with TypeScript and Three.js. I
 
 The gallery reads its list from [`Gallery/projects.json`](./Gallery/projects.json). See [Gallery/README.md](./Gallery/README.md) for how the island is built.
 
-## What's in the repo
+---
+
+## 🚀 Development
+
+- Gallery: `cd Gallery && npm install && npm run dev`. The dev server also serves the rest of the repo, so gallery links work.
+- Any single project: open its folder and follow its own README.
+- Full deploy build: `bash build.sh`. It builds every gallery project in parallel, then copies only those into `_site/`, which is what Netlify publishes.
+
+### Tech Stack
+
+TypeScript, JavaScript, React, Next.js, Vue, Nuxt, Angular, Svelte, Three.js, GSAP, Tailwind CSS, Node.js, Python, Kotlin, Java and RISC-V assembly, deployed on Netlify (the gallery) and Vercel (the full-stack shops). Built with Claude Code.
+
+---
+
+## 📁 Project Structure
 
 Folders are grouped by kind of project. Everything else that isn't in the gallery (practice projects, server-only code, desktop apps, coursework) still lives here with its history.
 
@@ -36,13 +55,3 @@ Folders are grouped by kind of project. Everything else that isn't in the galler
 | [`Mobile/`](./Mobile) | Android (Kotlin, Jetpack Compose) codelabs and Recurrly, an Expo app |
 | [`Automation/`](./Automation) | Python scripts, Tampermonkey userscripts and GitHub label automation |
 | [`University/`](./University) | University of Toronto Mississauga coursework: games, data tools, labs and papers |
-
-## Run it locally
-
-- Gallery: `cd Gallery && npm install && npm run dev`. The dev server also serves the rest of the repo, so gallery links work.
-- Any single project: open its folder and follow its own README.
-- Full deploy build: `bash build.sh`. It builds every gallery project in parallel, then copies only those into `_site/`, which is what Netlify publishes.
-
-## Tech
-
-TypeScript, JavaScript, React, Next.js, Vue, Nuxt, Angular, Svelte, Three.js, GSAP, Tailwind CSS, Node.js, Python, Kotlin, Java and RISC-V assembly, deployed on Netlify (the gallery) and Vercel (the full-stack shops).
