@@ -1,9 +1,9 @@
 # 🏔️ Archive Mountain: Every Project I've Built, in One Repo
 
-[<img src="Gallery/Screenshot.png" alt="Archive Mountain: a low-poly 3D island with four valleys of web projects" width="100%">](https://archive-mountain.netlify.app/)
+[<img src=".github/readme-header.webp" alt="Archive Mountain: a low-poly 3D island with four valleys of web projects" width="100%">](https://archive-mountain.netlify.app/)
 
-[![Live Site](https://img.shields.io/badge/explore-the%20island-2ea44f?style=for-the-badge)](https://archive-mountain.netlify.app/)
-![Graphics: Three.js](https://img.shields.io/badge/graphics-Three.js-000000?logo=threedotjs&style=for-the-badge)
+[<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/explore-the%20island.svg?variant=secondary&amp;split=true&amp;mode=dark&amp;logo=ri:LuGlobe"><img src="https://shieldcn.dev/badge/explore-the%20island.svg?variant=secondary&amp;split=true&amp;mode=light&amp;logo=ri:LuGlobe" alt="Live Site"></picture>](https://archive-mountain.netlify.app/)
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/graphics-Three.js.svg?variant=secondary&amp;split=true&amp;mode=dark&amp;logo=threedotjs"><img src="https://shieldcn.dev/badge/graphics-Three.js.svg?variant=secondary&amp;split=true&amp;mode=light&amp;logo=threedotjs" alt="Graphics: Three.js"></picture>
 
 ---
 
