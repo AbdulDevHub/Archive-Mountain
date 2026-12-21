@@ -17,7 +17,12 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - All 39 issues from the merged repos are transferred here (#33–#71, labels re-applied since transfers drop them). The owner deletes the 6 old repos by hand.
 
 ## Next steps
-- Audit every project once the owner has moved the rest in: keep, polish, redesign, merge or delete.
+- **Start here: audit every project** (all moves finished 2026-12-21; owner will do this in a fresh session). Put every project in one table with a verdict: perfect (keep), polish, redesign, merge or delete. The owner approves the table before anything is deleted. Points to settle:
+  - CSC367 (local, in the gitignored `University/Course Assests/`): starter files forbid any distribution; decide whether anything can be shown.
+  - Chess Whisperer: gallery project now, or wait for the 3D showcase below. Its demo has an underlined link (owner dislikes underlines).
+  - Two `University/` folder names have typos (`Course Assests`, `CS Documentaion`); `.gitignore` depends on the first one.
+  - Goals from the owner's task list: every remaining project cleaned and polished, repo and site SEO, and the 3D island perfected.
+- Owner: ask GitHub Support to purge the old unreachable commits (history rewritten 2026-12-21), and back up the gitignored files: `University/Course Assests/` and the private parts of `AI/Chess Whisperer/`.
 - Chess Whisperer: build the 3D play-against-the-model showcase the owner planned, reusing `demo/model/` and the move-picking code in `demo/app.js`.
 - Optional: regenerate `Gallery/public/brand/og-image.png` and `Gallery/Screenshot.png` now the gallery has 28 projects (update the count in `Gallery/tools/og-image.py` first).
 - 3D Svelte Portfolio: its Prismic repo only has two starter pages and no `settings` document, so it can't render. It is set up to prerender statically under `/projects/3d-svelte-portfolio/`; it needs its content recreated (or moved into local files) before it can join Design Valley.
