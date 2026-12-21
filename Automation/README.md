@@ -19,7 +19,7 @@ What's inside: Python CLI scripts (PDF merging, video loop finding, WAV to MP3, 
 
 | Valley | What's inside | Stack |
 | --- | --- | --- |
-| [Script Valley](Script%20Valley/) | PDF page merger, seamless video loop finder, WAV → MP3 batch converter, story downloader, web page image downloader | Python, uv |
+| [Script Valley](Script%20Valley/) | PDF page merger, seamless video loop finder, WAV → MP3 batch converter, story downloader, web page image downloader, image grid sheets | Python, uv |
 | [Project Valley / Audio Generation](Project%20Valley/Audio%20Generation/) | Batch text-to-speech narration from `.txt` files with Kokoro-82M (local ONNX, plus a Colab GPU notebook) | Bun / Node, kokoro-js |
 | [Tampermonkey Valley](Tampermonkey%20Valley/) | Userscripts for scrolling, fullscreen, video stretching, dark mode and YouTube Shorts redirects | JavaScript |
 | [GitHub Valley](GitHub%20Valley/) | Scoped GitHub label scheme (`Status:` / `Type:` / `Priority:` / `Resolution:`), auto-synced daily by a GitHub Action | Bash, GitHub CLI |
@@ -46,6 +46,7 @@ uv run download_stories.py --list stories.txt       # or: --author <works page U
 | `wav_to_mp3.py` | Batch-converts `.wav` to speech-quality MP3 (64k by default, about 6× smaller) |
 | `download_stories.py` | Downloads multi-page web stories to `.txt` with a `Title / Description / URL` header that the TTS parser reads |
 | `image-extract.py` | Downloads the images from a web page or a numbered series of pages |
+| `Images Combine/` | Combines same-size images into grid sheets, with optional filename labels |
 
 Full options are in [Script Valley/README.md](Script%20Valley/README.md).
 

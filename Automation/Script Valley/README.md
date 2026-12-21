@@ -83,4 +83,8 @@ uv run image-extract.py https://example.com/post --selector "article img" --name
 | `--delay` | `0.3` | Seconds between requests |
 | `--timeout` | `15` | Request timeout in seconds |
 
+## `Images Combine/`: Image Grid Sheets
+
+A small separate uv project that combines same-size images into grid sheets, with optional filename labels. See [its README](Images%20Combine/README.md).
+
 Inputs and outputs (`stories.txt`, `Stories/`, `downloaded_images/`, `assets/`, `*.pdf`, `*.wav`, `*.mp3`) are git-ignored.
