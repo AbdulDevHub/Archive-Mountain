@@ -1,0 +1,14 @@
+node_modules/
+test-results/
+playwright-report/
+shots/
+tests/fixtures/
+.env
+.playwright-mcp/
+tools/scratch/
+# Third-party book covers kept only as local design references
+design-references/marbled-cover-reference.png
+design-references/marbled-spine-reference.png
+# Screenshots of the owner's real library (real story titles are private)
+design-references/old-hover-merge-bug.png
+design-references/old-home-screen.png

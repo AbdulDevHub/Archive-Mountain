@@ -1,0 +1,402 @@
+@font-face {
+  font-family: "Literata";
+  src: url("../fonts/literata.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "Literata";
+  src: url("../fonts/literata-italic.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: "Cinzel";
+  src: url("../fonts/cinzel.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-ui: "Inter", system-ui, sans-serif;
+  /* Interface headings use the sans; carved capitals belong to the books themselves. */
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-book: "Cinzel", "Trajan Pro", serif;
+  --font-read: "Literata", Georgia, serif;
+  --radius: 12px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-io: cubic-bezier(0.45, 0.05, 0.25, 1);
+  color-scheme: dark;
+}
+
+/* The library is always dark (the light library was removed); the reader keeps its own light/dark paper. */
+html {
+  --bg: #0b0d17;
+  --bg-2: #11142200;
+  --surface: #151829;
+  --surface-2: #1d2135;
+  --line: #2a2f48;
+  --text: #ece7dc;
+  --muted: #9a9fb6;
+  --accent: #e3b66b;
+  --accent-ink: #1b1408;
+  --glow: rgba(227, 182, 107, 0.22);
+  --wood: #2a1d14;
+  --wood-2: #3b2a1d;
+  --wood-edge: #5a4030;
+  --case-back: #120f15;
+  --glass: rgb(22 18 24 / 0.5);
+  --glass-hover: rgb(40 32 40 / 0.62);
+  --glass-panel: rgb(30 24 30 / 0.38);
+  --glass-line: rgb(255 255 255 / 0.16);
+  --on-glass: #f5efe4;
+  --on-glass-muted: rgb(245 239 228 / 0.7);
+  --veil-books: rgb(9 8 14 / 0.58);
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+[hidden] {
+  display: none !important;
+}
+code {
+  font-size: 0.92em;
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.15s;
+}
+.btn:hover {
+  border-color: var(--accent);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+  border-color: transparent;
+}
+.btn-ghost {
+  background: transparent;
+}
+.btn-block {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Pills: the navbar and home buttons. Frosted glass over the scene, one per control. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  color: var(--on-glass);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.45);
+}
+.pill-btn {
+  gap: 8px;
+  padding: 0 17px;
+  cursor: pointer;
+  font-weight: 560;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.15s;
+}
+.pill-round {
+  justify-content: center;
+  width: 40px;
+  padding: 0;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.pill-btn:hover,
+.pill-round:hover {
+  background: var(--glass-hover);
+  border-color: rgb(255 255 255 / 0.3);
+}
+.pill-btn:active {
+  transform: translateY(1px);
+}
+.pill-round[aria-pressed="true"] {
+  color: var(--accent);
+}
+.pill-gold {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+.pill-gold:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+  border-color: transparent;
+}
+
+.ibtn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.ibtn:hover {
+  background: var(--surface-2);
+}
+.ibtn[aria-pressed="true"] {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input[type="range"] {
+  accent-color: var(--accent);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  translate: -50% 20px;
+  opacity: 0;
+  z-index: 100;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  transition:
+    opacity 0.25s,
+    translate 0.25s var(--ease-out);
+  pointer-events: none;
+}
+.toast.show {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+.drop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 9, 16, 0.72);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+.drop div {
+  padding: 40px 60px;
+  border: 2px dashed var(--accent);
+  border-radius: 20px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  color: #f2ead8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Scrollbars: thin gold-tinted thumbs on a clear track, in every scroller. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(227 182 107 / 0.38) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background-color: rgb(227 182 107 / 0.35);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(227 182 107 / 0.6);
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--accent);
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Drop-down menus: Chrome's customizable select, drawn as a frosted glass card. */
+select,
+::picker(select) {
+  appearance: base-select;
+}
+select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+select::picker-icon {
+  color: var(--on-glass-muted);
+  transition: rotate 0.2s var(--ease-out, ease);
+}
+select:open::picker-icon {
+  rotate: 180deg;
+}
+::picker(select) {
+  margin-top: 8px;
+  padding: 6px;
+  min-width: 170px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-line);
+  background: rgb(24 20 26 / 0.82);
+  color: #f5efe4;
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: 0 18px 44px -12px rgb(0 0 0 / 0.65);
+  opacity: 0;
+  translate: 0 -6px;
+  transition:
+    opacity 0.16s ease,
+    translate 0.16s ease,
+    overlay 0.16s allow-discrete,
+    display 0.16s allow-discrete;
+}
+::picker(select):popover-open {
+  opacity: 1;
+  translate: 0 0;
+}
+@starting-style {
+  ::picker(select):popover-open {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+/* Option styles only where the menu is drawn by the page, never inside a native menu. */
+@supports (appearance: base-select) {
+select option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-weight: 500;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+select option:hover,
+select option:focus-visible {
+  background: rgb(255 255 255 / 0.09);
+  outline: none;
+}
+select option:checked {
+  color: var(--accent);
+  font-weight: 650;
+}
+select option::checkmark {
+  order: 1;
+  margin-left: auto;
+  color: var(--accent);
+}
+}
+
+/* Button ripple (initRipple in src/ui.js): clipped to the button's own shape. */
+.ripple-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 244 220 / 0.9), rgb(255 236 200 / 0.5) 60%, transparent 72%);
+  transform: scale(0);
+  pointer-events: none;
+}
+.btn-primary .ripple,
+.pill-gold .ripple {
+  background: radial-gradient(circle, rgb(255 255 255 / 0.95), rgb(255 250 235 / 0.55) 60%, transparent 72%);
+}

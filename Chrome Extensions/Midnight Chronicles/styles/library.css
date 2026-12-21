@@ -1,0 +1,761 @@
+/* Library: top bar, empty state, 2D grid, 3D bookcase and the pinned preview. */
+
+.library {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  background: var(--bg);
+}
+
+/* The cottage scene: playing behind the home screen, a dim still behind the shelves. */
+.lib-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lib-bg video {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  object-fit: cover;
+  filter: blur(2px) saturate(1.05);
+  transition: filter 0.6s ease;
+}
+.lib-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(10 8 12 / 0.55), rgb(10 8 12 / 0.12) 55%, rgb(10 8 12 / 0.28)),
+    linear-gradient(rgb(10 8 12 / 0.35), transparent 22%);
+  transition: background 0.6s ease;
+}
+/* Behind the shelves the scene keeps playing, softened, so the room is still there. */
+.library[data-mode="books"] .lib-bg video {
+  filter: blur(3px) saturate(0.95);
+}
+.library[data-mode="books"] .lib-veil {
+  background: var(--veil-books);
+}
+
+/* --- Top bar: no bar at all, just floating pills ----------------------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  z-index: 5;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  margin-right: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-out);
+}
+.brand:hover {
+  transform: translateY(-1px) scale(1.05);
+}
+.brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.5));
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.tools-gap {
+  flex: 1;
+}
+.search {
+  gap: 8px;
+  padding: 0 14px;
+  flex: 1;
+  max-width: 340px;
+  min-width: 150px;
+  color: var(--on-glass-muted);
+  cursor: text;
+}
+.search:focus-within {
+  border-color: var(--accent);
+}
+.search input {
+  border: 0;
+  background: none;
+  outline: none;
+  width: 100%;
+  color: var(--on-glass);
+}
+.search input::placeholder {
+  color: var(--on-glass-muted);
+}
+.sort {
+  gap: 0;
+  padding: 0 4px 0 14px;
+}
+.sort select {
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--on-glass);
+  cursor: pointer;
+  outline: none;
+}
+.sort select option {
+  color: var(--text);
+  background: var(--surface);
+}
+.seg {
+  padding: 0 3px;
+  gap: 2px;
+}
+.pill .ibtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--on-glass);
+}
+.pill .ibtn:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.pill .ibtn[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.16);
+  border-color: transparent;
+  color: var(--accent);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.lib-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+/* --- Home ---------------------------------------------------------------- */
+
+.home {
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(340px, 500px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+  padding: 2vh clamp(20px, 5vw, 72px) 6vh;
+}
+.home-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 38px 34px 30px;
+  border-radius: 26px;
+  color: var(--on-glass);
+  background: var(--glass-panel);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.55);
+}
+.home h1 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: clamp(30px, 3.2vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.home-sub {
+  margin: 10px 0 0;
+  font-size: 17px;
+  color: var(--on-glass-muted);
+}
+.home-drop {
+  position: relative;
+  width: 100%;
+  margin-top: 28px;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+}
+.home-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.home-outline path {
+  fill: none;
+  stroke: var(--on-glass);
+  vector-effect: non-scaling-stroke;
+}
+.home-outline .ho-cover {
+  stroke-width: 1.6;
+  opacity: 0.55;
+  fill: rgb(255 255 255 / 0.04);
+}
+.home-outline .ho-page {
+  stroke-width: 1.3;
+  stroke-dasharray: 7 6;
+  opacity: 0.5;
+}
+.home-outline .ho-fold {
+  stroke-width: 1.2;
+  stroke-dasharray: 7 6;
+  opacity: 0.3;
+}
+.home-drop-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8%;
+}
+.home-upload {
+  width: 54px;
+  height: 54px;
+  color: var(--accent);
+}
+.home-drop-body p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 550;
+}
+/* "or Browse Folders": a small frosted chip in the drop zone, as in the chosen design. */
+.home-browse {
+  margin-top: 12px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-line);
+  background: rgb(255 255 255 / 0.1);
+  color: var(--on-glass);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.home-browse:hover {
+  background: rgb(255 255 255 / 0.18);
+  border-color: rgb(255 255 255 / 0.32);
+}
+.home-link {
+  margin-top: 4px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--on-glass-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  text-decoration: underline transparent;
+  text-underline-offset: 3px;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+}
+.home-link:hover {
+  color: var(--on-glass);
+  text-decoration-color: currentColor;
+}
+#reconnectBtn,
+#backToLibBtn {
+  margin-top: 18px;
+}
+#backToLibBtn span {
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home .hint {
+  margin: 20px 0 0;
+  max-width: 34ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--on-glass-muted);
+}
+.home .hint code {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.home-books {
+  position: relative;
+  height: min(62vh, 520px);
+  perspective: 1600px;
+}
+.hb {
+  position: absolute;
+  bottom: 6%;
+  width: clamp(150px, 15vw, 230px);
+  transform-style: preserve-3d;
+  animation: hb-float 7s var(--ease-io) infinite;
+}
+.hb .cover {
+  border-radius: 2px 5px 5px 2px;
+  /* page block and a soft shadow, so each reads as a book, not a card */
+  box-shadow:
+    1px 0 0 #b9ab8c,
+    2px 0 0 #efe6d2,
+    3px 0 0 #cdbf9f,
+    5px 0 0 #e8dfca,
+    6px 1px 2px rgb(0 0 0 / 0.35),
+    22px 30px 40px rgb(0 0 0 / 0.55);
+}
+.hb-1 {
+  left: 6%;
+  transform: rotateY(18deg) rotateZ(-6deg) translateZ(-40px);
+  animation-delay: -1.2s;
+}
+.hb-2 {
+  left: 31%;
+  bottom: 10%;
+  width: clamp(170px, 17vw, 260px);
+  z-index: 2;
+  transform: rotateY(-8deg) rotateZ(1.5deg);
+  animation-delay: -3.4s;
+}
+.hb-3 {
+  left: 58%;
+  transform: rotateY(-22deg) rotateZ(7deg) translateZ(-60px);
+  animation-delay: -5s;
+}
+@keyframes hb-float {
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+.no-results {
+  text-align: center;
+  color: var(--muted);
+  padding: 60px 0;
+}
+
+/* --- 2D grid ------------------------------------------------------------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 38px 30px;
+  padding: 32px clamp(18px, 4vw, 56px) 60px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  outline: none;
+  /* no content-visibility here: its paint containment clipped the lifted cover on hover */
+}
+.card-book {
+  position: relative;
+  perspective: 1400px;
+}
+/* A hardback seen from the front: the page block (.card-pages) peeks out along the right edge,
+   and a soft contact shadow sits the book on the table. On hover the cover swings open on its
+   spine, as if inviting you to read, showing the first page with the cover's shadow on it. */
+.card-pages {
+  position: absolute;
+  top: 1.2%;
+  bottom: 1.2%;
+  left: 3px;
+  right: -4px;
+  border-radius: 0 3px 3px 0;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.16), transparent 8%),
+    radial-gradient(ellipse 90% 70% at 60% 40%, #f6efe0, #ebe2cd);
+  box-shadow:
+    0 14px 24px -8px rgb(0 0 0 / 0.6),
+    0 3px 8px rgb(0 0 0 / 0.3);
+}
+.card-pages::after {
+  /* the fore-edge: thin stacked page lines down the right side */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 5px;
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(90deg, #efe6d2 0 1px, #cbbd9d 1px 2px);
+}
+.card-pages::before {
+  /* the open cover's shadow on the first page, strongest near the cover's edge */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.45) 60%, rgb(0 0 0 / 0.12) 85%, transparent);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+}
+.card-book .cover {
+  transform-origin: left center;
+  transition:
+    transform 0.6s var(--ease-out),
+    box-shadow 0.6s var(--ease-out);
+  box-shadow: 1px 0 2px rgb(0 0 0 / 0.35);
+}
+.card:hover .cover,
+.card:focus-visible .cover {
+  transform: rotateY(-32deg);
+  box-shadow: 8px 0 18px rgb(0 0 0 / 0.4);
+}
+.card:hover .card-pages::before,
+.card:focus-visible .card-pages::before {
+  opacity: 1;
+}
+.card:focus-visible .cover {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+.card-meta p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.progress {
+  height: 3px;
+  margin-top: 9px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.progress i {
+  display: block;
+  height: 100%;
+  width: calc(var(--p, 0) * 100%);
+  background: var(--accent);
+  border-radius: inherit;
+}
+
+/* --- 3D bookcase --------------------------------------------------------- */
+
+.shelfwrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 32vw, 440px);
+  gap: 28px;
+  padding: 26px clamp(16px, 3vw, 40px) 40px;
+  align-items: start;
+}
+.bookcase {
+  --shelf-h: 250px;
+  position: relative;
+  /* no bottom padding: the last shelf board rests on the frame */
+  padding: 10px 16px 0;
+  border-radius: 10px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 6%, transparent 94%, rgba(0, 0, 0, 0.35)),
+    var(--case-back);
+  border: 14px solid var(--wood);
+  border-top-width: 16px;
+  box-shadow:
+    inset 0 0 60px rgba(0, 0, 0, 0.55),
+    0 30px 60px -20px rgba(0, 0, 0, 0.6);
+  outline: none;
+}
+.shelf {
+  position: relative;
+  padding-top: 30px;
+  perspective: 1300px;
+  perspective-origin: 50% 35%;
+}
+.shelf-books {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 6px;
+  min-height: calc(var(--shelf-h) + 4px);
+  position: relative;
+  z-index: 1;
+  /* one 3D scene per shelf, so a pulled-out book is hidden where its neighbours stand in front */
+  transform-style: preserve-3d;
+}
+.shelf-board {
+  position: relative;
+  height: 18px;
+  margin: 0 -16px;
+  background: linear-gradient(var(--wood-edge), var(--wood-2) 26%, var(--wood) 100%);
+  box-shadow:
+    0 14px 22px -8px rgb(0 0 0 / 0.7),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+.shelf-board::before {
+  /* shadow the books cast on the back panel */
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 100%;
+  height: 30px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.35));
+  pointer-events: none;
+}
+.sb {
+  --t: 30px;
+  --hs: 1;
+  --sp-h: calc(var(--shelf-h) * var(--hs));
+  position: relative;
+  flex: none;
+  width: var(--t);
+  height: var(--sp-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.55s var(--ease-out),
+    translate 0.55s var(--ease-out);
+  outline: none;
+}
+/* Neighbours to the right of a pulled-out book step aside to make room for its cover. */
+.sb.out ~ .sb {
+  translate: var(--push, 0px) 0;
+}
+.sb .spine {
+  box-shadow: 1px 0 3px rgb(0 0 0 / 0.4);
+}
+.sb:hover {
+  transform: translateY(-5px) translateZ(8px);
+}
+/* The hovered book slides out and turns all the way round to face the room. */
+.sb.out {
+  z-index: 2;
+  transform: translateY(-14px) translateZ(80px) rotateY(-90deg);
+}
+.sb-cover {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: calc(var(--sp-h) * 2 / 3);
+  height: 100%;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+.sb-cover .cover {
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+  box-shadow: 14px 6px 28px rgb(0 0 0 / 0.55);
+}
+.sb-cover::after {
+  /* light falls off towards the back of the shelf */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.12), transparent 18%);
+}
+.sb:focus-visible .spine {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --- Preview ------------------------------------------------------------- */
+
+.preview {
+  position: sticky;
+  top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 300px;
+}
+.pv-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 380px;
+  perspective: 1400px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.pv-stage:active {
+  cursor: grabbing;
+}
+.pv-stage::after {
+  content: "";
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  width: 62%;
+  height: 26px;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent);
+  z-index: -1;
+}
+.pv-float {
+  animation: float 6s var(--ease-io) infinite;
+  transform-style: preserve-3d;
+}
+@keyframes float {
+  50% {
+    translate: 0 -8px;
+  }
+}
+.pv-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pv-chip {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 650 11px/1.4 var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: var(--surface-2);
+  color: var(--accent);
+}
+.pv-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 550;
+  font-size: 28px;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.pv-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text);
+}
+.pv-desc {
+  margin: 0;
+  color: var(--text);
+  opacity: 0.86;
+  line-height: 1.6;
+  font-size: 14.5px;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pv-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pv-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.pv-actions .btn {
+  height: 42px;
+  padding: 0 20px;
+}
+.pv-progress {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.pv-progress .progress {
+  margin-top: 6px;
+}
+
+@media (max-width: 900px) {
+  .shelfwrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .preview {
+    position: relative;
+    top: 0;
+    order: -1;
+    min-height: 0;
+  }
+  .pv-stage {
+    height: 270px;
+  }
+  .pv-stage .b3d {
+    scale: 0.7;
+  }
+  .pv-title {
+    font-size: 22px;
+  }
+  .bookcase {
+    --shelf-h: 190px;
+  }
+}
+@media (max-width: 980px) {
+  .home {
+    grid-template-columns: minmax(0, 520px);
+    justify-content: center;
+  }
+  .home-books {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .topbar {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .tools {
+    order: 5;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+  .search {
+    max-width: none;
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+  .bookcase {
+    border-width: 10px;
+    padding: 6px 8px 12px;
+  }
+  .tools-gap {
+    display: none;
+  }
+}
