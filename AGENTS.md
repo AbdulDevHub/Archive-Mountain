@@ -34,8 +34,10 @@ One monorepo holding every project, merged from seven repos with full history (W
 
 ## Boundaries
 - Keep history: move files with `git mv`; never rewrite pushed history (other contributors' commits and the contribution graph depend on it).
+  Owner-approved exception on 2026-12-21: history was rewritten once to remove private ID numbers. Don't merge or push clones or branches from before that date.
 - Build outputs (`_site/`, `Gallery/dist/`, `AI/AI Toolkit/apps/`, apps' `dist/`/`out/`/`build/`, `.build-logs/`) are generated. Don't commit them.
 - Don't commit `.env` files; several sub-projects have local ones.
+- Never publish student numbers or UTORids (the owner's or a teammate's). Check text and PDFs when adding coursework.
 - Cleared by the owner to publish (don't ask again): the reason given for abstract human figures in the `Websites/Xianxia Ascension` notes.
 - `.github/workflows/sync-labels.yml` runs `Automation/GitHub Valley/update-all-labels.sh` daily and needs the `LABELS_TOKEN` repo secret.
 
