@@ -17,6 +17,8 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - All 39 issues from the merged repos are transferred here (#33–#71, labels re-applied since transfers drop them). The owner deletes the 6 old repos by hand.
 
 ## Next steps
+- Audit every project once the owner has moved the rest in: keep, polish, redesign, merge or delete.
+- Chess Whisperer: build the 3D play-against-the-model showcase the owner planned, reusing `demo/model/` and the move-picking code in `demo/app.js`.
 - Optional: regenerate `Gallery/public/brand/og-image.png` and `Gallery/Screenshot.png` now the gallery has 28 projects (update the count in `Gallery/tools/og-image.py` first).
 - 3D Svelte Portfolio: its Prismic repo only has two starter pages and no `settings` document, so it can't render. It is set up to prerender statically under `/projects/3d-svelte-portfolio/`; it needs its content recreated (or moved into local files) before it can join Design Valley.
 - CareerFlow and Digital Hippo: deploy on Vercel from their folders once the owner provides env vars (CareerFlow: `DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth; Digital Hippo: Payload secret, MongoDB URL, Stripe, Resend), then add them to App Valley.
@@ -27,6 +29,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-21 (Chess Whisperer, Midnight Chronicles)**: Added both with `git subtree add` and full history (Chess Whisperer from the team's `main` at `706b05a`). Published the owner's chess demo and removed local folder paths from its model file.
 - **2026-12-21 (University)**: Added the four CSC384 assignments to `University/CS Labs/`. Fall 2026 course folders are in the gitignored `University/Course Assests/`. Audit TODO: CSC367 code carries a licence that forbids distribution, so decide there whether any of it can be shown.
 - **2026-12-21 (Script Valley)**: Added a general web page image downloader (`image-extract.py`), the Images Combine grid scripts and the Burst Pile Effect demo (not in the Playground yet). Next: move more projects in, then audit every project (keep, polish, redesign, merge or delete).
 - **2026-11-14 (Xianxia Ascension)**: Added the Xianxia typing trainer from its own repo with `git subtree add --prefix "Websites/Xianxia Ascension"` (7 commits kept), made its Vite base read `BASE_PATH`, added it to `build.sh` APPS and to the Games valley.

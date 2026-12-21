@@ -14,6 +14,8 @@ One monorepo holding every project, merged from seven repos with full history (W
 - `AI/AI Toolkit/`: one Vite + TS multi-page site (hub + 7 tools) with Netlify functions in the root `netlify/functions/`. Rules are in `AI/AI Toolkit/AGENTS.md`.
 - `Effects/Playground/`: static page that loads each effect's own folder in an iframe; the list is `Effects/Playground/effects.json`.
 - `Designs/Apple Homepage/`: React 19 + React Three Fiber; Mac and iPhone pages switch on `#mac` / `#iphone`.
+- `AI/Chess Whisperer/`: PyTorch group project (CSC413) imported from the team's repo, plus the owner's browser demo in `demo/`. Its `AGENTS.md` and `context/` are gitignored and must stay private (they include the team's chat).
+- `Chrome Extensions/Midnight Chronicles/`: MV3 extension, vanilla JS, no build. Rules are in its own `AGENTS.md`.
 - Other gallery projects are static HTML/CSS/JS or framework apps built by `build.sh`. Bulk File Renamer, Gitmoji Helper, Midnight Passages and Flappy Bird build in place.
 - `Web Apps/Case-Cobra` (Next.js) and `Web Apps/Modern-AliExpress` (Nuxt) deploy on Vercel from this repo (Root Directory = their folder). Sub-projects outside the gallery keep their own tooling and READMEs.
 
@@ -45,4 +47,4 @@ One monorepo holding every project, merged from seven repos with full history (W
 - `README.md`: overview and folder map.
 - `Gallery/README.md`: gallery features and architecture.
 - `context/`: `PROGRESS_TRACKER.md` (status, next steps, session log), `ARCHITECTURE.md` (deploy layout and gallery data flow), `UI_TOKENS.md` (gallery colours and type).
-- Nested `AGENTS.md`: `AI/AI Toolkit/`, `Automation/`.
+- Nested `AGENTS.md`: `AI/AI Toolkit/`, `Automation/`, `Chrome Extensions/Midnight Chronicles/`, `Websites/Xianxia Ascension/`.
