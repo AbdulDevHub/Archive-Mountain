@@ -15,6 +15,7 @@ data/
 src/              data pipeline, models, training, evaluation
 notebooks/        colab notebook for training on a GPU
 checkpoints/      saved model weights (not committed)
+demo/             web page to play against the LSTM model
 results/
   figures/        architecture figure, training curves, result plots
   metrics/        per-epoch training and validation logs
@@ -27,6 +28,14 @@ results/
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+```
+
+## Playable Demo
+
+`demo/` is a small web page where you play against the LSTM model. It runs in your browser, with no server code. From this folder, run the command below, then open http://localhost:8123.
+
+```bash
+uv run --no-project -m http.server 8123 -d demo
 ```
 
 ## Model

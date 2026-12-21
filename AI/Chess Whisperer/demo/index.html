@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play the Chess Move Predictor</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <div id="board" role="group" aria-label="Chess board"></div>
+
+    <section class="panel">
+      <h1>Play the Chess Move Predictor</h1>
+      <p>This LSTM learned from about 27,000 Lichess games between players rated 2100 to 2299. It plays the legal move it thinks a human would choose.</p>
+
+      <p id="status" role="status">Loading the model (23 MB)…</p>
+
+      <h2>Model's Top Moves</h2>
+      <ol id="top-moves"><li class="empty">Its three likeliest moves show up here after it plays.</li></ol>
+
+      <div class="controls">
+        <button id="new-white">New Game as White</button>
+        <button id="new-black">New Game as Black</button>
+        <button id="undo">Undo Move</button>
+      </div>
+
+      <p class="note">Pawns always promote to a queen. Piece artwork by <a href="https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard">Cburnett and Rfc1394</a>, modified by shaack, CC BY-SA 3.0.</p>
+    </section>
+  </main>
+</body>
+</html>

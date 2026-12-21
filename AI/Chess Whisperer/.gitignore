@@ -36,3 +36,14 @@ wandb/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local only: private notes, course documents and exported data
+/AGENTS.md
+/context/
+/.claude/
+/Instructions.qmd
+/CSC413_Final_Project_Proposal.pdf
+*.7z
+*.jsonl
+*.zip
+.ruff_cache/
