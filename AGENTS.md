@@ -3,7 +3,8 @@
 This file is read by AI coding agents working in this repo. It holds terse, project-specific rules and commands.
 After any meaningful change to this project, update this file, `context/PROGRESS_TRACKER.md`, and the "Project Overview" section of `README.md` to reflect the current state. Do this proactively, without being asked.
 
-Verify: cd Gallery && npm run build && npm test
+Verify: cd Gallery && npm test
+Verify-full: cd Gallery && npm run build && npm test
 
 ## Overview
 One monorepo holding every project, merged from seven repos with full history (Web Mountain, University, Automation, Mobile, Case-Cobra, Modern-AliExpress and the original Archive Mountain). Folders are grouped by type (`Websites/`, `Designs/`, `Effects/`, `Web Apps/`, `AI/`, `Desktop Apps/`, `Chrome Extensions/`, `Backend/`, `Experiments/`, `Mobile/`, `Automation/`, `University/`). The front page, `Gallery/`, is a 3D low-poly island with four valleys (Tools, Design, Apps, Games) showing only approved, deployable projects. Live at https://archive-mountain.netlify.app.

@@ -21,11 +21,13 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - 3D Svelte Portfolio: its Prismic repo only has two starter pages and no `settings` document, so it can't render. It is set up to prerender statically under `/projects/3d-svelte-portfolio/`; it needs its content recreated (or moved into local files) before it can join Design Valley.
 - CareerFlow and Digital Hippo: deploy on Vercel from their folders once the owner provides env vars (CareerFlow: `DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth; Digital Hippo: Payload secret, MongoDB URL, Stripe, Resend), then add them to App Valley.
 - Video.js effect: build out more variations (issue #72).
+- TODO: Burst Pile Effect (`Effects/Burst Pile Effect/`, inspired by the Gemini Nano Banana 3 launch): finish the demo, then add it to the Effects Playground. Checklist in its README.
 - `LABELS_TOKEN` secret must be added to this repo for the daily label sync workflow.
 - Roll the Stripe test key that is in the public history of `Web Apps/Angular Webshop`.
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-21 (Script Valley)**: Added a general web page image downloader (`image-extract.py`) and the Burst Pile Effect demo (not in the Playground yet). Next: move more projects in, then audit every project (keep, polish, redesign, merge or delete).
 - **2026-11-14 (Xianxia Ascension)**: Added the Xianxia typing trainer from its own repo with `git subtree add --prefix "Websites/Xianxia Ascension"` (7 commits kept), made its Vite base read `BASE_PATH`, added it to `build.sh` APPS and to the Games valley.
 - **2026-11-05 (consolidation)**: Grill session, then the merge. Decisions: one public repo; flat layout by type; the gallery keeps only projects the owner approved one by one ("quality over quantity"); effects and AI apps each become one site; 3D Apple + MacBook pages merged; Console Wars added; rebranded to Archive Mountain on the renamed Netlify site; issues transferred with all states, no extra labels; the owner deletes old repos manually. Cut from the gallery (still in the repo): Rename Files, Face Bomp, PWA Notes, DhikrForest, Skynet Eats, Drone Series, Scenic Forests, Momentum, Video Background Website, Glisten AI, Vuetify Image Gallery, Animated CSS Login Form, Ghost Eyes, Moving Squares, Animated Input Border, Magic Card, Shine Effect, Balloon Spawn, Filmverse, Job Board, Angular Webshop and all Chrome extensions.
 - **2026-11-05 (earlier, Web Mountain)**: Moved 15 Archive projects into Web Mountain, added App Valley, SEO, loader and hover-card fixes.
