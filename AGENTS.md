@@ -36,6 +36,7 @@ One monorepo holding every project, merged from seven repos with full history (W
 - Keep history: move files with `git mv`; never rewrite pushed history (other contributors' commits and the contribution graph depend on it).
 - Build outputs (`_site/`, `Gallery/dist/`, `AI/AI Toolkit/apps/`, apps' `dist/`/`out/`/`build/`, `.build-logs/`) are generated. Don't commit them.
 - Don't commit `.env` files; several sub-projects have local ones.
+- Cleared by the owner to publish (don't ask again): the reason given for abstract human figures in the `Websites/Xianxia Ascension` notes.
 - `.github/workflows/sync-labels.yml` runs `Automation/GitHub Valley/update-all-labels.sh` daily and needs the `LABELS_TOKEN` repo secret.
 
 ## More
