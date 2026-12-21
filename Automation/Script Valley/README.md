@@ -63,4 +63,24 @@ uv run download_stories.py --author https://www.example.com/authors/Name --skip-
 - Reads the page's embedded JSON payload (`pageText`, `pages_count`, `title`, `description`) and falls back to the DOM.
 - Waits 1 s between pages and 1.5 s between stories.
 
-Inputs and outputs (`stories.txt`, `Stories/`, `assets/`, `*.pdf`, `*.wav`, `*.mp3`) are git-ignored.
+## `image-extract.py`: Web Page Image Downloader
+
+Downloads the images from one page, or from a numbered series of pages. It handles lazy-loaded images, picks the largest `srcset` version, and skips duplicates. It reads the page's HTML only, so images added by JavaScript aren't found.
+
+```bash
+uv run image-extract.py https://example.com/gallery --min-kb 10
+uv run image-extract.py "https://example.com/items/{}.html" --start 1 --end 50
+uv run image-extract.py https://example.com/post --selector "article img" --name-selector h1
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--start`, `--end` | `1`, none | Page numbers that replace `{}` in the URL |
+| `--selector` | `img` | CSS selector for the images to save |
+| `--name-selector` | alt text, then URL | CSS selector whose text names the files |
+| `--out` | `downloaded_images` | Output folder |
+| `--min-kb` | `0` | Skip images smaller than this (icons, trackers) |
+| `--delay` | `0.3` | Seconds between requests |
+| `--timeout` | `15` | Request timeout in seconds |
+
+Inputs and outputs (`stories.txt`, `Stories/`, `downloaded_images/`, `assets/`, `*.pdf`, `*.wav`, `*.mp3`) are git-ignored.
