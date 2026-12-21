@@ -196,6 +196,19 @@ Relational database design and theory using **PostgreSQL**, from writing schemas
 
 ---
 
+### 📁 CSC384 - Artificial Intelligence
+
+Python assignments covering the main search and reasoning methods in classical AI. See the [folder README](./CS%20Labs/CSC384%20-%20Artificial%20Intelligence/README.md) for how to run them.
+
+#### Notable Highlights
+
+- **Hua Rong Dao Solver** (A1): solves the sliding-block puzzle with depth-first search and A*
+- **Connect Four Player** (A2): Minimax with alpha-beta pruning and a custom board-scoring heuristic
+- **Battleship Solitaire Solver** (A3): constraint satisfaction with backtracking and generalized arc consistency
+- **Naive Bayes Classifier** (A4): variable elimination on census data, with fairness checks by gender and race
+
+---
+
 ### 📁 CSC363 - Turing Machines
 
 Theory of computation labs implementing single-tape and multi-tape **Turing machines** as explicit state-transition tables written in [**Varphi**](https://docs.varphi-lang.com/) (`.vp` format), covering deterministic computation, tape symbol manipulation, and multi-tape coordination.

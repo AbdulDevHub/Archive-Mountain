@@ -1,0 +1,413 @@
+Result of minimax: (1, 6)
+
+Resulting tree:
+Node ID: 0
+Selected?: True
+Minimax Value: 1
+Heuristic Value: 0
+Alpha: -1000000
+Beta: 1
+Successors: [(6, 'ID: 1'), (4, 'ID: 2'), (5, 'ID: 3')]
+Board:
++---------------+
+| o o o x . . . |
+| x x o x . x . |
+| o x x o o o . |
+| x o x x x o . |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 1
+Selected?: True
+Minimax Value: 1
+Heuristic Value: 2
+Alpha: 1
+Beta: 1000000
+Successors: [(4, 'ID: 4'), (5, 'ID: 5'), (6, 'ID: 6')]
+Board:
++---------------+
+| o o o x . . . |
+| x x o x . x . |
+| o x x o o o . |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 4
+Selected?: True
+Minimax Value: -100
+Heuristic Value: 3
+Alpha: -1000000
+Beta: -100
+Successors: [(6, 'ID: 7'), (4, 'ID: 8'), (5, 'ID: 9')]
+Board:
++---------------+
+| o o o x . . . |
+| x x o x x x . |
+| o x x o o o . |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 7
+Selected?: True
+Minimax Value: -100
+Heuristic Value: -100
+Alpha: -1000000
+Beta: 1000000
+Successors: []
+Board:
++---------------+
+| o o o x . . . |
+| x x o x x x . |
+| o x x o o o o |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 8
+Selected?: True
+Minimax Value: 3
+Heuristic Value: 3
+Alpha: -1000000
+Beta: -100
+Successors: []
+Board:
++---------------+
+| o o o x o . . |
+| x x o x x x . |
+| o x x o o o . |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 9
+Selected?: True
+Minimax Value: 3
+Heuristic Value: 3
+Alpha: -1000000
+Beta: -100
+Successors: []
+Board:
++---------------+
+| o o o x . o . |
+| x x o x x x . |
+| o x x o o o . |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 5
+Selected?: True
+Minimax Value: -100
+Heuristic Value: 2
+Alpha: -100
+Beta: -100
+Successors: [(6, 'ID: 10'), (4, 'ID: 11')]
+Board:
++---------------+
+| o o o x . x . |
+| x x o x . x . |
+| o x x o o o . |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 10
+Selected?: True
+Minimax Value: -100
+Heuristic Value: -100
+Alpha: -100
+Beta: 1000000
+Successors: []
+Board:
++---------------+
+| o o o x . x . |
+| x x o x . x . |
+| o x x o o o o |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 11
+Selected?: False
+Minimax Value: 1
+Heuristic Value: 1
+Alpha: -1000000
+Beta: 1000000
+Successors: []
+Board:
++---------------+
+| o o o x . x . |
+| x x o x o x . |
+| o x x o o o . |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 6
+Selected?: True
+Minimax Value: 1
+Heuristic Value: 2
+Alpha: -100
+Beta: 1
+Successors: [(4, 'ID: 12'), (5, 'ID: 13'), (6, 'ID: 14')]
+Board:
++---------------+
+| o o o x . . . |
+| x x o x . x . |
+| o x x o o o x |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 12
+Selected?: True
+Minimax Value: 1
+Heuristic Value: 1
+Alpha: -100
+Beta: 1000000
+Successors: []
+Board:
++---------------+
+| o o o x . . . |
+| x x o x o x . |
+| o x x o o o x |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 13
+Selected?: True
+Minimax Value: 2
+Heuristic Value: 2
+Alpha: -100
+Beta: 1
+Successors: []
+Board:
++---------------+
+| o o o x . o . |
+| x x o x . x . |
+| o x x o o o x |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 14
+Selected?: True
+Minimax Value: 2
+Heuristic Value: 2
+Alpha: -100
+Beta: 1
+Successors: []
+Board:
++---------------+
+| o o o x . . . |
+| x x o x . x o |
+| o x x o o o x |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 2
+Selected?: True
+Minimax Value: 2
+Heuristic Value: 3
+Alpha: 2
+Beta: 1
+Successors: [(4, 'ID: 15'), (5, 'ID: 16'), (6, 'ID: 17')]
+Board:
++---------------+
+| o o o x . . . |
+| x x o x o x . |
+| o x x o o o . |
+| x o x x x o . |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 15
+Selected?: True
+Minimax Value: 2
+Heuristic Value: 4
+Alpha: -1000000
+Beta: 1
+Successors: [(6, 'ID: 18'), (5, 'ID: 19')]
+Board:
++---------------+
+| o o o x x . . |
+| x x o x o x . |
+| o x x o o o . |
+| x o x x x o . |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 18
+Selected?: True
+Minimax Value: 2
+Heuristic Value: 2
+Alpha: -1000000
+Beta: 1
+Successors: []
+Board:
++---------------+
+| o o o x x . . |
+| x x o x o x . |
+| o x x o o o . |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 19
+Selected?: True
+Minimax Value: 3
+Heuristic Value: 3
+Alpha: -1000000
+Beta: 1
+Successors: []
+Board:
++---------------+
+| o o o x x o . |
+| x x o x o x . |
+| o x x o o o . |
+| x o x x x o . |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 16
+Selected?: False
+Minimax Value: 0
+Heuristic Value: 3
+Alpha: -1000000
+Beta: 1000000
+Successors: []
+Board:
++---------------+
+| o o o x . x . |
+| x x o x o x . |
+| o x x o o o . |
+| x o x x x o . |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 17
+Selected?: False
+Minimax Value: 0
+Heuristic Value: 3
+Alpha: -1000000
+Beta: 1000000
+Successors: []
+Board:
++---------------+
+| o o o x . . . |
+| x x o x o x . |
+| o x x o o o . |
+| x o x x x o x |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 3
+Selected?: True
+Minimax Value: 3
+Heuristic Value: 3
+Alpha: 3
+Beta: 1
+Successors: [(4, 'ID: 20'), (6, 'ID: 21')]
+Board:
++---------------+
+| o o o x . o . |
+| x x o x . x . |
+| o x x o o o . |
+| x o x x x o . |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 20
+Selected?: True
+Minimax Value: 3
+Heuristic Value: 4
+Alpha: -1000000
+Beta: 1
+Successors: [(6, 'ID: 22'), (4, 'ID: 23')]
+Board:
++---------------+
+| o o o x . o . |
+| x x o x x x . |
+| o x x o o o . |
+| x o x x x o . |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 22
+Selected?: True
+Minimax Value: 3
+Heuristic Value: 3
+Alpha: -1000000
+Beta: 1
+Successors: []
+Board:
++---------------+
+| o o o x . o . |
+| x x o x x x . |
+| o x x o o o . |
+| x o x x x o o |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 23
+Selected?: True
+Minimax Value: 4
+Heuristic Value: 4
+Alpha: -1000000
+Beta: 1
+Successors: []
+Board:
++---------------+
+| o o o x o o . |
+| x x o x x x . |
+| o x x o o o . |
+| x o x x x o . |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+Node ID: 21
+Selected?: False
+Minimax Value: 0
+Heuristic Value: 3
+Alpha: -1000000
+Beta: 1000000
+Successors: []
+Board:
++---------------+
+| o o o x . o . |
+| x x o x . x . |
+| o x x o o o . |
+| x o x x x o x |
+| x x x o o x o |
+| x x o x o o o |
++---------------+
+
+
+Process finished with exit code 0

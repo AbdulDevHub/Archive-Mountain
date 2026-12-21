@@ -1,0 +1,17 @@
+    # Notice that "o" is MAX, even though it is "x"'s turn.
+    # Also, the board appears sideways because of the [col][row] indexing
+    test_state = State(7, 6, 'o', [['x', 'x', 'x', 'o', 'x', 'o'],
+                                   ['x', 'x', 'o', 'x', 'x', 'o'],
+                                   ['o', 'x', 'x', 'x', 'o', 'o'],
+                                   ['x', 'o', 'x', 'o', 'x', 'x'],
+                                   ['o', 'o', 'x', 'o', '.', '.'],
+                                   ['o', 'x', 'o', 'o', 'x', '.'],
+                                   ['o', 'o', '.', '.', '.', '.']])
+
+    root = MinimaxNode(deepcopy(test_state))
+    result = minimax(root, 3, 'x', three_line_heur)
+
+    print("Result of minimax: " + str(result))
+    print()
+    print("Resulting tree:")
+    print_tree(root)
