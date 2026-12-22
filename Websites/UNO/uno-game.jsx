@@ -484,11 +484,6 @@ export default function App() {
             textShadow: "none", filter: "drop-shadow(0 4px 20px rgba(229,62,62,0.4))" }}>
             UNO
           </div>
-          <div style={{ position: "absolute", top: -8, right: -16, background: "#e53e3e",
-            color: "white", borderRadius: 20, padding: "2px 10px", fontSize: 13, fontWeight: 700,
-            transform: "rotate(15deg)", boxShadow: "0 2px 8px rgba(229,62,62,0.5)" }}>
-            ONLINE
-          </div>
         </div>
         <div style={{ color: "rgba(255,255,255,0.5)", fontFamily: "'Nunito',sans-serif",
           fontSize: 14, marginBottom: 48, letterSpacing: 2, textTransform: "uppercase" }}>
