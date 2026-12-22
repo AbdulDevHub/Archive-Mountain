@@ -7,7 +7,7 @@
 # System Architecture
 
 ## Overview
-Fiery Passages is an on-device story audio synthesizer and player. It operates completely client-side in the browser or as a Chrome Extension with zero external server dependencies for inference.
+Midnight Passages is an on-device story audio synthesizer and player. It operates completely client-side in the browser or as a Chrome Extension with zero external server dependencies for inference.
 
 ```
 [ User Input: .txt Story / Drop ]

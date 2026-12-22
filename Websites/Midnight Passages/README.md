@@ -1,8 +1,8 @@
-# Fiery Passages
+# Midnight Passages
 
 ## Project Overview
 
-Fiery Passages is a personal story audio player that turns written stories into spoken audio entirely on your device. You drop in `.txt` story files, choose from a wide variety of English voices, and press play. The audio is synthesized locally using the high-quality Kokoro-82M neural model running in WebAssembly or WebGPU — meaning no audio leaves your computer, there are no subscriptions or API keys, and your listening experience works completely offline once the voice model is downloaded. Generated audio is stored in your browser's IndexedDB so re-listening is instant.
+Midnight Passages is a personal story audio player that turns written stories into spoken audio entirely on your device. You drop in `.txt` story files, choose from a wide variety of English voices, and press play. The audio is synthesized locally using the high-quality Kokoro-82M neural model running in WebAssembly or WebGPU — meaning no audio leaves your computer, there are no subscriptions or API keys, and your listening experience works completely offline once the voice model is downloaded. Generated audio is stored in your browser's IndexedDB so re-listening is instant.
 
 The player features an integrated visual stage where you can switch seamlessly between a dynamic audio frequency **Waveform** visualizer and smoothly looping ambient videos (**Cozy Cottage** fireplace & rain and **Brown Noise**), complete with an immersive **Full Screen Mode** with keyboard hotkeys and floating interactive playback HUD.
 
@@ -55,8 +55,8 @@ import { assetUrl } from '../lib/assets'
 1. Run `npm run build` to generate the production bundle in `dist/`.
 2. Open `chrome://extensions` in Google Chrome or any Chromium-based browser.
 3. Enable **Developer mode** (toggle in the top-right corner).
-4. Click **Load unpacked** and select the `dist/` directory (or the project root for direct source extension loading).
-5. Click the extension icon or press **Alt+E** to launch Fiery Passages in a tab.
+4. Click **Load unpacked** and select the `midnight-passages/` folder that the build makes.
+5. Click the extension icon or press **Alt+E** to launch Midnight Passages in a tab.
 
 ---
 

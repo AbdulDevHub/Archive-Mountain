@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Fiery Passages",
+  "name": "Midnight Passages",
   "version": "1.1",
   "description": "Story audio player with on-device text-to-speech and a visualizer",
   "permissions": [
@@ -23,11 +23,11 @@
   },
   "action": {
     "default_icon": {
-      "16": "Favicon.png",
-      "48": "Favicon.png",
-      "128": "Favicon.png"
+      "16": "public/Favicon.png",
+      "48": "public/Favicon.png",
+      "128": "public/Favicon.png"
     },
-    "default_title": "Open Fiery Passages"
+    "default_title": "Open Midnight Passages"
   },
   "background": {
     "service_worker": "scripts/background.js"
@@ -37,12 +37,12 @@
       "suggested_key": {
         "default": "Alt+E"
       },
-      "description": "Open Fiery Passages"
+      "description": "Open Midnight Passages"
     }
   },
   "icons": {
-    "16": "Favicon.png",
-    "48": "Favicon.png",
-    "128": "Favicon.png"
+    "16": "public/Favicon.png",
+    "48": "public/Favicon.png",
+    "128": "public/Favicon.png"
   }
 }

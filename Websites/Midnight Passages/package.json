@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Fiery Passages - story audio player with on-device Kokoro text-to-speech",
+  "description": "Midnight Passages - story audio player with on-device Kokoro text-to-speech",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

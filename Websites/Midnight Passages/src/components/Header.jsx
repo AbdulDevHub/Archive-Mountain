@@ -31,10 +31,10 @@ export function Header({
     <header className="app-header">
       <div className="header-left">
         <div className="logo-badge">
-          <img src={assetUrl('/Favicon.png')} alt="Fiery Passages Logo" />
+          <img src={assetUrl('/Favicon1.jpg')} alt="Midnight Passages Logo" />
         </div>
         <div className="header-title-wrap">
-          <h1>Fiery Passages</h1>
+          <h1>Midnight Passages</h1>
           <span className="version-badge">v1.1</span>
         </div>
       </div>

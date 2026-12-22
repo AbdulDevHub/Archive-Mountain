@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Fiery Passages - Design System & Modern CSS
+   Midnight Passages - Design System & Modern CSS
    ========================================================================== */
 
 :root {
@@ -112,9 +112,10 @@ header.app-header {
 }
 
 .logo-badge img {
-  width: 1.35rem;
-  height: 1.35rem;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
 }
 
 .header-title-wrap {
@@ -989,5 +990,30 @@ footer.app-footer {
     min-height: 85px;
     height: 85px;
     flex: 0 0 85px;
+  }
+}
+
+/* Phones: the title gets its own row and the controls share two columns */
+@media (max-width: 640px) {
+  header.app-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+  .header-right {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .header-right > * {
+    min-width: 0;
+    min-height: 44px;
+  }
+  .header-right #engineSelect {
+    grid-column: 2 / -1;
+  }
+  select.ctrl-select {
+    width: 100%;
+    max-width: none;
   }
 }

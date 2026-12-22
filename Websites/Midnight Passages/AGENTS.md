@@ -1,14 +1,14 @@
 <!--
-  AGENTS.md — Machine-readable guide for AI coding agents working on Fiery Passages.
+  AGENTS.md — Machine-readable guide for AI coding agents working on Midnight Passages.
   Provides critical project architecture, commands, rules, and boundaries.
   After any meaningful change to this project, update this file, context/PROGRESS_TRACKER.md,
   and the "Project Overview" section of README.md to reflect the current state — do this proactively, without being asked.
 -->
 
-# Fiery Passages (Agent Guide)
+# Midnight Passages (Agent Guide)
 
 ## Project Overview
-Fiery Passages is an on-device story audio player built with React and Vite. It parses story text files, synthesizes speech locally using Kokoro-82M (via ONNX Runtime Web in WebAssembly/WebGPU with no cloud backend), and delivers gapless audio playback with visualizer frequency analysis, smoothly looping ambient video players (Cozy Cottage and Brown Noise), and an immersive full screen mode.
+Midnight Passages is an on-device story audio player built with React and Vite. It parses story text files, synthesizes speech locally using Kokoro-82M (via ONNX Runtime Web in WebAssembly/WebGPU with no cloud backend), and delivers gapless audio playback with visualizer frequency analysis, smoothly looping ambient video players (Cozy Cottage and Brown Noise), and an immersive full screen mode.
 
 ## Tech Stack
 - **Framework & Bundler**: React 19, Vite 6, `@vitejs/plugin-react`
