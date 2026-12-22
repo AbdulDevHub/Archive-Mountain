@@ -19,7 +19,6 @@ const onGenerateSubmit = (e) => {
     setTimeout(() => {
       hideSpinner();
       generateQRCode(url, size);
-      showScanner();
       // Generate the save button after the qr code image src is ready
       setTimeout(() => {
         // Get save url
@@ -47,12 +46,6 @@ const clearUI = () => {
   if (saveBtn) {
     saveBtn.remove();
   }
-};
-
-// hide  scanner
-const showScanner = () => {
-  const scanner = document.getElementById("qrCodeContainer");
-  scanner.style.display = "block";
 };
 
 // Show spinner

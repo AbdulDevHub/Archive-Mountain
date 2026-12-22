@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PokeDex</title>
+    <title>Pokedex</title>
     <script src="./javascript/setup.js"></script>
     <script src="./javascript/pokemon-list.js"></script>
     <script src="./javascript/pokemon-info.js"></script>
@@ -14,7 +14,7 @@
 <body onload="getAllNames()" class="row">
     <!--Setup Loading Div-->
     <div id="loading-div">
-        <img src="src/pokeball-icon.png" class="loading-ball">
+        <img src="src/pokeball-icon.png" alt="" class="loading-ball">
     </div>
 
     <!--Search Bar and render search pokemon-->
@@ -35,13 +35,13 @@
     
     <!--responsive current pokemon-->
     <div id="current-pokemon-responsive-background" class="hide"></div>
-    <div id="current-pokemon-responsive-close" class="hide" onclick="closePokemonInfo()"><img src="src/close-icon.png"></div>
+    <div id="current-pokemon-responsive-close" class="hide" onclick="closePokemonInfo()"><img src="src/close-icon.png" alt="Close"></div>
 
     <!--current selected pokemon-->
     <div id="current-pokemon-container" class="container column center">
     
 
-        <img id="current-pokemon-image" src="src/no-pokemon-selected-image.png">
+        <img id="current-pokemon-image" alt="" src="src/no-pokemon-selected-image.png">
 
         <!--Info-->
         <div id="current-pokemon-info" class="hide">
@@ -130,11 +130,11 @@
             <div id="current-pokemon-evolution-chain-container">
                 <h4>Evolution</h4>
                 <div class="row center">
-                    <img id="current-pokemon-evolution-0" class="current-pokemon-evolution-image" src="./src/pokeball-icon.png">
+                    <img id="current-pokemon-evolution-0" alt="Evolution stage 1" class="current-pokemon-evolution-image" src="./src/pokeball-icon.png">
                     <div id="current-pokemon-evolution-level-0" class="current-pokemon-evolution-level-container font-size-12 bold">Lv. 16</div>
-                    <img id="current-pokemon-evolution-1" class="current-pokemon-evolution-image" src="./src/pokeball-icon.png">
+                    <img id="current-pokemon-evolution-1" alt="Evolution stage 2" class="current-pokemon-evolution-image" src="./src/pokeball-icon.png">
                     <div id="current-pokemon-evolution-level-1"class="current-pokemon-evolution-level-container font-size-12 bold">Lv. 36</div>
-                    <img id="current-pokemon-evolution-2" class="current-pokemon-evolution-image" src="./src/pokeball-icon.png">
+                    <img id="current-pokemon-evolution-2" alt="Evolution stage 3" class="current-pokemon-evolution-image" src="./src/pokeball-icon.png">
                 </div>
             </div>
         </div>
@@ -147,11 +147,11 @@
 
     <!--Back to top button-->
     <div id="back-to-top-button" class="hide" onclick="backToTop()">
-        <img src="src/arrow-up-icon.png">
+        <img src="src/arrow-up-icon.png" alt="Back to top">
     </div>
 
     <!--Loading selected pokemon-->
-    <img id="current-pokemon-loading" src="src/pokeball-icon.png" class="loading-ball">
+    <img id="current-pokemon-loading" alt="" src="src/pokeball-icon.png" class="loading-ball">
 
 </body>
 </html>

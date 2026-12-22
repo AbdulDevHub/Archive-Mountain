@@ -6,7 +6,6 @@ var hex = document.getElementById('hex');
 var rgb = document.getElementById('rgb');
 var hsl = document.getElementById('hsl');
 var cmyk = document.getElementById('cmyk');
-var icon = document.getElementById('github');
 var clipboard = document.getElementById('clipboard');
 var title = document.getElementById('title');
 
@@ -249,9 +248,7 @@ function changeFontColor(lightness) {
 
 	if (lightness > 50) {
 		content.style.color = '#333';
-		icon.style.color = '#333';
 	} else if (lightness <= 50) {
 		content.style.color = '#fff';
-		icon.style.color = '#fff';
 	}
 }
