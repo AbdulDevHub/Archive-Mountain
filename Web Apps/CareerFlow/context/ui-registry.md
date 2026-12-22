@@ -98,3 +98,11 @@ Badge container pattern: `inline-flex items-center gap-1.5 rounded-full px-2.5 p
 - Title: `mt-4 text-sm font-medium text-slate-900`
 - Description: `mt-1 text-sm text-slate-500`
 - Optional CTA button centered below
+
+## Added 2026-12-21
+
+- **Theme tokens** moved to `app/theme.css`, shared by the app and `demo-site/`.
+- **Filter pills**: `min-h-11 rounded-full px-4 text-sm font-medium`, selected `bg-brand-600 text-white`, otherwise white with `ring-1 ring-inset ring-slate-300`.
+- **Skill chips**: `rounded-full px-3 py-1 text-sm font-medium ring-1 ring-inset`, emerald for have, amber for missing.
+- **Progress**: native `<progress>` styled in `SkillBar`, accent-600 on slate-200.
+- Page, section and card titles use Title Case. `FieldWrapper` wraps its input in the label.

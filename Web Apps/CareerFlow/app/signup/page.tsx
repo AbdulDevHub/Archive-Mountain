@@ -41,7 +41,7 @@ export default function SignupPage() {
     <div className="flex flex-1 items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm shadow-slate-900/5">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Sign up</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Sign Up</h1>
           <p className="mt-1 text-sm text-slate-500">Create your CareerFlow account.</p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -69,7 +69,7 @@ export default function SignupPage() {
 
             <Button type="submit" disabled={signup.isPending} className="w-full">
               <UserPlus className="h-4 w-4" />
-              {signup.isPending ? "Creating account…" : "Sign up"}
+              {signup.isPending ? "Creating account…" : "Sign Up"}
             </Button>
           </form>
         </div>
@@ -77,7 +77,7 @@ export default function SignupPage() {
         <p className="mt-4 text-center text-sm text-slate-500">
           Already have an account?{" "}
           <Link href="/login" className="font-medium text-brand-600 hover:text-brand-700">
-            Log in
+            Log In
           </Link>
         </p>
       </div>

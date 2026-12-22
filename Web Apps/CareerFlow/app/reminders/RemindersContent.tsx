@@ -48,14 +48,14 @@ export function RemindersContent() {
     <PageContainer>
       <PageHeader
         title="Reminders"
-        description="Upcoming and past application follow-ups, queued via BullMQ"
+        description="Upcoming and past follow-ups"
         action={
           <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-white p-1">
             {FILTERS.map((f) => (
               <button
                 key={f.value}
                 onClick={() => setFilter(f.value)}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`min-h-11 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                   filter === f.value ? "bg-brand-600 text-white" : "text-slate-600 hover:bg-slate-100"
                 }`}
               >
@@ -78,11 +78,11 @@ export function RemindersContent() {
         <Card>
           <EmptyState
             icon={Bell}
-            title="No reminders yet"
+            title="No Reminders Yet"
             description="Schedule a follow-up from any application to see it here."
             action={
               <Link href="/dashboard">
-                <Button variant="secondary">Go to dashboard</Button>
+                <Button variant="secondary">Go to Dashboard</Button>
               </Link>
             }
           />

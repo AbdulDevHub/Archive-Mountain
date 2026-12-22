@@ -11,10 +11,10 @@ interface FieldWrapperProps {
 export function FieldWrapper({ label, htmlFor, hint, error, children }: FieldWrapperProps) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1 block text-sm font-medium text-slate-700">
-        {label}
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-700">
+        <span className="mb-1 block">{label}</span>
+        {children}
       </label>
-      {children}
       {hint && !error && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
       {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
     </div>
@@ -22,7 +22,7 @@ export function FieldWrapper({ label, htmlFor, hint, error, children }: FieldWra
 }
 
 const inputClasses =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none disabled:opacity-50";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none disabled:opacity-50";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: boolean;

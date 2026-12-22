@@ -30,6 +30,13 @@ refinements, and deployment concerns.
   design; documented in `worker/reminderWorker.ts`.
 - **Batch match page** (`/match`) — score one resume against many
   postings; posting created inline in the new-application flow.
+- **Skill match** (2026-12-21): which of a posting's skills the resume names
+  ("You Have" / "Missing"), on the application pages and as a bar on each
+  dashboard card. The dashboard also got stage filters with counts, search,
+  sorting and new stats. These ideas came from Job-Pilot, a tutorial project
+  that was then deleted.
+- **Public demo** (`demo-site/`): the real screens on sample data in the
+  browser, no server or login.
 - **Landing / login / signup / demo** — restyled with the design system.
 - **Scaffolding leftovers removed** — `page.module.css`, unused SVGs,
   old inline delete buttons; sticky navbar + footer in `app/layout.tsx`.
@@ -56,6 +63,10 @@ refinements, and deployment concerns.
       a few key pages before calling it portfolio-ready.
 - [ ] Consider adding a "similar postings" browse feature — the one
       feature that would need a GIN index (see `scripts/explain-analyze.sql`).
+
+- [ ] More ideas from Job-Pilot, not built: find jobs through a listings API
+      (it used Adzuna), a company research panel on each application, and a
+      profile completeness ring listing the missing fields.
 
 ## Conventions to preserve
 

@@ -45,14 +45,14 @@ export function MatchScoreCard({ resumeId, jobPostingId }: { resumeId: string; j
         <CardBody>
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-medium text-slate-900">No match score yet</p>
+              <p className="text-sm font-medium text-slate-900">No Match Score Yet</p>
               <p className="mt-0.5 text-sm text-slate-500">
-                Score this resume against the job posting using Postgres full-text search and trigram similarity.
+                Compare the wording of this resume with the job posting.
               </p>
             </div>
             <Button onClick={() => compute.mutate({ resumeId, jobPostingId })} disabled={compute.isPending}>
               {compute.isPending ? <Spinner className="h-4 w-4 border-white/40 border-t-white" /> : <Sparkles className="h-4 w-4" />}
-              {compute.isPending ? "Computing…" : "Compute match score"}
+              {compute.isPending ? "Computing…" : "Compute Match Score"}
             </Button>
           </div>
           {compute.error && <p className="mt-3 text-sm text-red-600">{compute.error.message}</p>}
@@ -66,8 +66,8 @@ export function MatchScoreCard({ resumeId, jobPostingId }: { resumeId: string; j
   return (
     <Card className={isStale ? "border-amber-300" : undefined}>
       <CardHeader
-        title="Match score"
-        description="Postgres full-text + trigram similarity"
+        title="Text Match"
+        description="How closely the wording matches"
         action={
           <button
             onClick={() => setShowHistory((v) => !v)}
@@ -113,7 +113,7 @@ export function MatchScoreCard({ resumeId, jobPostingId }: { resumeId: string; j
 
         {showHistory && (
           <div className="mt-5 border-t border-slate-100 pt-4">
-            <h4 className="mb-3 text-sm font-semibold text-slate-900">Score history</h4>
+            <h4 className="mb-3 text-sm font-semibold text-slate-900">Score History</h4>
             {history.isLoading && (
               <div className="flex items-center gap-2 text-sm text-slate-500">
                 <Spinner /> Loading history…

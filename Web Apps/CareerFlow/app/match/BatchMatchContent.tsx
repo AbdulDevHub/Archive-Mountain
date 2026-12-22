@@ -38,7 +38,7 @@ export function BatchMatchContent() {
   return (
     <PageContainer>
       <PageHeader
-        title="Batch match"
+        title="Batch Match"
         description="Re-score one resume against multiple job postings at once"
       />
 
@@ -60,7 +60,7 @@ export function BatchMatchContent() {
               </FieldWrapper>
 
               <div>
-                <p className="mb-1 block text-sm font-medium text-slate-700">Job postings</p>
+                <p className="mb-1 block text-sm font-medium text-slate-700">Job Postings</p>
                 {jobPostings.isLoading && (
                   <div className="flex items-center gap-2 text-sm text-slate-500">
                     <Spinner /> Loading postings…
@@ -77,6 +77,8 @@ export function BatchMatchContent() {
                         <button
                           key={jp.id}
                           type="button"
+                          role="checkbox"
+                          aria-checked={checked}
                           onClick={() => togglePosting(jp.id)}
                           className={`flex w-full items-start gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                             checked ? "bg-brand-50 text-brand-900" : "text-slate-700 hover:bg-slate-50"
@@ -89,7 +91,7 @@ export function BatchMatchContent() {
                           )}
                           <span>
                             <span className="block font-medium">{jp.title}</span>
-                            <span className="block text-xs text-slate-500">{jp.company}</span>
+                            <span className="block text-xs text-slate-600">{jp.company}</span>
                           </span>
                         </button>
                       );
@@ -120,7 +122,7 @@ export function BatchMatchContent() {
             <Card>
               <EmptyState
                 icon={Sparkles}
-                title="No scores yet"
+                title="No Scores Yet"
                 description="Select a resume and at least one job posting, then run the batch to see full-text and trigram scores."
               />
             </Card>

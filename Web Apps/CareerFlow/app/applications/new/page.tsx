@@ -5,7 +5,8 @@ import Link from "next/link";
 import { ArrowLeft, Plus, Check } from "lucide-react";
 import { trpc } from "@/lib/trpc/client";
 import { MatchScoreCard } from "@/app/components/MatchScoreCard";
-import { Button } from "@/app/components/ui/Button";
+import { SkillMatchCard } from "@/app/components/SkillMatch";
+import { Button, buttonClasses } from "@/app/components/ui/Button";
 import { Card, CardBody, CardHeader } from "@/app/components/ui/Card";
 import { FieldWrapper, TextInput, TextArea, Select } from "@/app/components/ui/FormFields";
 import { Spinner } from "@/app/components/ui/Spinner";
@@ -60,6 +61,15 @@ export default function NewApplicationPage() {
     },
   });
 
+  function logAnother() {
+    createApplication.reset();
+    setCompany("");
+    setRole("");
+    setNotes("");
+    setSelectedJobPostingId("");
+    setSelectedResumeId("");
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     createApplication.mutate({
@@ -82,12 +92,12 @@ export default function NewApplicationPage() {
     <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
       <Link
         href="/dashboard"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900"
+        className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900"
       >
         <ArrowLeft className="h-4 w-4" /> Back to dashboard
       </Link>
 
-      <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Log an application</h1>
+      <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Log An Application</h1>
       <p className="mt-1 text-sm text-slate-500">Track a new application and optionally link a posting and resume.</p>
 
       {!created && (
@@ -95,7 +105,7 @@ export default function NewApplicationPage() {
           {/* ── Job posting section ── */}
           <Card>
             <CardHeader
-              title="Job posting"
+              title="Job Posting"
               description="Optional — link to a saved posting"
               action={
                 jobPostingMode === "select" ? (
@@ -114,7 +124,7 @@ export default function NewApplicationPage() {
               {jobPostings.error && <p className="text-sm text-red-600">{jobPostings.error.message}</p>}
 
               {jobPostingMode === "select" && (
-                <Select value={selectedJobPostingId} onChange={(e) => setSelectedJobPostingId(e.target.value)}>
+                <Select aria-label="Job Posting" value={selectedJobPostingId} onChange={(e) => setSelectedJobPostingId(e.target.value)}>
                   <option value="">— None —</option>
                   {jobPostings.data?.map((jp) => (
                     <option key={jp.id} value={jp.id}>
@@ -151,7 +161,7 @@ export default function NewApplicationPage() {
                         })
                       }
                     >
-                      {createJobPosting.isPending ? "Saving…" : "Save posting"}
+                      {createJobPosting.isPending ? "Saving…" : "Save Posting"}
                     </Button>
                     <Button variant="ghost" size="sm" type="button" onClick={() => setJobPostingMode("select")}>
                       Cancel
@@ -184,7 +194,7 @@ export default function NewApplicationPage() {
               {resumes.error && <p className="text-sm text-red-600">{resumes.error.message}</p>}
 
               {resumeMode === "select" && (
-                <Select value={selectedResumeId} onChange={(e) => setSelectedResumeId(e.target.value)}>
+                <Select aria-label="Resume" value={selectedResumeId} onChange={(e) => setSelectedResumeId(e.target.value)}>
                   <option value="">— None —</option>
                   {resumes.data?.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -199,7 +209,7 @@ export default function NewApplicationPage() {
                   <FieldWrapper label="Label" hint="e.g. 'Backend-focused'">
                     <TextInput placeholder="Backend-focused" value={newLabel} onChange={(e) => setNewLabel(e.target.value)} />
                   </FieldWrapper>
-                  <FieldWrapper label="Resume text">
+                  <FieldWrapper label="Resume Text">
                     <TextArea placeholder="Paste your resume text…" value={newText} onChange={(e) => setNewText(e.target.value)} rows={6} />
                   </FieldWrapper>
                   {createResume.error && <p className="text-sm text-red-600">{createResume.error.message}</p>}
@@ -210,7 +220,7 @@ export default function NewApplicationPage() {
                       disabled={!newLabel || !newText || createResume.isPending}
                       onClick={() => createResume.mutate({ label: newLabel, text: newText })}
                     >
-                      {createResume.isPending ? "Saving…" : "Save resume"}
+                      {createResume.isPending ? "Saving…" : "Save Resume"}
                     </Button>
                     <Button variant="ghost" size="sm" type="button" onClick={() => setResumeMode("select")}>
                       Cancel
@@ -243,7 +253,7 @@ export default function NewApplicationPage() {
 
           <Button type="submit" disabled={createApplication.isPending || !company || !role} className="w-full">
             {createApplication.isPending ? <Spinner className="h-4 w-4 border-white/40 border-t-white" /> : <Check className="h-4 w-4" />}
-            {createApplication.isPending ? "Logging…" : "Log application"}
+            {createApplication.isPending ? "Logging…" : "Log Application"}
           </Button>
         </form>
       )}
@@ -268,7 +278,10 @@ export default function NewApplicationPage() {
           </Card>
 
           {created.jobPostingId && created.resumeId ? (
-            <MatchScoreCard resumeId={created.resumeId} jobPostingId={created.jobPostingId} />
+            <>
+              <SkillMatchCard resumeId={created.resumeId} jobPostingId={created.jobPostingId} />
+              <MatchScoreCard resumeId={created.resumeId} jobPostingId={created.jobPostingId} />
+            </>
           ) : (
             <Card>
               <CardBody className="text-sm text-slate-500">
@@ -278,12 +291,8 @@ export default function NewApplicationPage() {
           )}
 
           <div className="flex items-center gap-3">
-            <Link href="/dashboard">
-              <Button variant="secondary">Back to dashboard</Button>
-            </Link>
-            <Link href="/applications/new">
-              <Button>Log another</Button>
-            </Link>
+            <Link href="/dashboard" className={buttonClasses("secondary")}>Back to Dashboard</Link>
+            <Button onClick={logAnother}>Log Another</Button>
           </div>
         </div>
       )}

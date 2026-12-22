@@ -42,7 +42,7 @@ export default function LoginPage() {
     <div className="flex flex-1 items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm shadow-slate-900/5">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Log in</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Log In</h1>
           <p className="mt-1 text-sm text-slate-500">Welcome back to CareerFlow.</p>
 
           <form onSubmit={handleCredentialsLogin} className="mt-6 space-y-4">
@@ -63,7 +63,7 @@ export default function LoginPage() {
 
             <Button type="submit" disabled={submitting} className="w-full">
               <LogIn className="h-4 w-4" />
-              {submitting ? "Logging in…" : "Log in"}
+              {submitting ? "Logging in…" : "Log In"}
             </Button>
           </form>
 
@@ -87,7 +87,7 @@ export default function LoginPage() {
         <p className="mt-4 text-center text-sm text-slate-500">
           No account?{" "}
           <Link href="/signup" className="font-medium text-brand-600 hover:text-brand-700">
-            Sign up
+            Sign Up
           </Link>
         </p>
       </div>

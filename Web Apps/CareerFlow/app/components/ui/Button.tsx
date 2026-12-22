@@ -20,13 +20,18 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "px-3 py-1.5 text-sm font-medium",
-  md: "px-4 py-2 text-sm font-medium",
+  sm: "min-h-11 px-3 py-1.5 text-sm font-medium",
+  md: "min-h-11 px-4 py-2 text-sm font-medium",
 };
+
+/** The same look for a link, so a button never has to sit inside one */
+export function buttonClasses(variant: ButtonVariant = "primary", size: ButtonSize = "md") {
+  return `${variantClasses[variant]} ${sizeClasses[size]}`;
+}
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = "primary", size = "md", className, type = "button", ...props }, ref) => {
-    const classes = [variantClasses[variant], sizeClasses[size], className].filter(Boolean).join(" ");
+    const classes = [buttonClasses(variant, size), className].filter(Boolean).join(" ");
     return <button ref={ref} type={type} className={classes} {...props} />;
   },
 );

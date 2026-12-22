@@ -24,6 +24,7 @@ polish applies to everything.
 
 - **No AI/LLM anywhere in the matching logic** — smart matching is
   Postgres full-text search + trigram similarity only (`lib/matching.ts`).
+  The skill match (`lib/skills.ts`) is a plain word lookup next to those scores.
 - **No inline styles.** Use the shared UI primitives in
   `app/components/ui/` and Tailwind classes per `context/ui-registry.md`.
   Never introduce a raw hex color into a component — use tokenized
@@ -33,6 +34,12 @@ polish applies to everything.
 - **tRPC transport is plain JSON** — no superjson. A `Date` sent from
   the client arrives as a string. Use `z.coerce.date()` in input schemas,
   never `z.date()`, when the client sends a date.
+- **The public demo** (`demo-site/`, published at `/projects/careerflow/` on
+  Archive Mountain) runs the real screens in `app/` with the tRPC client and
+  Next.js links swapped for browser versions. When a screen calls a new
+  procedure, add it to `demo-site/src/api.js`; when it imports another package,
+  add that to `demo-site/package.json` and `dedupe` in its Vite config.
+  Check with `cd demo-site && npm test && npm run build`.
 - **Protected pages** follow the Server-Component-gate + Client-Component-content
   split (see `app/dashboard/page.tsx` + `DashboardContent.tsx`). The
   server gate is the actual security boundary; do not rely on

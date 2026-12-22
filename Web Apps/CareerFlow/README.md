@@ -5,6 +5,8 @@
 > conventions and non-negotiables live in `AGENTS.md`; current status and
 > next steps live in `context/progress-tracker.md`.
 
+**[Try the demo →](https://archive-mountain.netlify.app/projects/careerflow/)** It runs the real screens on made-up jobs, with no account or server. Its code is in [`demo-site/`](./demo-site).
+
 ## Screenshots
 
 <details>

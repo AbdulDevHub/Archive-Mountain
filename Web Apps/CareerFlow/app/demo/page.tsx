@@ -27,7 +27,7 @@ export default function DemoPage() {
       <div className="space-y-8">
         {/* Job postings */}
         <section>
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">Job postings</h2>
+          <h2 className="mb-4 text-lg font-semibold text-slate-900">Job Postings</h2>
           {jobPostings.isLoading && (
             <div className="flex items-center gap-3 py-8 text-sm text-slate-500">
               <Spinner /> Loading postings…
@@ -36,7 +36,7 @@ export default function DemoPage() {
           {jobPostings.error && <p className="py-4 text-sm text-red-600">{jobPostings.error.message}</p>}
           {jobPostings.data && jobPostings.data.length === 0 && (
             <Card>
-              <EmptyState icon={Briefcase} title="No postings" description="No seeded job postings yet." />
+              <EmptyState icon={Briefcase} title="No Postings" description="No seeded job postings yet." />
             </Card>
           )}
           {jobPostings.data && jobPostings.data.length > 0 && (
@@ -64,7 +64,7 @@ export default function DemoPage() {
           {applications.error && <p className="py-4 text-sm text-red-600">{applications.error.message}</p>}
           {applications.data && applications.data.length === 0 && (
             <Card>
-              <EmptyState icon={Layers} title="No applications" description="No seeded applications yet." />
+              <EmptyState icon={Layers} title="No Applications" description="No seeded applications yet." />
             </Card>
           )}
           {applications.data && applications.data.length > 0 && (
@@ -93,7 +93,7 @@ export default function DemoPage() {
 
         {/* Match scores */}
         <section>
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">Match scores</h2>
+          <h2 className="mb-4 text-lg font-semibold text-slate-900">Match Scores</h2>
           {matchResults.isLoading && (
             <div className="flex items-center gap-3 py-8 text-sm text-slate-500">
               <Spinner /> Loading match scores…
@@ -102,7 +102,7 @@ export default function DemoPage() {
           {matchResults.error && <p className="py-4 text-sm text-red-600">{matchResults.error.message}</p>}
           {matchResults.data && matchResults.data.length === 0 && (
             <Card>
-              <EmptyState icon={Sparkles} title="No match scores" description="No seeded match scores yet." />
+              <EmptyState icon={Sparkles} title="No Match Scores" description="No seeded match scores yet." />
             </Card>
           )}
           {matchResults.data && matchResults.data.length > 0 && (

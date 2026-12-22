@@ -12,6 +12,7 @@ import { Spinner } from "@/app/components/ui/Spinner";
 import { FieldWrapper, TextInput, TextArea, Select } from "@/app/components/ui/FormFields";
 import { ConfirmDeleteModal } from "@/app/components/ui/ConfirmDeleteModal";
 import { MatchScoreCard } from "@/app/components/MatchScoreCard";
+import { SkillMatchCard } from "@/app/components/SkillMatch";
 
 const STATUSES = ["saved", "applied", "interviewing", "offer", "rejected", "withdrawn", "accepted"] as const;
 
@@ -84,7 +85,7 @@ export function ApplicationDetail({ applicationId }: { applicationId: string }) 
       <div className="px-4 py-16 text-center">
         <p className="text-sm text-red-600">{app.error?.message ?? "Application not found."}</p>
         <Link href="/dashboard" className="mt-4 inline-block text-sm font-medium text-brand-600 hover:text-brand-700">
-          ← Back to dashboard
+          ← Back to Dashboard
         </Link>
       </div>
     );
@@ -129,7 +130,7 @@ export function ApplicationDetail({ applicationId }: { applicationId: string }) 
     <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
       <Link
         href="/dashboard"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900"
+        className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900"
       >
         <ArrowLeft className="h-4 w-4" /> Back to dashboard
       </Link>
@@ -161,7 +162,7 @@ export function ApplicationDetail({ applicationId }: { applicationId: string }) 
           {/* Edit form */}
           {editing && (
             <Card>
-              <CardHeader title="Edit application" />
+              <CardHeader title="Edit Application" />
               <CardBody>
                 <form onSubmit={handleUpdate} className="space-y-4">
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -176,7 +177,7 @@ export function ApplicationDetail({ applicationId }: { applicationId: string }) 
                     <TextArea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
                   </FieldWrapper>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <FieldWrapper label="Job posting" hint="Optional — link to a saved posting">
+                    <FieldWrapper label="Job Posting" hint="Optional — link to a saved posting">
                       <Select value={jobPostingId} onChange={(e) => setJobPostingId(e.target.value)}>
                         <option value="">— None —</option>
                         {jobPostings.data?.map((jp) => (
@@ -200,7 +201,7 @@ export function ApplicationDetail({ applicationId }: { applicationId: string }) 
                   {update.error && <p className="text-sm text-red-600">{update.error.message}</p>}
                   <div className="flex items-center gap-3">
                     <Button type="submit" disabled={update.isPending || !company || !role}>
-                      {update.isPending ? "Saving…" : "Save changes"}
+                      {update.isPending ? "Saving…" : "Save Changes"}
                     </Button>
                     <Button variant="ghost" onClick={() => setEditing(false)} disabled={update.isPending}>
                       Cancel
@@ -213,11 +214,11 @@ export function ApplicationDetail({ applicationId }: { applicationId: string }) 
 
           {/* Status timeline */}
           <Card>
-            <CardHeader title="Status history" description="Every status change, in order" />
+            <CardHeader title="Status History" description="Every status change, in order" />
             <CardBody>
               <form onSubmit={handleStatusChange} className="mb-6 flex flex-col gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-end">
                 <div className="flex-1">
-                  <FieldWrapper label="Update status">
+                  <FieldWrapper label="Update Status">
                     <Select value={newStatus} onChange={(e) => setNewStatus(e.target.value)}>
                       <option value="">Select a new status…</option>
                       {STATUSES.map((s) => (
@@ -250,7 +251,10 @@ export function ApplicationDetail({ applicationId }: { applicationId: string }) 
 
           {/* Match score */}
           {application.jobPostingId && application.resumeId ? (
-            <MatchScoreCard resumeId={application.resumeId} jobPostingId={application.jobPostingId} />
+            <>
+              <SkillMatchCard resumeId={application.resumeId} jobPostingId={application.jobPostingId} />
+              <MatchScoreCard resumeId={application.resumeId} jobPostingId={application.jobPostingId} />
+            </>
           ) : (
             <Card>
               <CardBody className="text-sm text-slate-500">
@@ -325,7 +329,7 @@ export function ApplicationDetail({ applicationId }: { applicationId: string }) 
                 </form>
               ) : (
                 <p className="text-sm text-slate-500">
-                  Set a reminder to follow up on this application. It will be queued via BullMQ and sent at the scheduled time.
+                  Set a reminder to follow up on this application.
                 </p>
               )}
             </CardBody>
@@ -336,7 +340,7 @@ export function ApplicationDetail({ applicationId }: { applicationId: string }) 
       <ConfirmDeleteModal
         open={confirmingDelete}
         onClose={() => setConfirmingDelete(false)}
-        title="Delete application"
+        title="Delete Application"
         description={
           <>
             This will permanently delete <span className="font-medium text-slate-900">{application.role}</span> at{" "}

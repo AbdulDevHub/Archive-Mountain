@@ -50,7 +50,7 @@ export function NavBar() {
                 className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
               >
                 <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">Sign out</span>
+                <span className="hidden sm:inline">Sign Out</span>
               </button>
             </>
           )}
@@ -61,13 +61,13 @@ export function NavBar() {
                 href="/login"
                 className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
               >
-                Log in
+                Log In
               </Link>
               <Link
                 href="/signup"
                 className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-700"
               >
-                Sign up
+                Sign Up
               </Link>
             </>
           )}
