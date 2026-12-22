@@ -13,6 +13,8 @@ A fast, responsive, and privacy-focused web application built with **React**, **
 * 🔢 **Flexible Renaming Rules:** Bulk rename with custom prefix patterns, dynamic sequence numbers, and customizable start indices.
 * 🔀 **Manual & Automatic Sorting:** Order files by **Name**, **Date Modified**, or drag/shift into a custom order using inline controls.
 * 📦 **ZIP Export:** Download all renamed assets cleanly packaged into a single `.zip` file using `jszip`.
+* ✏️ **Rename In My Folder:** In Chrome and Edge, rename the real files where they are, so they keep their created date (Windows may show today as the modified date). It never replaces an existing file. If a rename fails, the files get their old names back, and any that can't are listed.
+* 🕒 **Set Dates To Now:** Save fresh copies of any files with today's dates (this replaced the separate File Redownloader tool).
 * ⚡ **Client-Side Privacy:** All file processing and previews happen locally on your device—zero files are ever uploaded to an external server.
 
 ---

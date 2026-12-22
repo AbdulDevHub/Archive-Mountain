@@ -1,6 +1,10 @@
+import type { MovableHandle } from "./renameInPlace.ts"
+
 export interface FileItem {
   id: string
   originalFile: File
+  /** Set when the file came from Open Folder, so it can be renamed where it is */
+  handle?: MovableHandle
   originalName: string
   currentName: string
   nameWithoutExt: string

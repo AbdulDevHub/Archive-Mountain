@@ -10,6 +10,7 @@ import {
 } from "react"
 import JSZip from "jszip"
 import FileCard from "./components/FileCard.tsx"
+import { canOpenFolders, findBadName, findClash, openFolder, renameAll, RenameError, type MovableHandle } from "./renameInPlace.ts"
 import type { FileItem, SortMode, SortDirection } from "./types.ts"
 import "./App.css"
 
@@ -29,8 +30,21 @@ function App() {
   const [dropTarget, setDropTarget] = useState<{ id: string; position: "before" | "after" } | null>(null)
   const [dragOverlay, setDragOverlay] = useState<{ x: number; y: number; label: string } | null>(null)
 
+  const [freshDates, setFreshDates] = useState(false)
+  const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null)
+  const [isWorking, setIsWorking] = useState(false)
+
   const fileInputRef = useRef<HTMLInputElement>(null)
   const folderInputRef = useRef<HTMLInputElement>(null)
+  const openedFolder = useRef<FileSystemDirectoryHandle | null>(null)
+
+  // Closing the tab halfway through would leave some files renamed and others not
+  useEffect(() => {
+    if (!isWorking) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [isWorking])
 
   // ── Derived / memoized values ────────────────────────────────────────────
   const sortedFiles = useMemo(() => {
@@ -210,16 +224,15 @@ function App() {
     return previews.join(", ")
   }, [selectedIds, prefixInput, sortedFiles])
 
-  const handleFileUpload = useCallback((fileList: FileList | null) => {
-    if (!fileList) return
-
+  const addFiles = useCallback((added: { file: File; handle?: MovableHandle }[]) => {
     setFiles((prev) => {
-      const newFiles: FileItem[] = Array.from(fileList).map((file, index) => {
+      const newFiles: FileItem[] = added.map(({ file, handle }, index) => {
         const nameParts = file.name.split(".")
         const extension = nameParts.length > 1 ? "." + nameParts.pop() : ""
         return {
           id: `file-${Date.now()}-${index}`,
           originalFile: file,
+          handle,
           originalName: file.name,
           currentName: file.name,
           nameWithoutExt: nameParts.join("."),
@@ -233,6 +246,27 @@ function App() {
       return [...prev, ...newFiles]
     })
   }, [])
+
+  const handleFileUpload = useCallback(
+    (fileList: FileList | null) => {
+      if (fileList) addFiles(Array.from(fileList, (file) => ({ file })))
+    },
+    [addFiles],
+  )
+
+  // Opens a folder with permission to rename inside it; its files replace the list
+  const handleOpenFolder = useCallback(async () => {
+    try {
+      const { folder, found } = await openFolder()
+      openedFolder.current = folder
+      setFiles([])
+      setSelectedIds(new Set())
+      addFiles(found)
+      setNotice(found.length ? null : { text: "That folder has no files in it.", isError: true })
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") setNotice({ text: `The folder didn't open: ${(error as Error).message}`, isError: true })
+    }
+  }, [addFiles])
 
   const handleSort = useCallback(
     (mode: SortMode) => {
@@ -513,23 +547,118 @@ function App() {
     [selectedIds, sortedFiles],
   )
 
+  // Selected files from an opened folder whose name has changed
+  const pendingRenames = useMemo(
+    () => files.filter((f) => f.handle && selectedIds.has(f.id) && f.currentName !== f.handle.name),
+    [files, selectedIds],
+  )
+
+  // Stops names that would be refused, or that two files would share
+  const nameProblem = (names: string[], otherNames: string[] = []) => {
+    const bad = findBadName(names)
+    if (bad) return `Windows doesn't allow the name "${bad}". Change it first.`
+    const clash = findClash(names, otherNames)
+    return clash ? `Two files would be called "${clash}". Change one of them first.` : null
+  }
+
+  const renameInFolder = async () => {
+    const folder = openedFolder.current
+    if (!folder) return
+    const renames = pendingRenames.map((f) => ({ id: f.id, from: f.handle!.name, to: f.currentName }))
+    const renaming = new Set(renames.map((r) => r.id))
+    const problem = nameProblem(
+      renames.map((r) => r.to),
+      files.filter((f) => f.handle && !renaming.has(f.id)).map((f) => f.handle!.name),
+    )
+    if (problem) {
+      setNotice({ text: problem, isError: true })
+      return
+    }
+    setIsWorking(true)
+    let failure: unknown = null
+    try {
+      await renameAll(folder, renames)
+    } catch (error) {
+      console.error(error)
+      failure = error
+    }
+    const stranded = failure instanceof RenameError ? failure.stranded : []
+
+    // Moving a file makes the old File objects unreadable, even when it was moved back
+    const fresh = new Map<string, { handle: MovableHandle; originalFile: File }>()
+    for (const r of renames) {
+      const name = failure ? (stranded.find((s) => s.was === r.from)?.now ?? r.from) : r.to
+      try {
+        const handle = (await folder.getFileHandle(name)) as MovableHandle
+        fresh.set(r.id, { handle, originalFile: await handle.getFile() })
+      } catch (error) {
+        console.error(error)
+      }
+    }
+    setFiles((prev) =>
+      prev.map((f) => {
+        const now = fresh.get(f.id)
+        if (!now) return f
+        return failure ? { ...f, ...now } : { ...f, ...now, originalName: f.currentName, isRenamed: false }
+      }),
+    )
+    if (!failure) {
+      setNotice({
+        text: `Renamed ${renames.length} ${renames.length === 1 ? "file" : "files"} in your folder. The created date stays the same, but Windows may show today as the modified date.`,
+        isError: false,
+      })
+    } else if (stranded.length > 0) {
+      setNotice({
+        text: `Renaming stopped, and these files couldn't get their old names back: ${stranded.map((s) => `"${s.was}" is now "${s.now}"`).join(", ")}. Nothing was deleted. (${(failure as Error).message})`,
+        isError: true,
+      })
+    } else {
+      setNotice({
+        text: `Renaming stopped, and every file has its old name. (${(failure as Error).message}) You can use Download instead.`,
+        isError: true,
+      })
+    }
+    setIsWorking(false)
+  }
+
   const downloadSelected = useCallback(async () => {
     const selectedFiles = files.filter((f) => selectedIds.has(f.id))
     if (selectedFiles.length === 0) return
-    const zip = new JSZip()
-    selectedFiles.forEach((file) =>
-      zip.file(file.currentName, file.originalFile, {
-        date: new Date(file.dateModified),
-      }),
-    )
-    const content = await zip.generateAsync({ type: "blob" })
+    // A ZIP keeps only the last of two files with the same name
+    const problem = nameProblem(selectedFiles.map((f) => f.currentName))
+    if (problem) {
+      setNotice({ text: problem, isError: true })
+      return
+    }
+    let content: Blob
+    let name: string
+    if (freshDates && selectedFiles.length === 1) {
+      content = selectedFiles[0].originalFile
+      name = selectedFiles[0].currentName
+    } else {
+      const zip = new JSZip()
+      selectedFiles.forEach((file) => {
+        const date = new Date(freshDates ? Date.now() : file.dateModified)
+        // JSZip writes the UTC clock into the ZIP, but unzipping reads it as local time
+        date.setMinutes(date.getMinutes() - date.getTimezoneOffset())
+        zip.file(file.currentName, file.originalFile, { date })
+      })
+      try {
+        content = await zip.generateAsync({ type: "blob" })
+      } catch (error) {
+        console.error(error)
+        setNotice({ text: "A file couldn't be read, so nothing was downloaded. It may have changed since you chose it. Choose your files again.", isError: true })
+        return
+      }
+      name = `renamed-files-${Date.now()}.zip`
+    }
     const url = URL.createObjectURL(content)
     const a = document.createElement("a")
     a.href = url
-    a.download = `renamed-files-${Date.now()}.zip`
+    a.download = name
     a.click()
-    URL.revokeObjectURL(url)
-  }, [files, selectedIds])
+    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  }, [files, selectedIds, freshDates])
 
   // ── Render ───────────────────────────────────────────────────────────────
   return (
@@ -546,8 +675,19 @@ function App() {
           <button className="btn btn-secondary" onClick={() => folderInputRef.current?.click()}>
             📂 Select Folder
           </button>
+          {canOpenFolders && (
+            <button className="btn btn-secondary" onClick={handleOpenFolder} title="Rename the real files, so they keep their created date">
+              ✏️ Rename In My Folder
+            </button>
+          )}
         </div>
       </header>
+
+      {notice && (
+        <p className={`notice ${notice.isError ? "notice-error" : ""}`} role="status">
+          {notice.text}
+        </p>
+      )}
 
       <input ref={fileInputRef} type="file" multiple onChange={(e) => handleFileUpload(e.target.files)} />
 
@@ -768,6 +908,22 @@ function App() {
                   </button>
                 </div>
 
+                <label className="fresh-dates" title="Off keeps each file's modified date">
+                  <input type="checkbox" checked={freshDates} onChange={(e) => setFreshDates(e.target.checked)} />
+                  Set Dates To Now
+                </label>
+
+                {files.some((f) => f.handle) && (
+                  <button
+                    className="btn btn-primary"
+                    onClick={renameInFolder}
+                    disabled={pendingRenames.length === 0 || isWorking}
+                    style={{ padding: "0.5rem 1rem", whiteSpace: "nowrap" }}
+                  >
+                    {isWorking ? "Renaming…" : `✏️ Rename In Folder (${pendingRenames.length})`}
+                  </button>
+                )}
+
                 <button
                   className="btn btn-primary download-btn"
                   onClick={downloadSelected}
@@ -788,8 +944,12 @@ function App() {
             <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
             <polyline points="13 2 13 9 20 9"></polyline>
           </svg>
-          <h3>No files uploaded yet</h3>
-          <p>Upload files or folders to get started</p>
+          <h3>No Files Yet</h3>
+          <p>Select files or a folder to get started. Nothing leaves your computer.</p>
+          <p className="empty-note">
+            Downloaded files always get today's created date.
+            {canOpenFolders ? " To keep the original date, choose Rename In My Folder." : " Chrome and Edge can rename files in place instead, which keeps it."}
+          </p>
         </div>
       )}
 

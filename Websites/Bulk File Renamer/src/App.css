@@ -831,6 +831,68 @@ input[type="file"] {
   font-size: 1.25rem;
 }
 
+.notice {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--accent-dim);
+  border-radius: 8px;
+  background: #10b9811f;
+  color: var(--text-primary);
+}
 
+.notice-error {
+  border-color: var(--danger);
+  background: #ef44441f;
+}
 
+.empty-note {
+  max-width: 48ch;
+  margin: 0.75rem auto 0;
+  line-height: 1.5;
+}
 
+.fresh-dates {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fresh-dates input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+/* The action row needs its own line until the window is very wide */
+@media (min-width: 769px) and (max-width: 1500px) {
+  .rename-section-inner {
+    flex-wrap: wrap;
+  }
+
+  .rename-main {
+    flex: 1 1 480px;
+  }
+
+  .rename-actions {
+    flex: 1 0 100%;
+  }
+
+  .rename-actions .download-btn {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .upload-buttons {
+    flex-wrap: wrap;
+  }
+
+  .upload-buttons .btn {
+    flex: 1 1 40%;
+    white-space: nowrap;
+  }
+}
