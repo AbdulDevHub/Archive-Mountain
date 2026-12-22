@@ -12,7 +12,7 @@ The repository is organized into several major projects and collections:
 
 - **Boggle Game** — Full Java implementation of the Boggle word game
 - **Computer Science Labs & Assignments** — Python, Java, RISC-V Assembly, SQL, and Turing machine labs covering OOP, design patterns, data structures, computer architecture, databases, machine learning, and theory of computation
-- **Shadow In The Dark** — Full-featured survival game written entirely in RISC-V assembly
+- **Shadow In The Dark** — Horror game written in RISC-V assembly, playable in the browser
 - **Inventory Server** — Distributed microservice backend with load balancing, caching, and persistence
 - **Map Plotting & Search** — Python-based data visualization and filtering system
 - **The Twine Interview** — Interactive narrative game exploring bias and decision-making
@@ -235,22 +235,17 @@ Theory of computation labs implementing single-tape and multi-tape **Turing mach
 
 ![Shadow In The Dark Banner](./Shadow%20In%20The%20Dark/Banner.png)
 
-A **full-featured survival horror game** written entirely in RISC-V assembly (~1000 lines). Players navigate a dark maze, collect a match, and light a candle before their fear gauge reaches 100 — all while a shadow monster hunts them down using Manhattan-distance pathfinding.
+A turn-based horror game written in RISC-V assembly (about 1,700 lines). Find the match and light the candle before your fear reaches 100, while a shadow follows you.
+
+[Play it in the browser](https://archive-mountain.netlify.app/University/Shadow%20In%20The%20Dark/index.html): the page assembles the original source and runs it on a small RISC-V processor written in JavaScript.
 
 **Highlights:**
 
-- Procedural map generation via a custom Park-Miller LCG
-- Manhattan-distance AI pathfinding with Chebyshev proximity detection
-- Unlimited undo stack (512-state buffer) and dynamic heap allocation for multiplayer
-- Competitive multiplayer mode with bubble-sort leaderboard and tie detection
-- 1000+ lines of modular assembly across 13 subroutines
+- Park and Miller's random number generator, using the upper and lower halves of a multiplication
+- Unlimited undo and any number of players, both kept on the program stack
+- The same room for every player, with sorted scores and shared ties
 
-**Files:**
-
-- **Shadow In The Dark.s** — Complete game implementation
-- **Shadow In The Dark – User Guide.pdf** — Gameplay documentation
-
-See the [project README](./Shadow%20In%20The%20Dark/README.md) for full technical architecture, memory management details, and gameplay instructions.
+See the [project README](./Shadow%20In%20The%20Dark/README.md) for the controls and how it works.
 
 ---
 

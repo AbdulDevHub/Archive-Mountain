@@ -1,0 +1,8 @@
+{
+  "name": "shadow-in-the-dark",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -22,9 +22,9 @@
 #   q = quit game
 #
 # RANDOM NUMBER GENERATOR:
-#   Linear Congruential Generator (LCG)
-#   Formula: X(n+1) = (a * X(n) + c) mod m
-#   Parameters: a = 1664525, c = 1013904223, m = 2^32
+#   Lehmer generator, the "minimal standard" from the paper below
+#   Formula: X(n+1) = (a * X(n)) mod m
+#   Parameters: a = 16807, m = 2^31 - 1 (c = 0)
 #   Reference: Park, S. K., & Miller, K. W. (1988). 
 #   "Random number generators: good ones are hard to find."
 #   Communications of the ACM, 31(10), 1192-1203.
@@ -36,20 +36,20 @@
 #
 # ENHANCEMENT 1: UNLIMITED UNDO FUNCTIONALITY
 # --------------------------------------------
-# Location: Labels: push_state, pop_state, clear_undo_stack
-#           Data structures: undo_stack_buffer, undo_stack_base, undo_stack_ptr
-#           Integration: move_character (calls push_state), game_loop (handles 'u' input)
+# Location: Labels: push_state, pop_state
+#           Data: undo_stack_base
+#           Integration: game_loop (valid_input saves, undo_move restores)
 #
 # Implementation Details:
-# - Dedicated 4KB buffer (undo_stack_buffer) allocated in .data section for storing game states
+# - States are saved on the program stack, so undo is limited only by memory
 # - Each state stores 8 bytes: character position (2), shadow position (2), 
 #   fear factor (1), hasMatch flag (1), candleLit flag (1), padding (1)
-# - Stack grows downward from buffer top, allowing unlimited undo operations
-# - push_state: Saves current game state before each move
-# - pop_state: Restores previous state when 'u' is pressed, returns success/failure
-# - clear_undo_stack: Resets stack pointer at game start/restart
-# - Integrated into move_character to auto-save before moves
-# - Player can press 'u' repeatedly to undo unlimited moves
+# - valid_input makes room with "addi sp, sp, -8" and push_state fills it in
+# - A blocked move gives its 8 bytes straight back, since nothing changed
+# - undo_move restores the newest state and releases it with "addi sp, sp, 8"
+# - undo_stack_base remembers where the states begin: when sp is back there,
+#   there is nothing left to undo
+# - A new turn or a restart sets sp to undo_stack_base, dropping every state
 # - Undoing restores: character position, shadow position, fear level, 
 #   match pickup status, and candle lit status
 #
@@ -63,8 +63,7 @@
 #
 # Implementation Details:
 # - Prompts for number of players (minimum 1, no maximum limit)
-# - Dynamic memory allocation via sbrk syscall for unlimited players
-# - Two heap-allocated arrays:
+# - Two arrays sized at runtime on the program stack, released when the game ends:
 #   * player_scores_ptr: Stores final fear gauge for each player (1 byte each)
 #   * player_ids_ptr: Tracks original player numbers after sorting (4 bytes each)
 # - Each player plays the SAME map using reset_to_initial_map which restores 
@@ -107,19 +106,17 @@ init_match: .byte 0, 0
 init_candle: .byte 0, 0
 init_shadow: .byte 0, 0
 
-# Dynamic arrays for unlimited players (allocated at runtime on heap)
+# Arrays for unlimited players (allocated at runtime on the program stack)
     .align 2             # Ensure word alignment
-player_scores_ptr: .word 0      # Pointer to dynamically allocated scores array
+player_scores_ptr: .word 0      # Pointer to the scores array
 player_ids_ptr: .word 0         # Pointer to player ID array (for tracking after sorting)
 
     .align 2             # Ensures seed is word-aligned
 seed: .word 12345        # seed for random number generator
 
-# Undo stack configuration - allocate dedicated buffer
-.align 2
-undo_stack_buffer: .space 4096  # 4KB buffer for undo stack (512 states * 8 bytes)
-undo_stack_base: .word 0    # Base pointer for undo stack (set at start)
-undo_stack_ptr: .word 0     # Current undo stack pointer (grows downward)
+# Where the saved undo states begin on the program stack (they grow downward)
+    .align 2
+undo_stack_base: .word 0
 
 # Strings for messages
 msg_fear: .string "\n>>> Fear increased! Fear gauge: "
@@ -136,6 +133,7 @@ msg_input_prompt: .string "Enter move: "
 msg_ask_width: .string "Enter board width (minimum 5): "
 msg_ask_height: .string "Enter board height (minimum 5): "
 msg_invalid_size: .string "Invalid size! Boards smaller than 5 are unplayable. Please try again.\n"
+msg_too_big: .string "Invalid size! Boards larger than 99 do not fit the screen. Please try again.\n"
 msg_undo_success: .string "\n>>> Undo successful!\n"
 msg_undo_empty: .string "\n>>> Nothing to undo!\n"
 msg_ask_players: .string "Enter number of players (1 or more): "
@@ -153,6 +151,7 @@ msg_winner: .string "\n>>> WINNER: Player "
 msg_winner_fear: .string " with "
 msg_winner_suffix: .string " fear!\n========================================\n"
 newline: .string "\n"
+msg_no_winner: .string "\n>>> NO WINNER: The shadows took everyone!\n========================================\n"
 msg_tie: .string "\n>>> TIE: Player "
 msg_tie_separator: .string " & "
 msg_tie_fear: .string " with "
@@ -161,48 +160,58 @@ msg_tie_fear: .string " with "
 .globl _start
 
 # ========================================
-# RAND: Linear Congruential Generator
+# RAND: Lehmer random number generator (Park & Miller)
 # a0 = max value (exclusive)
 # returns a0 in [0, max)
 # ========================================
 rand:
-    addi sp, sp, -12
+    addi sp, sp, -16
     sw   t0, 0(sp)
     sw   t1, 4(sp)
     sw   t2, 8(sp)
+    sw   t3, 12(sp)
 
     mv   t1, a0          # save max
     la   t0, seed
     lw   t2, 0(t0)       # load seed
-    
-    # LCG formula: seed = (1664525 * seed + 1013904223) mod 2^32
-    li   t3, 1664525
-    mul  t2, t2, t3      # seed * a
-    li   t3, 1013904223
-    add  t2, t2, t3      # (seed * a) + c
-    
+
+    # seed * 16807 needs up to 46 bits, so keep both halves
+    li   t3, 16807
+    mulhu t0, t2, t3     # upper 32 bits
+    mul  t2, t2, t3      # lower 32 bits
+
+    # x mod (2^31 - 1) = (x >> 31) + (x & (2^31 - 1)), minus the modulus if too big
+    slli t0, t0, 1
+    srli t3, t2, 31
+    or   t0, t0, t3      # t0 = x >> 31
+    li   t3, 0x7fffffff
+    and  t2, t2, t3      # t2 = x & (2^31 - 1)
+    add  t2, t2, t0
+    bltu t2, t3, rand_store
+    sub  t2, t2, t3
+rand_store:
+    la   t0, seed
     sw   t2, 0(t0)       # store new seed
     remu a0, t2, t1      # a0 = seed % max
 
+    lw   t3, 12(sp)
     lw   t2, 8(sp)
     lw   t1, 4(sp)
     lw   t0, 0(sp)
-    addi sp, sp, 12
+    addi sp, sp, 16
     ret
 
 # ========================================
-# PUSH_STATE: Save current game state to undo stack
+# PUSH_STATE: Save the current game state
+# Input: a0 = address of 8 free bytes on the program stack
 # ========================================
 push_state:
     addi sp, sp, -16
-    sw t0, 0(sp)
     sw t1, 4(sp)
     sw t2, 8(sp)
     sw t3, 12(sp)
     
-    la t0, undo_stack_ptr
-    lw t1, 0(t0)
-    addi t1, t1, -8
+    mv t1, a0
     
     la t2, character
     lb t3, 0(t2)
@@ -230,31 +239,23 @@ push_state:
     
     sb zero, 7(t1)
     
-    sw t1, 0(t0)
-    
     lw t3, 12(sp)
     lw t2, 8(sp)
     lw t1, 4(sp)
-    lw t0, 0(sp)
     addi sp, sp, 16
     ret
 
 # ========================================
-# POP_STATE: Restore previous game state from undo stack
-# Returns: a0 = 1 if successful, 0 if stack empty
+# POP_STATE: Restore a saved game state
+# Input: a0 = address of the state on the program stack
 # ========================================
 pop_state:
     addi sp, sp, -16
-    sw t0, 0(sp)
     sw t1, 4(sp)
     sw t2, 8(sp)
     sw t3, 12(sp)
     
-    la t0, undo_stack_ptr
-    lw t1, 0(t0)
-    la t2, undo_stack_base
-    lw t2, 0(t2)
-    beq t1, t2, pop_state_empty
+    mv t1, a0
     
     lb t3, 0(t1)
     la t2, character
@@ -282,49 +283,10 @@ pop_state:
     la t2, candleLit
     sb t3, 0(t2)
     
-    addi t1, t1, 8
-    sw t1, 0(t0)
-    
-    li a0, 1
-    
     lw t3, 12(sp)
     lw t2, 8(sp)
     lw t1, 4(sp)
-    lw t0, 0(sp)
     addi sp, sp, 16
-    ret
-    
-pop_state_empty:
-    li a0, 0
-    
-    lw t3, 12(sp)
-    lw t2, 8(sp)
-    lw t1, 4(sp)
-    lw t0, 0(sp)
-    addi sp, sp, 16
-    ret
-
-# ========================================
-# CLEAR_UNDO_STACK: Reset undo stack
-# ========================================
-clear_undo_stack:
-    addi sp, sp, -8
-    sw t0, 0(sp)
-    sw t1, 4(sp)
-    
-    la t0, undo_stack_buffer
-    li t1, 4096
-    add t0, t0, t1
-    
-    la t1, undo_stack_ptr
-    sw t0, 0(t1)
-    
-    la t1, undo_stack_base
-    sw t0, 0(t1)
-    
-    lw t1, 4(sp)
-    lw t0, 0(sp)
-    addi sp, sp, 8
     ret
 
 # ========================================
@@ -488,7 +450,56 @@ get_integer:
     ret
 
 # ========================================
+# CAN_SPAWN_AT: Check if the shadow may appear on a tile
+# Input: a0 = x, a1 = y, a2 = smallest allowed distance to the character
+# Output: a0 = 1 if it may, 0 if not
+# ========================================
+can_spawn_at:
+    # Manhattan distance to the character
+    la t0, character
+    lb t1, 0(t0)
+    lb t2, 1(t0)
+    
+    sub t1, a0, t1
+    bgez t1, spawn_abs_x_done
+    sub t1, zero, t1
+spawn_abs_x_done:
+    
+    sub t2, a1, t2
+    bgez t2, spawn_abs_y_done
+    sub t2, zero, t2
+spawn_abs_y_done:
+    
+    add t1, t1, t2
+    blt t1, a2, cannot_spawn
+    
+    la t0, match
+    lb t1, 0(t0)
+    lb t2, 1(t0)
+    bne a0, t1, check_spawn_candle
+    beq a1, t2, cannot_spawn
+    
+check_spawn_candle:
+    la t0, candle
+    lb t1, 0(t0)
+    lb t2, 1(t0)
+    bne a0, t1, spawn_ok
+    beq a1, t2, cannot_spawn
+    
+spawn_ok:
+    li a0, 1
+    ret
+    
+cannot_spawn:
+    li a0, 0
+    ret
+
+# ========================================
 # RESPAWN_SHADOW: Move shadow to new random location
+# Looks at every tile and picks evenly among the allowed ones: the n-th allowed
+# tile replaces the earlier pick with a chance of 1 in n. On a small board there
+# may be no tile 3 steps away, so the distance shrinks until one fits. This
+# always finishes, unlike guessing until a random tile happens to be allowed.
 # ========================================
 respawn_shadow:
     addi sp, sp, -28
@@ -500,59 +511,45 @@ respawn_shadow:
     sw s4, 20(sp)
     sw s5, 24(sp)
     
-gen_new_shadow:
     la t0, gridsize
-    lb s5, 0(t0)
-    lb t6, 1(t0)
-    
-    addi s5, s5, -2
-    mv a0, s5
-    jal rand
-    addi s0, a0, 1
-    
-    la t0, gridsize
-    lb t6, 1(t0)
-    addi t6, t6, -2
-    mv a0, t6
-    jal rand
-    addi s1, a0, 1
-    
-    la t0, character
     lb s2, 0(t0)
     lb s3, 1(t0)
+    addi s2, s2, -1      # s2 = x of the right wall
+    addi s3, s3, -1      # s3 = y of the bottom wall
+    li s4, 3             # s4 = smallest allowed distance
     
-    sub s4, s0, s2
-    bgez s4, respawn_abs_x_done
-    sub s4, zero, s4
-respawn_abs_x_done:
+respawn_search:
+    li s5, 0             # s5 = allowed tiles found so far
+    li s1, 1             # s1 = y
+respawn_row:
+    li s0, 1             # s0 = x
+respawn_tile:
+    mv a0, s0
+    mv a1, s1
+    mv a2, s4
+    jal can_spawn_at
+    beqz a0, respawn_next
     
-    sub t6, s1, s3
-    bgez t6, respawn_abs_y_done
-    sub t6, zero, t6
-respawn_abs_y_done:
+    addi s5, s5, 1
+    mv a0, s5
+    jal rand
+    bnez a0, respawn_next
     
-    add s4, s4, t6
-    li t6, 2
-    ble s4, t6, gen_new_shadow
-    
-    la t0, match
-    lb t3, 0(t0)
-    lb t4, 1(t0)
-    bne s0, t3, check_respawn_candle
-    beq s1, t4, gen_new_shadow
-    
-check_respawn_candle:
-    la t0, candle
-    lb t3, 0(t0)
-    lb t4, 1(t0)
-    bne s0, t3, shadow_pos_ok
-    beq s1, t4, gen_new_shadow
-    
-shadow_pos_ok:
     la t0, shadowMonster
     sb s0, 0(t0)
     sb s1, 1(t0)
     
+respawn_next:
+    addi s0, s0, 1
+    blt s0, s2, respawn_tile
+    addi s1, s1, 1
+    blt s1, s3, respawn_row
+    
+    bnez s5, respawn_done
+    addi s4, s4, -1      # nothing fits: allow one step closer
+    j respawn_search
+    
+respawn_done:
     lw s5, 24(sp)
     lw s4, 20(sp)
     lw s3, 16(sp)
@@ -780,6 +777,7 @@ no_match_pickup:
 # ========================================
 # MOVE_CHARACTER: Move character and update game state
 # Input: a0 = direction character
+# Output: a0 = 1 if the character moved, 0 if a wall is in the way
 # ========================================
 move_character:
     addi sp, sp, -16
@@ -787,8 +785,6 @@ move_character:
     sw s0, 4(sp)
     sw s1, 8(sp)
     sw s2, 12(sp)
-    
-    jal push_state
     
     mv s0, a0
     
@@ -804,7 +800,7 @@ move_character:
     beq s0, t0, move_left
     li t0, 100
     beq s0, t0, move_right
-    j move_done
+    j invalid_move
     
 move_up:
     addi s2, s2, -1
@@ -839,17 +835,24 @@ check_bounds:
     
     jal check_match_pickup
     jal check_candle_interaction
+    
+    # The light ends the night, so the shadow gets no last move
+    la t0, candleLit
+    lb t1, 0(t0)
+    bnez t1, move_ok
+    
     jal move_shadow
     jal check_shadow_proximity
     
+move_ok:
+    li a0, 1
     j move_done
 
 invalid_move:
-    jal pop_state
-    
     la a0, msg_invalid_move
     li a7, 4
     ecall
+    li a0, 0
 
 move_done:
     lw s2, 12(sp)
@@ -871,8 +874,6 @@ init_game:
     sw s3, 16(sp)
     sw s4, 20(sp)
     sw s5, 24(sp)
-    
-    jal clear_undo_stack
     
     la t0, fearFactor
     sb zero, 0(t0)
@@ -1013,8 +1014,6 @@ reset_to_initial_map:
     sw t0, 4(sp)
     sw t1, 8(sp)
     
-    jal clear_undo_stack
-    
     # Reset game state flags
     la t0, fearFactor
     sb zero, 0(t0)
@@ -1080,6 +1079,8 @@ get_width:
     
     li t1, 5
     blt t0, t1, invalid_width
+    li t1, 99            # positions are stored in single bytes
+    bgt t0, t1, width_too_big
     
     la t2, gridsize
     sb t0, 0(t2)
@@ -1087,6 +1088,12 @@ get_width:
 
 invalid_width:
     la a0, msg_invalid_size
+    li a7, 4
+    ecall
+    j get_width
+
+width_too_big:
+    la a0, msg_too_big
     li a7, 4
     ecall
     j get_width
@@ -1101,6 +1108,8 @@ get_height:
     
     li t1, 5
     blt t0, t1, invalid_height
+    li t1, 99
+    bgt t0, t1, height_too_big
     
     la t2, gridsize
     sb t0, 1(t2)
@@ -1108,6 +1117,12 @@ get_height:
 
 invalid_height:
     la a0, msg_invalid_size
+    li a7, 4
+    ecall
+    j get_height
+
+height_too_big:
+    la a0, msg_too_big
     li a7, 4
     ecall
     j get_height
@@ -1159,7 +1174,7 @@ players_done:
     ret
 
 # ========================================
-# INIT_PLAYER_DATA: Allocate and initialize player arrays
+# INIT_PLAYER_DATA: Fill in the player arrays that _start made room for
 # ========================================
 init_player_data:
     addi sp, sp, -16
@@ -1168,27 +1183,10 @@ init_player_data:
     sw t1, 8(sp)
     sw t2, 12(sp)
     
-    # Get number of players
-    la t0, num_players
-    lw t1, 0(t0)
-    
-    # Allocate memory for player_scores (1 byte per player)
-    mv a0, t1
-    li a7, 9        # sbrk syscall
-    ecall
     la t0, player_scores_ptr
-    sw a0, 0(t0)    # Store pointer to scores array
-    mv t2, a0       # Keep pointer in t2
-    
-    # Allocate memory for player_ids (4 bytes per player for word storage)
-    la t0, num_players
-    lw t1, 0(t0)
-    slli a0, t1, 2  # multiply by 4 for word-sized IDs
-    li a7, 9
-    ecall
+    lw t2, 0(t0)    # Keep pointer to scores array in t2
     la t0, player_ids_ptr
-    sw a0, 0(t0)    # Store pointer to IDs array
-    mv t3, a0       # Keep pointer in t3
+    lw t3, 0(t0)    # Keep pointer to IDs array in t3
     
     # Initialize scores to 0 and IDs to their index
     la t0, num_players
@@ -1328,6 +1326,17 @@ print_ranks:
     j print_ranks
     
 leaderboard_done:
+    # A fear of 100 means the shadows won, so 100 cannot be a winning score
+    lb t0, 0(s5)
+    li t1, 100
+    blt t0, t1, someone_survived
+    
+    la a0, msg_no_winner
+    li a7, 4
+    ecall
+    j winner_done
+    
+someone_survived:
     # Check for ties - count how many players have the winning (lowest) score
     lb t0, 0(s5)        # t0 = winning score (lowest fear)
     li t1, 1            # t1 = count of tied players (start at 1)
@@ -1448,18 +1457,12 @@ wait_loop:
     ret
 
 _start:
-    # Initialize the undo stack
-    la t0, undo_stack_buffer
-    li t1, 4096
-    add t0, t0, t1
-    la t1, undo_stack_base
-    sw t0, 0(t1)
-    la t1, undo_stack_ptr
-    sw t0, 0(t1)
-    
-    # Seed the random number generator
+    # Seed the random number generator with the time, kept between 1 and 2^31 - 2
     li a7, 30
     ecall
+    li t1, 0x7ffffffe
+    remu a0, a0, t1
+    addi a0, a0, 1
     la t0, seed
     sw a0, 0(t0)
 
@@ -1477,14 +1480,33 @@ _start:
     # Initialize game map (generates positions once)
     jal init_game
     
+    # Main multiplayer loop
+    addi sp, sp, -16
+    sw ra, 0(sp)
+    sw s0, 4(sp)
+    sw s2, 8(sp)
+    sw s3, 12(sp)
+    mv s0, sp            # s0 = where the stack was before the arrays and undo states
+    
+    # Make room for the player arrays on the program stack
+    la t0, num_players
+    lw t1, 0(t0)
+    slli t2, t1, 2       # player_ids: 4 bytes per player
+    sub sp, sp, t2
+    la t0, player_ids_ptr
+    sw sp, 0(t0)
+    addi t1, t1, 3       # player_scores: 1 byte per player, rounded up to whole words
+    andi t1, t1, -4
+    sub sp, sp, t1
+    la t0, player_scores_ptr
+    sw sp, 0(t0)
+    
+    # Undo states go below the arrays
+    la t0, undo_stack_base
+    sw sp, 0(t0)
+    
     # Initialize player data
     jal init_player_data
-    
-    # Main multiplayer loop
-    addi sp, sp, -12
-    sw ra, 0(sp)
-    sw s2, 4(sp)
-    sw s3, 8(sp)
     
     # Set current player to 0
     la t0, current_player
@@ -1497,6 +1519,10 @@ player_turn_start:
     la t2, num_players
     lw t2, 0(t2)
     bge t1, t2, all_players_done
+    
+    # Drop the undo states of the turn before
+    la t0, undo_stack_base
+    lw sp, 0(t0)
     
     # Reset map to initial state for this player
     jal reset_to_initial_map
@@ -1567,13 +1593,24 @@ game_loop:
     j game_loop
     
 valid_input:
+    addi sp, sp, -8      # room for one saved state on the program stack
+    mv a0, sp
+    jal push_state
+    
     mv a0, s3
     jal move_character
+    bnez a0, game_loop
+    addi sp, sp, 8       # blocked by a wall: nothing changed, so forget the state
     j game_loop
 
 undo_move:
+    la t0, undo_stack_base
+    lw t1, 0(t0)
+    beq sp, t1, undo_failed
+    
+    mv a0, sp
     jal pop_state
-    beqz a0, undo_failed
+    addi sp, sp, 8       # release the state that was just restored
     
     la a0, msg_undo_success
     li a7, 4
@@ -1662,10 +1699,12 @@ all_players_done:
     # Show final leaderboard
     jal show_leaderboard
     
-    lw s3, 8(sp)
-    lw s2, 4(sp)
+    mv sp, s0            # release the undo states and the player arrays
+    lw s3, 12(sp)
+    lw s2, 8(sp)
+    lw s0, 4(sp)
     lw ra, 0(sp)
-    addi sp, sp, 12
+    addi sp, sp, 16
     j exit
 
 exit:

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shadow In The Dark: A Horror Game In RISC-V Assembly</title>
+    <meta name="description" content="Find a match and light the candle before fear takes you. Every rule runs as real RISC-V assembly, on a processor built into the page." />
+    <meta name="theme-color" content="#0e0c14" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/jolly-lodger.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Shadow In The Dark</h1>
+      <p>Every rule of this game runs as RISC-V assembly, on a small processor built into this page.</p>
+      <a class="button" href="https://github.com/AbdulDevHub/Archive-Mountain/tree/main/University/Shadow%20In%20The%20Dark" aria-label="Source on GitHub"><span>Source<span class="wide"> On GitHub</span></span></a>
+    </header>
+
+    <main>
+      <section class="play" aria-labelledby="play-title">
+        <h2 id="play-title" class="hidden-text">The Game</h2>
+
+        <div class="hud">
+          <div class="fear" role="meter" aria-label="Fear" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fear">
+            <svg viewBox="0 0 120 68" aria-hidden="true">
+              <g id="fear-ticks"></g>
+              <path id="fear-needle" d="M60 60 57.6 58 60 16 62.4 58Z" />
+              <circle cx="60" cy="60" r="4.5" />
+            </svg>
+            <p><span>Fear</span> <strong id="fear-value">0</strong></p>
+          </div>
+          <div class="goal">
+            <p id="whose-turn"></p>
+            <p id="goal"></p>
+          </div>
+          <div class="switch" role="group" aria-label="Show the game as">
+            <button type="button" id="view-room" aria-pressed="true">Room</button>
+            <button type="button" id="view-raw" aria-pressed="false">Raw<span class="wide"> Output</span></button>
+          </div>
+        </div>
+
+        <div class="room-space">
+          <div class="room" id="room" role="img" aria-label="An empty, dark room"></div>
+          <pre class="raw" id="raw" tabindex="0" aria-label="What the assembly program printed" hidden></pre>
+
+          <form class="card" id="setup">
+            <h3>The Power Is Out</h3>
+            <p>Find the match, then light the candle. The shadow takes one step closer each time you move. If it gets next to you, your fear goes up by 10. At 100, it's over.</p>
+            <fieldset>
+              <legend>Players</legend>
+              <label><input type="radio" name="players" value="1" checked /><span>1</span></label>
+              <label><input type="radio" name="players" value="2" /><span>2</span></label>
+              <label><input type="radio" name="players" value="3" /><span>3</span></label>
+              <label><input type="radio" name="players" value="4" /><span>4</span></label>
+            </fieldset>
+            <fieldset>
+              <legend>Room</legend>
+              <label><input type="radio" name="size" value="8x7" /><span>Small</span></label>
+              <label><input type="radio" name="size" value="12x10" checked /><span>Medium</span></label>
+              <label><input type="radio" name="size" value="17x13" /><span>Large</span></label>
+            </fieldset>
+            <button class="button button--main" type="submit" id="start">Enter The Dark</button>
+          </form>
+
+          <div class="card" id="result" hidden>
+            <h3 id="result-title" tabindex="-1"></h3>
+            <p id="result-text"></p>
+            <ol id="ranking"></ol>
+            <div class="card__actions">
+              <button class="button button--main" type="button" id="next"></button>
+              <button class="button" type="button" id="change">Change Setup</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="message" id="message" role="status"></p>
+
+        <div class="controls">
+          <div class="pad" role="group" aria-label="Move">
+            <button type="button" data-key="w" aria-label="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7" /></svg></button>
+            <button type="button" data-key="a" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+            <button type="button" data-key="s" aria-label="Move down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></button>
+            <button type="button" data-key="d" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+          </div>
+          <div class="controls__keys">
+            <button class="button" type="button" data-key="u"><kbd>U</kbd> Undo</button>
+            <button class="button" type="button" data-key="r"><kbd>R</kbd> Restart</button>
+            <button class="button" type="button" data-key="q"><kbd>Q</kbd> Quit</button>
+          </div>
+          <p class="hint">Move with the arrow keys or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, or click where you want to go.</p>
+        </div>
+      </section>
+
+      <section class="code" aria-labelledby="code-title">
+        <div class="code__head">
+          <h2 id="code-title">The Assembly Behind It</h2>
+          <p id="count"></p>
+        </div>
+        <div class="path" id="path" role="group" aria-label="Functions that ran, in order"></div>
+        <div class="listing">
+          <div class="listing__lines" id="lines" tabindex="0" role="region" aria-label="Source code. Lit lines ran during the last move."></div>
+          <canvas id="map" aria-hidden="true"></canvas>
+        </div>
+        <div class="code__foot">
+          <p id="caption"></p>
+          <button class="button" type="button" id="replay">Watch The Last Move</button>
+          <dl class="registers" id="registers"></dl>
+        </div>
+      </section>
+    </main>
+    <noscript><p class="message">This game needs JavaScript, which runs the processor.</p></noscript>
+  </body>
+</html>
