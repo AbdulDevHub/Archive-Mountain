@@ -25,6 +25,8 @@ export interface InsidePaper extends InsideItem {
   pages: number
   /** Landscape pages, i.e. slides */
   wide: boolean
+  /** Repo-relative recording that plays above the pages */
+  audio?: string
 }
 
 export interface InsideLayer {
@@ -43,6 +45,7 @@ interface RawItem {
   file?: string
   pages?: number
   wide?: boolean
+  audio?: string
 }
 
 export const isPaper = (item: InsideItem): item is InsidePaper => "pages" in item
@@ -53,6 +56,8 @@ export const folderUrl = (item: InsideItem) => `${REPO_URL}/tree/main/${encodePa
 export const fileUrl = (paper: InsidePaper) => `${REPO_URL}/blob/main/${encodePath(paper.file)}`
 
 export const pictureUrl = (item: InsideItem) => `/inside/${item.slug}.webp`
+/** tools/make-inside-pictures.py copies the recording next to the page pictures */
+export const audioUrl = (paper: InsidePaper) => `/inside/${paper.slug}/audio.mp3`
 export { pageUrl } from "./insideUrls.ts"
 
 /** Validates inside.json. Throws with a helpful message on bad data. */
@@ -65,11 +70,12 @@ export function parseLayers(raw: readonly { id: string; label: string; tagline: 
       if (!item.name || !item.description || !item.folder) throw new Error(`${where} needs name, description and folder`)
       if (!item.tags?.length) throw new Error(`${where} needs at least one tag`)
       if (Boolean(item.file) !== Boolean(item.pages)) throw new Error(`${where} needs both file and pages, or neither`)
+      if (item.audio && !item.pages) throw new Error(`${where} can only have audio on a paper`)
       const slug = slugify(item.name)
       if (seen.has(slug)) throw new Error(`${where} duplicates the slug "${slug}"`)
       seen.add(slug)
       const base = { name: item.name, slug, description: item.description, tags: item.tags, folder: item.folder, lead: item.lead ?? false }
-      return item.file && item.pages ? { ...base, file: item.file, pages: item.pages, wide: item.wide ?? false } : base
+      return item.file && item.pages ? { ...base, file: item.file, pages: item.pages, wide: item.wide ?? false, audio: item.audio } : base
     }),
   }))
 }

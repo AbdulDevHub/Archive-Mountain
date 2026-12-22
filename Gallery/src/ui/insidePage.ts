@@ -3,7 +3,7 @@
  * time (see vite.config.ts), so the page works without JavaScript; inside/main.ts
  * only adds the paper reader and the highlighted layer in the menu.
  */
-import { fileUrl, folderUrl, isPaper, pageUrl, pictureUrl, type InsideItem, type InsideLayer, type InsidePaper } from "../data/inside.ts"
+import { audioUrl, fileUrl, folderUrl, isPaper, pageUrl, pictureUrl, type InsideItem, type InsideLayer, type InsidePaper } from "../data/inside.ts"
 import { escapeHtml } from "./directory.ts"
 import { facetsSvg } from "./strata.ts"
 
@@ -39,7 +39,7 @@ function renderPaper(paper: InsidePaper): string {
     .map((page) => `<img src="${pageUrl(paper.slug, page)}" alt="" loading="lazy" decoding="async" />`)
     .join("")
   return `
-      <a class="paper${paper.wide ? " paper--wide" : ""}" id="${paper.slug}" href="${fileUrl(paper)}" target="_blank" rel="noopener" data-paper="${paper.slug}" data-pages="${paper.pages}">
+      <a class="paper${paper.wide ? " paper--wide" : ""}" id="${paper.slug}" href="${fileUrl(paper)}" target="_blank" rel="noopener" data-paper="${paper.slug}" data-pages="${paper.pages}"${paper.audio ? ` data-audio="${audioUrl(paper)}"` : ""}>
         <span class="paper__pile">${sheets}</span>
         <span class="paper__name">${escapeHtml(paper.name)}</span>
         <span class="paper__description">${escapeHtml(paper.description)}</span>

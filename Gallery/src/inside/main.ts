@@ -4,6 +4,7 @@ import { byId } from "../ui/dom.ts"
 
 const reader = byId<HTMLDialogElement>("reader")
 const pages = byId("reader-pages")
+const audio = byId<HTMLAudioElement>("reader-audio")
 
 function openPaper(link: HTMLAnchorElement) {
   const { paper = "", pages: total = "0" } = link.dataset
@@ -23,6 +24,8 @@ function openPaper(link: HTMLAnchorElement) {
       return img
     }),
   )
+  audio.hidden = !link.dataset.audio
+  if (link.dataset.audio) audio.src = link.dataset.audio
   reader.showModal()
   pages.scrollTop = 0
   pages.focus()
@@ -46,6 +49,7 @@ document.addEventListener("click", (e) => {
 })
 pages.addEventListener("scroll", countPages, { passive: true })
 byId("reader-close").addEventListener("click", () => reader.close())
+reader.addEventListener("close", () => audio.pause())
 reader.addEventListener("click", (e) => {
   if (e.target === reader) reader.close() // the dimmed backdrop
 })

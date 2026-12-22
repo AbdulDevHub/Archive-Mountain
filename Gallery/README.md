@@ -15,7 +15,7 @@ Built with **TypeScript, Three.js, Vite and camera-controls**. There are no mode
 
 ## Inside The Mountain
 
-A cave door in the hillside leads to `/inside/`, a second page for work that has no live version: coursework, papers, servers, experiments and apps you install. You scroll down a cross-section of the mountain, from the snowy peak to the sea, with one layer of rock per kind of work. Each card has a picture and opens its folder on GitHub. Papers and slides open page by page in a reader.
+A cave door in the hillside leads to `/inside/`, a second page for work that has no live version: coursework, papers, servers, experiments and apps you install. You scroll down a cross-section of the mountain, from the snowy peak to the sea, with one layer of rock per kind of work. Each card has a picture and opens its folder on GitHub. Papers and slides open page by page in a reader, which can also play a recording.
 
 - The words come from `inside.json`. `ui/insidePage.ts` turns them into plain HTML at build time, so the page needs no JavaScript or WebGL to work.
 - The peak and the jagged rock edges are SVG, drawn from a seeded random mesh in `ui/strata.ts`.

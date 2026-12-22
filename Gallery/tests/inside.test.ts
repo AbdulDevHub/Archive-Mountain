@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
-import { folderUrl, INSIDE, INSIDE_COUNT, isPaper, pageUrl, parseLayers, pictureUrl } from "../src/data/inside.ts"
+import { audioUrl, folderUrl, INSIDE, INSIDE_COUNT, isPaper, pageUrl, parseLayers, pictureUrl } from "../src/data/inside.ts"
 import { columnsFor, renderInsideHtml } from "../src/ui/insidePage.ts"
 
 const repoRoot = resolve(import.meta.dirname, "../..")
@@ -10,20 +10,20 @@ const items = INSIDE.flatMap((layer) => layer.items)
 
 describe("inside.json", () => {
   it("links to folders and files that exist in the repo", () => {
-    const paths = items.flatMap((item) => (isPaper(item) ? [item.folder, item.file] : [item.folder]))
+    const paths = items.flatMap((item) => (isPaper(item) ? [item.folder, item.file, ...(item.audio ? [item.audio] : [])] : [item.folder]))
     expect(paths.filter((path) => !existsSync(resolve(repoRoot, path)))).toEqual([])
   })
 
   it("has a picture for every entry and every page, and no leftovers", () => {
-    const wanted = items.flatMap((item) => (isPaper(item) ? Array.from({ length: item.pages }, (_, i) => pageUrl(item.slug, i + 1)) : [pictureUrl(item)]))
+    const wanted = items.flatMap((item) => (isPaper(item) ? [...Array.from({ length: item.pages }, (_, i) => pageUrl(item.slug, i + 1)), ...(item.audio ? [audioUrl(item)] : [])] : [pictureUrl(item)]))
     expect(wanted.filter((url) => !existsSync(inPublic(url)))).toEqual([])
     const files = readdirSync(inPublic("/inside"), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
     expect(files).toHaveLength(wanted.length)
   })
 
-  it("fills every row of small cards", () => {
+  it("fills every row of small cards (papers centre a short last row)", () => {
     for (const layer of INSIDE) {
-      const small = layer.items.filter((item) => !item.lead).length
+      const small = layer.items.filter((item) => !item.lead && !isPaper(item)).length
       expect(small % columnsFor(small), layer.id).toBe(0)
     }
   })

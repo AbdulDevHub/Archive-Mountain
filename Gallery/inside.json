@@ -91,6 +91,75 @@
         "folder": "University/CS Labs/CSC343 - Database/checkpoint5",
         "file": "University/CS Labs/CSC343 - Database/checkpoint5/solved.pdf",
         "pages": 5
+      },
+      {
+        "name": "Apple's AR Glasses",
+        "description": "Show notes, with the three-minute podcast",
+        "tags": ["CCT110"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Apple's AR Glasses.pdf",
+        "pages": 2,
+        "audio": "University/Papers And Slides/Apple's AR Glasses Podcast.mp3"
+      },
+      {
+        "name": "US Avocado Sales Frenzy",
+        "description": "Why avocados took off, told with four charts",
+        "tags": ["CCT111"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/US Avocado Sales Frenzy.pdf",
+        "pages": 8
+      },
+      {
+        "name": "Fire Alarm Study",
+        "description": "Designing alarms people can handle under stress",
+        "tags": ["CCT478"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Fire Alarm Study.pdf",
+        "pages": 11
+      },
+      {
+        "name": "Baking Show Campaign",
+        "description": "A social media plan, made with a team",
+        "tags": ["CCT110"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Baking Show Campaign.pdf",
+        "pages": 6
+      },
+      {
+        "name": "ADLV Website Redesign",
+        "description": "From card sorting to a prototype, made with a team",
+        "tags": ["CCT380"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/ADLV Website Redesign.pdf",
+        "pages": 8,
+        "wide": true
+      },
+      {
+        "name": "Prey: Rhythms Of Progress",
+        "description": "How a game's upgrades keep you hooked, made with a team",
+        "tags": ["Game Design"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Prey - Rhythms Of Progress.pdf",
+        "pages": 12,
+        "wide": true
+      },
+      {
+        "name": "EdTech Insight",
+        "description": "Building 3D classrooms with CoSpaces",
+        "tags": ["Education"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/EdTech Insight.pdf",
+        "pages": 16,
+        "wide": true
+      },
+      {
+        "name": "Educational Game Project",
+        "description": "Turning Clash of Clans into a learning game",
+        "tags": ["Education"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Educational Game Project.pdf",
+        "pages": 15,
+        "wide": true
       }
     ]
   },

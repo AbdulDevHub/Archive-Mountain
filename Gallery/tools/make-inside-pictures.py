@@ -17,6 +17,7 @@ Pictures are re-encoded, so camera details such as location never reach the site
 import html
 import json
 import re
+import shutil
 import sys
 import types
 from pathlib import Path
@@ -344,6 +345,8 @@ def papers(items: list[dict], slides: str | None) -> None:
             page = pdf[i]
             width = 1280 if item.get("wide") else 1000
             save(page.render(scale=width * 1.5 / page.get_width()).to_pil(), f"{slug}/{i + 1}", width, 78)
+        if item.get("audio"):
+            shutil.copyfile(ROOT / item["audio"], OUT / slug / "audio.mp3")
         print(f"{slug}: {item['pages']} pages")
 
 
