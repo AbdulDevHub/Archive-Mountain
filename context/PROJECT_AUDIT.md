@@ -27,6 +27,15 @@ How each was checked:
 - **Deleted**: PWA Notes.
 - **Left as they are**: Image Resizer, Screen Recorder.
 
+## Round Four (owner's answers, first part done 2026-12-22)
+- **Deleted**: Angular Webshop, Scenic Forests, Vuetify Image Gallery, Hackathon NestJS Backend, the Sketchfab userscript.
+- **Combined**: the six beginner Android apps are in `Mobile/Android Codelabs/` with one README.
+- **Moved or renamed**: Audio Generation (now in `Automation/Script Valley/`), Reddit Housing Research, and the scrapers (`Bookstore`, `Blogs`, `Dental Payer Lists`).
+- **Tidied**: Huffman Zip (duplicate files), Map Plotting Search (Python cache files), the blog scraper (rewritten, works on all three sites), READMEs for Tampermonkey Valley and Gallery Bookmark Viewer.
+- **Kept as they are**: Inventory Server, Space Invaders, Todoist, Hono Practice, Redis Learning, all five AI projects, ASCII Terminal Player, GitHub Valley, Script Valley, Midnight Chronicles.
+- **To build**: a browser Boggle, a browser version of Shadow In The Dark, a page for work that can't be deployed, and a demo of Midnight Chronicles.
+- **Open**: whether the eleven tooling experiments move to Dev Mountain.
+
 ## Fix First
 | # | Problem | Where |
 | --- | --- | --- |
@@ -150,12 +159,11 @@ The island itself: opening a valley works, all 24 tests pass. The no-3D page has
 | Project | Verdict | Checked | Why |
 | --- | --- | --- | --- |
 | Shadow In The Dark, Inventory-Server, Huffman-Zip, Space-Invaders | Keep | Read | Strong and documented |
-| CS Labs | Keep | Read | Confirm each course allows public solutions |
+| CS Labs | Keep | Read | Shows the coursework |
 | The-Twine-Interview | Polish | Loaded | Runs in the browser; could join Game Valley (issue #48), large audio files |
 | Boggle Game, Map-Plotting-Search, Todoist | Keep | Read | Archive only |
 | Reddit-Data-Scrapping | Keep | Read | Archive only |
 | CS Documentaion | Delete | Read | Remove the textbook; move the Java notes to Dev Mountain |
 
 ## Points To Settle
-- **CSC367**: keep it private. The starter files forbid distribution.
 - **Folder typos**: rename `Course Assests` and update `.gitignore` in the same step, so nothing private becomes trackable. `CS Documentaion` goes away if the row above is approved.
