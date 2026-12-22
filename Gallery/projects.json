@@ -2,7 +2,7 @@
   {
     "name": "Bulk File Renamer",
     "category": "tools",
-    "description": "Batch rename files in the browser with live previews of new names",
+    "description": "Renames whole batches of files in the browser with a live preview, in place or as a ZIP",
     "tags": [
       "React",
       "TypeScript",
@@ -37,13 +37,14 @@
   {
     "name": "Discord Thread Extractor",
     "category": "tools",
-    "description": "Formats exported Discord JSON threads into clean readable text",
+    "description": "Turns copied Discord messages into clean text, Markdown or JSON, without sending them anywhere",
     "tags": [
       "JavaScript",
-      "JSON"
+      "CSS",
+      "HTML"
     ],
-    "href": "Websites/Oneshot/discord-thread-extraction.html",
-    "image": "Websites/Oneshot/Screenshot.png"
+    "href": "Websites/Discord Thread Extractor/index.html",
+    "image": "Websites/Discord Thread Extractor/Screenshot.png"
   },
   {
     "name": "Gitmoji Helper",
@@ -70,18 +71,6 @@
     ],
     "href": "Websites/Midnight Passages/midnight-passages/index.html",
     "image": "Websites/Midnight Passages/Screenshot.png"
-  },
-  {
-    "name": "File Redownloader",
-    "category": "tools",
-    "description": "Saves a fresh copy of any file you drop in, which resets its creation date",
-    "tags": [
-      "JavaScript",
-      "File API",
-      "CSS"
-    ],
-    "href": "Websites/File Redownloader/index.html",
-    "image": "Websites/File Redownloader/Screenshot.png"
   },
   {
     "name": "QR Code Generator",
@@ -122,7 +111,7 @@
   {
     "name": "Effects Playground",
     "category": "design",
-    "description": "Try 26 cursor, WebGL fluid, loader and hover effects live in one place, each kept as its own reusable folder",
+    "description": "Try 25 cursor, WebGL fluid, loader and hover effects live in one place, each kept as its own reusable folder",
     "tags": [
       "WebGL",
       "CSS",
@@ -158,31 +147,6 @@
     "image": "Designs/GSAP Drinks/Screenshot.png"
   },
   {
-    "name": "Black Hole",
-    "category": "design",
-    "description": "Space-themed portfolio with a black hole video hero, motion and 3D stars",
-    "tags": [
-      "Next.js",
-      "Three.js",
-      "Framer Motion",
-      "Tailwind CSS"
-    ],
-    "href": "/projects/black-hole/",
-    "image": "Designs/Black Hole/Screenshot.png"
-  },
-  {
-    "name": "3D Solar Portfolio",
-    "category": "design",
-    "description": "Scroll-driven portfolio template orbiting a Three.js solar system",
-    "tags": [
-      "Three.js",
-      "JavaScript",
-      "Vite"
-    ],
-    "href": "/projects/3d-solar-portfolio/",
-    "image": "Designs/3D Solar Portfolio/Screenshot.png"
-  },
-  {
     "name": "Pay Card",
     "category": "design",
     "description": "Credit card form with a live card preview, card type detection and flip animations",
@@ -206,30 +170,17 @@
     "image": "University/Console-Wars/Screenshot.png"
   },
   {
-    "name": "CaseCobra",
+    "name": "CareerFlow",
     "category": "apps",
-    "description": "Full-stack shop for designing and ordering custom phone cases",
+    "description": "Job application tracker that shows which of a posting's skills your resume covers, as a demo with sample data",
     "tags": [
       "Next.js",
       "TypeScript",
-      "Prisma",
-      "Stripe"
+      "tRPC",
+      "Postgres"
     ],
-    "href": "https://mycasecobra.vercel.app",
-    "image": "Web Apps/Case-Cobra/Screenshot.png"
-  },
-  {
-    "name": "Modern AliExpress",
-    "category": "apps",
-    "description": "E-commerce store with Google and GitHub sign-in, a cart and Stripe checkout",
-    "tags": [
-      "Nuxt",
-      "Vue",
-      "Prisma",
-      "Supabase"
-    ],
-    "href": "https://modern-aliexpress.vercel.app",
-    "image": "Web Apps/Modern-AliExpress/Screenshot.png"
+    "href": "/projects/careerflow/",
+    "image": "Web Apps/CareerFlow/demo-site/Screenshot.png"
   },
   {
     "name": "Anime Vault",
@@ -255,6 +206,18 @@
     ],
     "href": "Websites/Pokedex/index.html",
     "image": "Websites/Pokedex/Screenshot.png"
+  },
+  {
+    "name": "Chess Whisperer",
+    "category": "games",
+    "description": "Play chess against a small neural network that guesses what a strong human would do, and tries to guess you too",
+    "tags": [
+      "PyTorch",
+      "ONNX",
+      "JavaScript"
+    ],
+    "href": "AI/Chess Whisperer/demo/index.html",
+    "image": "AI/Chess Whisperer/demo/Screenshot.png"
   },
   {
     "name": "UNO",
@@ -304,5 +267,17 @@
     ],
     "href": "/projects/xianxia-ascension/",
     "image": "Websites/Xianxia Ascension/docs/screenshot.png"
+  },
+  {
+    "name": "The Interview",
+    "category": "games",
+    "description": "Voiced choose-your-own-path story about bias in hiring, told through three job candidates",
+    "tags": [
+      "Twine",
+      "HTML",
+      "CSS"
+    ],
+    "href": "University/The-Twine-Interview/The Interview.html",
+    "image": "University/The-Twine-Interview/Screenshot.png"
   }
 ]

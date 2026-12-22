@@ -31,11 +31,20 @@
   pointer-events: none;
 }
 
+/* Dark enough for white text on every valley's colour */
+.valley-label,
+.dock__item,
+.tooltip,
+.directory__section {
+  --accent-fill: color-mix(in oklab, var(--accent), black 30%);
+}
+
 /* ---------- Floating valley labels ---------- */
 .valley-label {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 8px;
   padding: 7px 12px 7px 10px;
   border-radius: 999px;
@@ -59,7 +68,7 @@
   padding: 3px 7px;
   border-radius: 999px;
   color: #fff;
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 
 .valley-label:hover,
@@ -221,6 +230,7 @@
   flex: none;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   padding: 9px 14px;
   border: 0;
   border-radius: 999px;
@@ -237,7 +247,7 @@
 }
 
 .dock__item.is-active {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #fff;
 }
 
@@ -335,7 +345,7 @@
   padding: 4px 8px;
   border-radius: 999px;
   color: #fff;
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 
 .tooltip__tagline {
@@ -369,14 +379,14 @@
   font-size: 0.8rem;
   font-weight: 600;
   color: #fff;
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 
 /* The loading screen (.intro) is styled inline in index.html so it shows before this file loads */
 
 /* ---------- Small screens ---------- */
 @media (max-width: 860px) {
-  .has-panel .valley-label.is-dimmed {
+  .has-panel .valley-label {
     opacity: 0;
     pointer-events: none;
   }
@@ -400,6 +410,8 @@
 
   .search-trigger {
     min-width: 44px;
+    justify-content: center;
+    gap: 0;
     padding: 0;
   }
 

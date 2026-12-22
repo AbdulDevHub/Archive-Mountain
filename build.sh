@@ -35,9 +35,8 @@ APPS=(
   "anime-vault|Web Apps/Anime Vault|out|"
   "apple-homepage|Designs/Apple Homepage|dist|"
   "gsap-drinks|Designs/GSAP Drinks|dist|"
-  "black-hole|Designs/Black Hole|out|"
-  "3d-solar-portfolio|Designs/3D Solar Portfolio|dist|"
   "pay-card|Designs/Pay Card Component|build|"
+  "careerflow|Web Apps/CareerFlow/demo-site|dist|"
   "sky-diving-parallax-cat|Effects/Sky Diving Parallax Cat|dist|"
   "xianxia-ascension|Websites/Xianxia Ascension|dist|"
 )
@@ -105,4 +104,5 @@ for app in "${APPS[@]}"; do
   mkdir -p "$SITE/projects"
   cp -r "$ROOT/$dir/$out" "$SITE/projects/$slug"
 done
+node "$ROOT/Gallery/tools/add-share-tags.mjs" "$SITE"
 echo "All builds finished; _site/ is ready."

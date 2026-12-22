@@ -49,7 +49,7 @@ export class Panel {
   }
 
   showAll(projects: readonly Project[]) {
-    this.open("#38bdf8", `The summit · ${SECTIONS.length} valleys`, "All projects", `Every one of the ${projects.length} projects on the mountain`)
+    this.open("#38bdf8", `The summit · ${SECTIONS.length} valleys`, "All Projects", `Every one of the ${projects.length} projects on the mountain`)
     this.content.innerHTML = renderDirectoryHtml(projects)
   }
 

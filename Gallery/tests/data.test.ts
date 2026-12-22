@@ -37,6 +37,7 @@ describe("url helpers", () => {
   it("encodes repo paths once and leaves full URLs alone", () => {
     expect(toSiteUrl("Bulk File Renamer/x y.html")).toBe("/Bulk%20File%20Renamer/x%20y.html")
     expect(toSiteUrl("Chrome Extensions/X/Screenshot%201.png")).toBe("/Chrome%20Extensions/X/Screenshot%201.png")
+    expect(toSiteUrl("/projects/careerflow/")).toBe("/projects/careerflow/")
     expect(toSiteUrl("https://github.com/AbdulDevHub/Linkest")).toBe("https://github.com/AbdulDevHub/Linkest")
   })
 

@@ -39,7 +39,7 @@ export const SECTIONS: readonly Section[] = [
   {
     id: "design",
     label: "Design Valley",
-    tagline: "Landing pages, portfolios and a playground of effects",
+    tagline: "Landing pages, components and a playground of effects",
     accent: "#8b5cf6",
     grass: "#a8d46f",
     angle: FRONT + step,
@@ -48,7 +48,7 @@ export const SECTIONS: readonly Section[] = [
   {
     id: "apps",
     label: "App Valley",
-    tagline: "Full-stack shops and API-driven apps",
+    tagline: "A job tracker and API-driven apps",
     accent: "#2f6fe0",
     grass: "#8cc47e",
     angle: FRONT + step * 2,
@@ -57,7 +57,7 @@ export const SECTIONS: readonly Section[] = [
   {
     id: "games",
     label: "Game Valley",
-    tagline: "Card games and an arcade classic",
+    tagline: "Chess, card games and an arcade classic",
     accent: "#ef476f",
     grass: "#7fb86c",
     angle: FRONT + step * 3,

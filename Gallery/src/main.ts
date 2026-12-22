@@ -58,7 +58,7 @@ function startIsland() {
     onHover(part, point) {
       // On phones the sheet covers the island, and there is no hover anyway
       if (!part || !point || part.kind === "sea" || panel.isSheet) return tooltip.hideSoon()
-      if (part.kind === "summit") tooltip.show("summit", "All projects", "#38bdf8", "The summit: every valley at once", PROJECTS, point)
+      if (part.kind === "summit") tooltip.show("summit", "All Projects", "#38bdf8", "The summit: every valley at once", PROJECTS, point)
       else tooltip.showSection(getSection(part.id), grouped.get(part.id) ?? [], point)
     },
   })

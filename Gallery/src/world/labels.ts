@@ -40,7 +40,7 @@ export function createLabels(sections: readonly Section[], counts: Map<string, n
     objects.set(s.id, label)
   }
 
-  const summit = new CSS2DObject(labelElement("All projects", total, "#38bdf8", handlers, { kind: "summit" }))
+  const summit = new CSS2DObject(labelElement("All Projects", total, "#38bdf8", handlers, { kind: "summit" }))
   summit.position.set(0, heightAt(0, 0) + 6.5, 0)
   summit.element.classList.add("valley-label--summit")
   objects.set("summit", summit)

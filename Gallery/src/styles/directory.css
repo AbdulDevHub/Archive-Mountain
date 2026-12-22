@@ -64,7 +64,7 @@ main.directory .directory__section + .directory__section {
   padding: 4px 8px;
   border-radius: 999px;
   color: #fff;
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 
 .directory__tagline {

@@ -9,9 +9,9 @@ Built with **TypeScript, Three.js, Vite and camera-controls**. There are no mode
 | Valley | Landmark | Section |
 | --- | --- | --- |
 | Tools Valley | Village with smoking chimneys | Browser tools that do one job well |
-| Design Valley | Windmill over tulip fields | The Effects Playground, landing pages and portfolios |
-| App Valley | Castle with corner towers and waving pennants | Full-stack shops and API-driven apps |
-| Game Valley | Lighthouse, pier, rope bridge | Card games and an arcade game |
+| Design Valley | Windmill over tulip fields | The Effects Playground, landing pages and components |
+| App Valley | Castle with corner towers and waving pennants | A job tracker and API-driven apps |
+| Game Valley | Lighthouse, pier, rope bridge | Chess, card games and an arcade game |
 
 ## Features
 
