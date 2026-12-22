@@ -13,18 +13,47 @@ loadSound("jump", "sounds/jump.mp3")
 loadSound("bruh", "sounds/bruh.mp3")
 loadSound("pass", "sounds/pass.mp3")
 
+const PIPE_GAP = 140
 let highScore = 0
 
-// Game scene
+/** Space, a click and a tap all do the same thing (Kaboom turns taps into clicks) */
+function onPress(action) {
+  onKeyPress("space", action)
+  onClick(action)
+}
+
+/** The sky fills any window shape without stretching */
+function addSky() {
+  const sky = add([sprite("bg"), pos(center()), anchor("center"), scale(1)])
+  sky.onUpdate(() => sky.scaleTo(Math.max(width() / sky.width, height() / sky.height)))
+}
+
+/** Centred white text with a dark outline, sized to fit narrow phones */
+function addTitle(message, y, size) {
+  const fitted = Math.min(size, width() / 11)
+  const options = { size: fitted, width: width() - 32, align: "center", lineSpacing: 8 }
+  for (const [dx, dy] of [[-2, -2], [2, -2], [-2, 2], [2, 3]]) {
+    add([text(message, options), pos(width() / 2 + dx, y + dy), anchor("center"), color(20, 40, 60)])
+  }
+  add([text(message, options), pos(width() / 2, y), anchor("center")])
+}
+
+scene("start", () => {
+  addSky()
+  addTitle("Flappy Bird", height() * 0.28, 64)
+  const bird = add([sprite("bird"), scale(1.6), pos(center()), anchor("center")])
+  bird.onUpdate(() => { bird.pos.y = height() / 2 + Math.sin(time() * 4) * 12 })
+  addTitle("Tap, click or press space to fly", height() * 0.72, 30)
+  onPress(() => go("game"))
+})
+
 scene("game", () => {
-  const PIPE_GAP = 140
   let score = 0
   setGravity(1600)
+  addSky()
 
-  add([sprite("bg", { width: width(), height: height() })])
-
-  const scoreText = add([text(score), pos(12, 12)])
-  const player = add([sprite("bird"), scale(1.2), pos(100, 50), area(), body()])
+  const scoreText = add([text(score), pos(16, 16), z(10)])
+  const player = add([sprite("bird"), scale(1.2), pos(Math.min(100, width() / 5), height() / 2 - 30), area(), body()])
 
   function createPipes() {
     const offset = rand(-50, 50)
@@ -35,6 +64,7 @@ scene("game", () => {
       "pipe",
       scale(2),
       area(),
+      offscreen({ destroy: true, distance: 200 }),
       { passed: false },
     ])
 
@@ -46,10 +76,12 @@ scene("game", () => {
       anchor("botleft"),
       scale(2),
       area(),
+      offscreen({ destroy: true, distance: 200 }),
     ])
   }
 
-  loop(1.5, () => createPipes())
+  // A second to get the feel of it before the first pipe
+  wait(1, () => loop(1.5, createPipes))
 
   onUpdate("pipe", (pipe) => {
     pipe.move(-300, 0)
@@ -62,49 +94,32 @@ scene("game", () => {
     }
   })
 
-  player.onCollide("pipe", () => {
-    const ss = screenshot()
-    go("gameover", score, ss)
-  })
-
+  const lose = () => go("gameover", score)
+  player.onCollide("pipe", lose)
   player.onUpdate(() => {
-    if (player.pos.y > height()) {
-      const ss = screenshot()
-      go("gameover", score, ss)
-    }
+    if (player.pos.y > height() || player.pos.y < -200) lose()
   })
 
-  onKeyPress("space", () => {
+  function flap() {
     play("jump")
     player.jump(400)
-  })
-  // For touch
-  window.addEventListener("touchstart", () => {
-    play("jump")
-    player.jump(400)
-  })
+  }
+  flap()
+  onPress(flap)
 })
 
-// Game over scene
-scene("gameover", (score, screenshot) => {
-  if (score > highScore) highScore = score
-
+scene("gameover", (score) => {
+  highScore = Math.max(highScore, score)
   play("bruh")
+  addSky()
+  addTitle("Game Over", height() * 0.28, 64)
+  addTitle(`Score: ${score}\nBest: ${highScore}`, height() * 0.48, 40)
 
-  loadSprite("gameOverScreen", screenshot)
-  add([sprite("gameOverScreen", { width: width(), height: height() })])
-
-  add([
-    text("gameover!\n" + "score: " + score + "\nhigh score: " + highScore, {
-      size: 45,
-    }),
-    pos(width() / 2, height() / 3),
-  ])
-
-  onKeyPress("space", () => {
-    go("game")
+  // A short pause, so a last frantic tap doesn't skip this screen
+  wait(0.6, () => {
+    addTitle("Tap, click or press space to try again", height() * 0.72, 30)
+    onPress(() => go("game"))
   })
 })
 
-// Start the game
-go("game")
+go("start")
