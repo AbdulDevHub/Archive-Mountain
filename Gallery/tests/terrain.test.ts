@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { SECTIONS } from "../src/data/sections.ts"
 import { intersectTerrain, partAt } from "../src/world/picking.ts"
-import { heightAt, ISLAND_RADIUS, PEAK_HEIGHT, SUMMIT_RADIUS, valleyAt, valleyPoint } from "../src/world/terrain.ts"
+import { CAVE_ANGLE, CAVE_T, heightAt, ISLAND_RADIUS, PEAK_HEIGHT, SUMMIT_RADIUS, valleyAt, valleyPoint } from "../src/world/terrain.ts"
 
 describe("terrain", () => {
   it("peaks near the centre and sinks below the sea past the coast", () => {
@@ -31,6 +31,8 @@ describe("picking", () => {
   it("maps ground positions to the summit, a valley or the sea", () => {
     expect(partAt(0, SUMMIT_RADIUS / 2)).toEqual({ kind: "summit" })
     expect(partAt(500, 0)).toEqual({ kind: "sea" })
+    const door = valleyPoint(CAVE_ANGLE, CAVE_T)
+    expect(partAt(door.x, door.z)).toEqual({ kind: "cave" })
     for (const s of SECTIONS) {
       const p = valleyPoint(s.angle, 0.5)
       expect(partAt(p.x, p.z)).toEqual({ kind: "valley", id: s.id })

@@ -2,9 +2,11 @@ import { existsSync, statSync } from "node:fs"
 import { resolve } from "node:path"
 import sirv from "sirv"
 import { defineConfig, type Plugin } from "vite"
+import { INSIDE, INSIDE_COUNT } from "./src/data/inside.ts"
 import { PROJECTS } from "./src/data/projects.ts"
 import { SITE_URL, sitemapXml, structuredDataHtml } from "./src/data/seo.ts"
 import { renderDirectoryHtml } from "./src/ui/directory.ts"
+import { renderInsideHtml, renderInsideMenuHtml, renderSeaHtml } from "./src/ui/insidePage.ts"
 
 const galleryDir = import.meta.dirname
 const repoRoot = resolve(galleryDir, "..")
@@ -42,6 +44,19 @@ function prerenderDirectory(): Plugin {
   }
 }
 
+/** Writes the whole Inside The Mountain page (src/inside/) at build time, from inside.json */
+function prerenderInside(): Plugin {
+  return {
+    name: "prerender-inside",
+    transformIndexHtml: (html) =>
+      html
+        .replace("<!--inside-menu-->", () => renderInsideMenuHtml(INSIDE))
+        .replace("<!--inside-layers-->", () => renderInsideHtml(INSIDE))
+        .replace("<!--inside-sea-->", () => renderSeaHtml())
+        .replaceAll("%INSIDE_COUNT%", String(INSIDE_COUNT)),
+  }
+}
+
 /**
  * SEO from the same project data: fills %PROJECT_COUNT% / %SITE_URL% in the
  * meta tags, inlines JSON-LD structured data, and emits sitemap.xml at the site root.
@@ -67,10 +82,14 @@ export default defineConfig(() => ({
   base: "/",
   // Icons, the manifest and robots.txt are copied as-is to the site root
   publicDir: resolve(galleryDir, "public"),
-  plugins: [serveRepoFiles(), prerenderDirectory(), seo()],
+  plugins: [serveRepoFiles(), prerenderDirectory(), prerenderInside(), seo()],
   build: {
     outDir: resolve(galleryDir, "dist"),
     emptyOutDir: true,
+    rolldownOptions: {
+      // Two pages: the island and Inside The Mountain
+      input: [resolve(galleryDir, "src/index.html"), resolve(galleryDir, "src/inside/index.html")],
+    },
     chunkSizeWarningLimit: 1000, // three.js + postprocessing are one ~930 kB (237 kB gzip) chunk
   },
   server: {

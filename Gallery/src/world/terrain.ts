@@ -22,6 +22,10 @@ export const SNOW_LINE = 26
 const VALLEY_WIDTH = 0.36
 /** Where along a valley (0 = summit, 1 = coast) its landmark sits */
 export const LANDMARK_T = 0.6
+/** The cave door (Inside The Mountain) sits in the hillside to the right of the front valley */
+export const CAVE_ANGLE = Math.PI / 2 - 0.62
+export const CAVE_T = 0.8
+export const CAVE_RADIUS = 6
 
 const noise = createNoise2D(mulberry32(1337))
 

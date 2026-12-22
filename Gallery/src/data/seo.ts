@@ -73,10 +73,11 @@ export function structuredDataHtml(projects: readonly Project[]): string {
 
 const escapeXml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 
-/** The home page plus every project page hosted on this site (GitHub-hosted ones are skipped) */
+/** The home page, the Inside The Mountain page and every project page hosted on this site (GitHub-hosted ones are skipped) */
 export function sitemapXml(projects: readonly Project[], lastmod: string): string {
   const urls = [
     { loc: `${SITE_URL}/`, priority: "1.0" },
+    { loc: `${SITE_URL}/inside/`, priority: "0.8" },
     ...projects.filter((p) => !/^https?:/.test(p.href)).map((p) => ({ loc: absoluteUrl(p.href), priority: "0.6" })),
   ]
   const entries = urls.map((u) => `  <url>\n    <loc>${escapeXml(u.loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`)

@@ -78,7 +78,7 @@
 
     <!-- 3D experience: only shown once main.ts confirms WebGL works -->
     <div class="scene-ui" id="scene-ui">
-      <div class="scene" id="scene" aria-hidden="true"></div>
+      <div class="scene" id="scene" aria-hidden="true" data-inside-count="%INSIDE_COUNT%"></div>
 
       <header class="topbar">
         <a class="brand" href="#" data-route="overview" aria-label="Archive Mountain, back to the island">
@@ -152,6 +152,7 @@
     <main class="directory" id="directory">
       <header class="directory__header">
         <p>The best of a personal archive of web projects: browser tools, designs, full-stack apps, and games. <a href="https://github.com/AbdulDevHub/Archive-Mountain">View the source on GitHub</a>.</p>
+        <p><a class="directory__inside" href="/inside/">Go inside the mountain</a> for coursework, papers and projects that don't run in a browser.</p>
       </header>
       <!--project-directory-->
     </main>

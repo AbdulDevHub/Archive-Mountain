@@ -164,7 +164,7 @@ kbd {
   font-weight: 600;
   padding: 3px 8px;
   border-radius: 999px;
-  color: color-mix(in srgb, var(--accent) 70%, #1b2a3a);
+  color: color-mix(in srgb, var(--accent) 50%, #1b2a3a);
   background: color-mix(in srgb, var(--accent) 12%, white);
 }
 

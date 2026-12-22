@@ -1,0 +1,9 @@
+* [33m930750e[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m, [m[1;32mfeature/farewell[m[33m)[m Add a farewell
+* [33m7350484[m Tidy the output
+*   [33md721550[m Merge branch 'feature/greet'
+[32m|[m[33m\[m  
+[32m|[m * [33m5054d66[m[33m ([m[1;32mfeature/greet[m[33m)[m Greet by name
+[32m|[m * [33m148235f[m Add a greeting
+* [33m|[m [33m757485c[m Log the time
+[33m|[m[33m/[m  
+* [33m294bea8[m Initial commit

@@ -1,0 +1,365 @@
+[
+  {
+    "id": "course-projects",
+    "label": "Course Projects",
+    "tagline": "Bigger builds from my degree at the University of Toronto Mississauga.",
+    "items": [
+      {
+        "name": "Shadow In The Dark",
+        "description": "A turn-based horror game written in RISC-V assembly. Find a match and light the candle before your fear reaches 100.",
+        "tags": ["RISC-V Assembly"],
+        "folder": "University/Shadow In The Dark",
+        "lead": true
+      },
+      {
+        "name": "Inventory Server",
+        "description": "A store backend split into services, with nginx load balancing, Redis caching and PostgreSQL storage.",
+        "tags": ["Python", "FastAPI", "Redis", "Docker"],
+        "folder": "University/Inventory-Server",
+        "lead": true
+      },
+      {
+        "name": "Space Invaders",
+        "description": "An arcade shooter with power-ups, music and a giant final boss.",
+        "tags": ["Python", "Pygame"],
+        "folder": "University/Space-Invaders"
+      },
+      {
+        "name": "Map Plotting Search",
+        "description": "Draws made-up customers' phone calls on a map of Toronto and filters them.",
+        "tags": ["Python", "Pygame"],
+        "folder": "University/Map-Plotting-Search"
+      },
+      {
+        "name": "Huffman Zip",
+        "description": "Compresses any file with a Huffman tree, then restores it exactly.",
+        "tags": ["Python"],
+        "folder": "University/Huffman-Zip"
+      },
+      {
+        "name": "Boggle Game",
+        "description": "Find words in a grid of letters, then the computer finds the ones you missed.",
+        "tags": ["Java"],
+        "folder": "University/Boggle Game"
+      },
+      {
+        "name": "Reddit Housing Research",
+        "description": "How two Reddit communities feel about Canadian housing. Made with a partner.",
+        "tags": ["Python", "NLTK", "Gensim"],
+        "folder": "University/Reddit-Housing-Research"
+      },
+      {
+        "name": "Todoist",
+        "description": "A desktop task manager with reminders and activity graphs.",
+        "tags": ["Python", "Tkinter"],
+        "folder": "University/Todoist"
+      }
+    ]
+  },
+  {
+    "id": "papers",
+    "label": "Papers And Slides",
+    "tagline": "Written work and presentations. Open one to read it here.",
+    "items": [
+      {
+        "name": "Mapping Public Sentiment On Canada's Housing",
+        "description": "Research paper, written with a partner",
+        "tags": ["CCT416"],
+        "folder": "University/Reddit-Housing-Research",
+        "file": "University/Reddit-Housing-Research/CCT416 Final Research Project.pdf",
+        "pages": 15
+      },
+      {
+        "name": "Public Sentiment And Canadian Housing",
+        "description": "Slides for the same research",
+        "tags": ["CCT416"],
+        "folder": "University/Reddit-Housing-Research",
+        "file": "University/Reddit-Housing-Research/Public Sentiment And Canadian Housing.pptx",
+        "pages": 7,
+        "wide": true
+      },
+      {
+        "name": "Shadow In The Dark User Guide",
+        "description": "How to set up and play the assembly game",
+        "tags": ["CSC258"],
+        "folder": "University/Shadow In The Dark",
+        "file": "University/Shadow In The Dark/Shadow In The Dark - User Guide.pdf",
+        "pages": 9
+      },
+      {
+        "name": "Console Wars Summary",
+        "description": "The thesis and sources behind the exhibit",
+        "tags": ["Exhibit"],
+        "folder": "University/Console-Wars",
+        "file": "University/Console-Wars/Console Wars Summary Page.pdf",
+        "pages": 4
+      },
+      {
+        "name": "Normalization Report",
+        "description": "Splitting one flat table into a clean schema",
+        "tags": ["CSC343"],
+        "folder": "University/CS Labs/CSC343 - Database/checkpoint4",
+        "file": "University/CS Labs/CSC343 - Database/checkpoint4/s4.pdf",
+        "pages": 6
+      },
+      {
+        "name": "Transactions Report",
+        "description": "Serializability, aborts and two-phase locking",
+        "tags": ["CSC343"],
+        "folder": "University/CS Labs/CSC343 - Database/checkpoint5",
+        "file": "University/CS Labs/CSC343 - Database/checkpoint5/solved.pdf",
+        "pages": 5
+      }
+    ]
+  },
+  {
+    "id": "labs",
+    "label": "Labs And Assignments",
+    "tagline": "Seven courses of weekly work, from first Python classes to AI solvers.",
+    "items": [
+      {
+        "name": "Artificial Intelligence",
+        "description": "Solvers for sliding blocks, Connect Four and Battleship, plus a Naive Bayes classifier checked for bias.",
+        "tags": ["CSC384", "Python"],
+        "folder": "University/CS Labs/CSC384 - Artificial Intelligence",
+        "lead": true
+      },
+      {
+        "name": "Machine Learning",
+        "description": "Regression, decision trees, ensembles and clustering on real data.",
+        "tags": ["CSC311", "Jupyter"],
+        "folder": "University/CS Labs/CSC311 - Machine Learning"
+      },
+      {
+        "name": "Databases",
+        "description": "From an entity diagram to tables, queries and transactions.",
+        "tags": ["CSC343", "PostgreSQL"],
+        "folder": "University/CS Labs/CSC343 - Database"
+      },
+      {
+        "name": "Turing Machines",
+        "description": "Small machines that add, compare and recognise palindromes.",
+        "tags": ["CSC363", "Varphi"],
+        "folder": "University/CS Labs/CSC363 - Turing Machines"
+      },
+      {
+        "name": "Computer Architecture",
+        "description": "Loops, arrays, recursion and cache behaviour in assembly.",
+        "tags": ["CSC258", "RISC-V Assembly"],
+        "folder": "University/CS Labs/CSC258 - Assembly"
+      },
+      {
+        "name": "Software Design",
+        "description": "Design patterns, event handling and an expression evaluator.",
+        "tags": ["CSC207", "Java"],
+        "folder": "University/CS Labs/CSC207 - Java"
+      },
+      {
+        "name": "Introduction To Computer Science",
+        "description": "Trees, linked lists, recursion and sorting.",
+        "tags": ["CSC148", "Python"],
+        "folder": "University/CS Labs/CSC148 - Python"
+      }
+    ]
+  },
+  {
+    "id": "ai",
+    "label": "AI Projects",
+    "tagline": "Demos built around language models, most of them running on your own computer.",
+    "items": [
+      {
+        "name": "RAG Demo",
+        "description": "Answers questions about your own documents by finding the right passages first. Everything stays on your computer.",
+        "tags": ["Python", "Ollama", "pgvector"],
+        "folder": "AI/Rag-Demo",
+        "lead": true
+      },
+      {
+        "name": "My MCP Server",
+        "description": "Gives an AI assistant weather and package tracking tools, using sample data.",
+        "tags": ["TypeScript", "MCP"],
+        "folder": "AI/My MCP Server"
+      },
+      {
+        "name": "Vercel AI Chat",
+        "description": "A chat page that streams its answers and can call a weather tool with sample data.",
+        "tags": ["Next.js", "AI SDK", "Ollama"],
+        "folder": "AI/Vercel-AI-Chat"
+      },
+      {
+        "name": "LangChain Practice",
+        "description": "A pet name generator, and an assistant that answers questions about a YouTube video.",
+        "tags": ["Python", "LangChain", "Streamlit"],
+        "folder": "AI/LangChain-Practice"
+      },
+      {
+        "name": "CLI Chat",
+        "description": "A terminal chat built by hand to see how AI services work.",
+        "tags": ["TypeScript", "Ollama"],
+        "folder": "AI/Cli-Chat"
+      }
+    ]
+  },
+  {
+    "id": "backend",
+    "label": "Backend And Experiments",
+    "tagline": "Servers, scrapers and one-topic demos I built to learn a tool properly.",
+    "items": [
+      {
+        "name": "Hono Practice",
+        "description": "A task API with login and tests, plus a typed page that uses it.",
+        "tags": ["Hono", "tRPC", "Prisma"],
+        "folder": "Backend/Hono-Practice",
+        "lead": true
+      },
+      {
+        "name": "ASCII Terminal Player",
+        "description": "Plays any video in the terminal as coloured text. This is a real frame from it.",
+        "tags": ["Python", "OpenCV"],
+        "folder": "Experiments/ASCII Terminal Player",
+        "lead": true
+      },
+      {
+        "name": "Redis Learning",
+        "description": "Caching, rate limits and session storage.",
+        "tags": ["Redis", "Node.js"],
+        "folder": "Backend/Redis-Learning"
+      },
+      {
+        "name": "Web Scrapers",
+        "description": "Collects books, blog posts and dental insurer lists.",
+        "tags": ["Puppeteer", "TypeScript"],
+        "folder": "Backend/Scrapers"
+      },
+      {
+        "name": "OpenTelemetry Demo",
+        "description": "Shows where the time goes inside one server request.",
+        "tags": ["OpenTelemetry", "Jaeger"],
+        "folder": "Experiments/OpenTelemetry-Demo",
+        "lead": true
+      },
+      {
+        "name": "N8N Workflows",
+        "description": "A workflow that writes a weather email for 7 am.",
+        "tags": ["n8n"],
+        "folder": "Experiments/N8N Workflows"
+      },
+      {
+        "name": "BullMQ Demo",
+        "description": "Runs slow jobs in the background and retries the ones that fail.",
+        "tags": ["BullMQ", "Redis"],
+        "folder": "Experiments/BullMQ-Demo"
+      },
+      {
+        "name": "Webhook Demo",
+        "description": "Checks that a message really came from who it says.",
+        "tags": ["Express", "HMAC"],
+        "folder": "Experiments/Webhook-Demo"
+      },
+      {
+        "name": "Next.js OAuth",
+        "description": "Signing in with GitHub, with pages only members can open.",
+        "tags": ["Next.js", "Auth.js"],
+        "folder": "Experiments/Nextjs-OAuth"
+      },
+      {
+        "name": "GitHub Actions Reference",
+        "description": "Tests and builds code on every push.",
+        "tags": ["GitHub Actions"],
+        "folder": "Experiments/Github-Actions-Reference"
+      },
+      {
+        "name": "Vitest Testing",
+        "description": "149 small tests, one lesson per file.",
+        "tags": ["Vitest"],
+        "folder": "Experiments/VitestTesting"
+      },
+      {
+        "name": "Bun Playground",
+        "description": "Trying Bun's runtime, bundler and test runner.",
+        "tags": ["Bun", "TypeScript"],
+        "folder": "Experiments/Bun-Playground"
+      },
+      {
+        "name": "Pino Demo",
+        "description": "Structured logs in place of console.log.",
+        "tags": ["Pino", "Node.js"],
+        "folder": "Experiments/Pino-Demo"
+      },
+      {
+        "name": "Bots And Hooks",
+        "description": "Husky, Dependabot and Snyk checking code automatically.",
+        "tags": ["Husky", "Dependabot"],
+        "folder": "Experiments/Bots-And-Hooks"
+      },
+      {
+        "name": "Git Practice",
+        "description": "Merges, conflicts and rebases, step by step.",
+        "tags": ["Git"],
+        "folder": "Experiments/Git-Practice"
+      }
+    ]
+  },
+  {
+    "id": "installable",
+    "label": "Tools You Install",
+    "tagline": "Extensions, desktop and phone apps, and scripts that run on your own machine.",
+    "items": [
+      {
+        "name": "Midnight Chronicles",
+        "description": "A Chrome extension that turns a folder of stories into a bookcase with page-turning books.",
+        "tags": ["JavaScript", "Chrome Extension"],
+        "folder": "Chrome Extensions/Midnight Chronicles",
+        "lead": true
+      },
+      {
+        "name": "Recurrly",
+        "description": "A phone app for keeping track of subscriptions. Built from a tutorial.",
+        "tags": ["React Native", "Expo"],
+        "folder": "Mobile/Recurrly"
+      },
+      {
+        "name": "Script Valley",
+        "description": "Merges PDF pages, combines images, converts audio and narrates stories.",
+        "tags": ["Python", "uv"],
+        "folder": "Automation/Script Valley"
+      },
+      {
+        "name": "GitHub Valley",
+        "description": "Gives every repo the same issue labels, every day.",
+        "tags": ["Bash", "GitHub CLI"],
+        "folder": "Automation/GitHub Valley"
+      },
+      {
+        "name": "Tampermonkey Valley",
+        "description": "Seven scripts that fix small annoyances on websites.",
+        "tags": ["JavaScript", "Userscripts"],
+        "folder": "Automation/Tampermonkey Valley"
+      },
+      {
+        "name": "Screen Recorder",
+        "description": "Records a window or the whole screen.",
+        "tags": ["Electron"],
+        "folder": "Desktop Apps/Screen Recorder"
+      },
+      {
+        "name": "Image Resizer",
+        "description": "Pick a picture, type a size, save the copy.",
+        "tags": ["Electron"],
+        "folder": "Desktop Apps/Image Resizer"
+      },
+      {
+        "name": "Gallery Bookmark Viewer",
+        "description": "Scroll through a folder of pictures like a web page. Based on another extension.",
+        "tags": ["Chrome Extension"],
+        "folder": "Chrome Extensions/Gallery Bookmark Viewer"
+      },
+      {
+        "name": "Android Codelabs",
+        "description": "Six beginner apps from Google's Compose course.",
+        "tags": ["Kotlin", "Jetpack Compose"],
+        "folder": "Mobile/Android Codelabs"
+      }
+    ]
+  }
+]

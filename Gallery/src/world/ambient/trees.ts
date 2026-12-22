@@ -6,10 +6,13 @@ import * as THREE from "three"
 import { SECTIONS } from "../../data/sections.ts"
 import { mulberry32 } from "../../utils/math.ts"
 import { landmarkT } from "../landmarks/index.ts"
-import { coastRadius, heightAt, ISLAND_RADIUS, slopeAt, SNOW_LINE, SUMMIT_RADIUS, valleyAt, valleyPoint } from "../terrain.ts"
+import { CAVE_ANGLE, CAVE_T, coastRadius, heightAt, ISLAND_RADIUS, slopeAt, SNOW_LINE, SUMMIT_RADIUS, valleyAt, valleyPoint } from "../terrain.ts"
 
-/** Keep trees out of the landmarks' footprints */
-const CLEARINGS = SECTIONS.map((s) => ({ ...valleyPoint(s.angle, landmarkT(s.landmark)), radius: 8.5 }))
+/** Keep trees out of the landmarks' footprints, and off the path down from the cave door */
+const CLEARINGS = [
+  ...SECTIONS.map((s) => ({ ...valleyPoint(s.angle, landmarkT(s.landmark)), radius: 8.5 })),
+  { ...valleyPoint(CAVE_ANGLE, CAVE_T + 0.05), radius: 8 },
+]
 
 export function treeSpots(count: number, seed = 3) {
   const rand = mulberry32(seed)

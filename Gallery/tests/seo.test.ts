@@ -16,11 +16,12 @@ describe("seo", () => {
     expect(structuredDataHtml(PROJECTS).match(/<\/script>/g)).toHaveLength(2)
   })
 
-  it("puts the home page and every self-hosted project in the sitemap", () => {
+  it("puts the home page, the inside page and every self-hosted project in the sitemap", () => {
     const xml = sitemapXml(PROJECTS, "2026-11-05")
     const selfHosted = PROJECTS.filter((p) => !/^https?:/.test(p.href)).length
-    expect(xml.match(/<url>/g)).toHaveLength(selfHosted + 1)
+    expect(xml.match(/<url>/g)).toHaveLength(selfHosted + 2)
     expect(xml).toContain(`<loc>${SITE_URL}/</loc>`)
+    expect(xml).toContain(`<loc>${SITE_URL}/inside/</loc>`)
     expect(xml).not.toContain("github.com")
   })
 })

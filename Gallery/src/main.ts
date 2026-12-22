@@ -51,13 +51,16 @@ function startIsland() {
     reducedMotion,
     counts,
     total: PROJECTS.length,
+    insideCount: Number(byId("scene").dataset.insideCount), // filled in at build time by vite.config.ts
     onSelect(part) {
+      // The cave door leads to a page of its own
+      if (part.kind === "cave") return introDone && location.assign("/inside/")
       const route = routeFor(part)
       if (route && introDone) router.navigate(route)
     },
     onHover(part, point) {
       // On phones the sheet covers the island, and there is no hover anyway
-      if (!part || !point || part.kind === "sea" || panel.isSheet) return tooltip.hideSoon()
+      if (!part || !point || part.kind === "sea" || part.kind === "cave" || panel.isSheet) return tooltip.hideSoon()
       if (part.kind === "summit") tooltip.show("summit", "All Projects", "#38bdf8", "The summit: every valley at once", PROJECTS, point)
       else tooltip.showSection(getSection(part.id), grouped.get(part.id) ?? [], point)
     },

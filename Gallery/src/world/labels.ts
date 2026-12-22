@@ -1,11 +1,11 @@
 /**
- * Floating name tags above each valley and the summit. They are real DOM
+ * Floating name tags above each valley, the summit and the cave door. They are real DOM
  * buttons (via CSS2DRenderer), so text stays crisp and they are clickable.
  */
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js"
 import type { Section } from "../data/sections.ts"
 import type { IslandPart } from "./picking.ts"
-import { heightAt, valleyPoint } from "./terrain.ts"
+import { CAVE_ANGLE, CAVE_T, heightAt, valleyPoint } from "./terrain.ts"
 
 export interface LabelHandlers {
   select(part: IslandPart): void
@@ -30,7 +30,7 @@ function labelElement(text: string, count: number, accent: string, handlers: Lab
   return el
 }
 
-export function createLabels(sections: readonly Section[], counts: Map<string, number>, total: number, handlers: LabelHandlers) {
+export function createLabels(sections: readonly Section[], counts: Map<string, number>, total: number, insideCount: number, handlers: LabelHandlers) {
   const objects = new Map<string, CSS2DObject>()
 
   for (const s of sections) {
@@ -44,6 +44,13 @@ export function createLabels(sections: readonly Section[], counts: Map<string, n
   summit.position.set(0, heightAt(0, 0) + 6.5, 0)
   summit.element.classList.add("valley-label--summit")
   objects.set("summit", summit)
+
+  const door = valleyPoint(CAVE_ANGLE, CAVE_T)
+  const cave = new CSS2DObject(labelElement("Inside The Mountain", insideCount, "#c8553d", handlers, { kind: "cave" }))
+  // Phones only have room for "Inside"
+  cave.element.querySelector(".valley-label__name")!.innerHTML = `Inside<span class="valley-label__extra"> The Mountain</span>`
+  cave.position.set(door.x, door.y + 10, door.z)
+  objects.set("cave", cave)
 
   return {
     objects: [...objects.values()],

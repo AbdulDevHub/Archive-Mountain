@@ -22,7 +22,8 @@ export function createDock(counts: Map<SectionId, number>, total: number, handle
     </button>`
 
   dock.innerHTML =
-    button("all", "All", "#38bdf8", total) + SECTIONS.map((s) => button(s.id, s.label, s.accent, counts.get(s.id) ?? 0)).join("")
+    button("all", "All", "#38bdf8", total) + SECTIONS.map((s) => button(s.id, s.label, s.accent, counts.get(s.id) ?? 0)).join("") +
+    `<a class="dock__item" href="/inside/" style="--accent:#c8553d"><span class="dot" aria-hidden="true"></span>Inside The Mountain</a>`
 
   dock.addEventListener("click", (e) => {
     const key = (e.target as HTMLElement).closest<HTMLElement>(".dock__item")?.dataset.key
@@ -38,7 +39,7 @@ export function createDock(counts: Map<SectionId, number>, total: number, handle
   return {
     setActive(route: Route) {
       const active = route.view === "all" ? "all" : route.view === "section" ? route.id : null
-      for (const item of dock.querySelectorAll<HTMLElement>(".dock__item")) {
+      for (const item of dock.querySelectorAll<HTMLElement>("[data-key]")) {
         const on = item.dataset.key === active
         item.classList.toggle("is-active", on)
         if (on) item.setAttribute("aria-current", "true")

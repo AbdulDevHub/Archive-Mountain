@@ -14,6 +14,7 @@ import { createTrees } from "./ambient/trees.ts"
 import { createBalloon, createSailboat, createSummitFlag } from "./ambient/visitors.ts"
 import { createIsland } from "./island.ts"
 import { createLabels } from "./labels.ts"
+import { createCave } from "./landmarks/cave.ts"
 import { createLandmark } from "./landmarks/index.ts"
 import { createLights, daylightAt } from "./lighting.ts"
 import { intersectTerrain, partAt, type IslandPart } from "./picking.ts"
@@ -27,12 +28,14 @@ export interface WorldOptions {
   reducedMotion: boolean
   counts: Map<string, number>
   total: number
+  /** Entries on the Inside The Mountain page, shown on the cave door's label */
+  insideCount: number
   onSelect(part: IslandPart): void
   /** `point` is the pointer position in client pixels, or null when hovering nothing */
   onHover(part: IslandPart | null, point: { x: number; y: number } | null): void
 }
 
-export const partKey = (part: IslandPart | null) => (part === null || part.kind === "sea" ? null : part.kind === "summit" ? "summit" : part.id)
+export const partKey = (part: IslandPart | null) => (part === null || part.kind === "sea" ? null : part.kind === "valley" ? part.id : part.kind)
 
 export class World {
   readonly rig: CameraRig
@@ -87,6 +90,10 @@ export class World {
       this.updaters.push(landmark.update)
     }
 
+    const cave = createCave()
+    this.scene.add(cave.group)
+    this.updaters.push(cave.update)
+
     const clouds = createClouds(quality.clouds)
     const birds = createBirds(quality.birds)
     const balloon = createBalloon()
@@ -95,7 +102,7 @@ export class World {
     this.scene.add(clouds.group, birds.group, balloon.object, boat.object, flag.object)
     this.updaters.push(clouds.update, birds.update, balloon.update, boat.update, (_dt, t) => flag.update(t))
 
-    this.labels = createLabels(SECTIONS, options.counts, options.total, {
+    this.labels = createLabels(SECTIONS, options.counts, options.total, options.insideCount, {
       select: (part) => options.onSelect(part),
       hover: (part) => this.setHover(part, null),
     })
