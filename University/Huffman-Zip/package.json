@@ -1,0 +1,8 @@
+{
+  "name": "huffman-zip",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test && uv run --no-project python -m unittest discover -s tests"
+  }
+}

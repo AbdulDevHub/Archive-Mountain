@@ -1,56 +1,63 @@
-# Huffman Zip [Compress & Uncompress Any File]
+# 🪶 Huffman Zip: See How A File Gets Smaller
 
-<img height="400" src="TestFiles/zip.jpg">
+[<img src="./Screenshot.png" alt="A Huffman tree drawn as a hanging mobile: a big red disc for the letter s near the top, smaller yellow and blue discs further down" width="100%">](https://archive-mountain.netlify.app/University/Huffman-Zip/)
 
-> A Python-based implementation of the Huffman Compression Algorithm for lossless file compression and decompression via the command line.
+Makes any file smaller with Huffman coding and restores it exactly. The web page draws the tree as a hanging mobile: common letters are big discs near the top, rare ones hang small and low. A Python command-line tool reads and writes the same files.
 
-## Overview
+**[Try it in the browser](https://archive-mountain.netlify.app/University/Huffman-Zip/)**. Files stay on your computer.
 
-This repository contains a Python program that uses **Huffman binary trees** to perform **lossless compression and decompression** on any file. The tool works directly from the console and supports both compressing and restoring files to their original form.
+---
 
-The goal of this project is to explore data compression techniques while maintaining efficiency and correctness.
+## ✨ Features
 
-## Features
+- **Live tree**: type and the mobile rearranges itself. Point at a disc to follow its code from the top.
+- **Any file**: drop one in to pack it, or drop a `.huf` file to get the original back.
+- **Checked**: a checksum catches damaged files, and the code lengths have to form a complete tree.
+- **Never much bigger**: photos, music and zip files don't shrink with this method, so they are stored as they are.
 
-- Lossless file compression and decompression
-- Uses Huffman binary trees
-- Supports compressing **any file type**
-- Average compression ratio of approximately **1.5:1**
-- Command-line based workflow
-- Optional runtime and compression profiling
+---
 
-## Setup
+## 🐍 Python Tool
 
-To run this program locally, follow these steps:
+Needs Python 3.10 or newer and no packages.
 
-1. Clone the repository  
-2. Navigate to the project directory  
-3. Install the required libraries  
-4. Run the desired script from the command line  
+```bash
+python huffman.py zip notes.txt
+python huffman.py unzip notes.txt.huf
+python huffman.py codes notes.txt
+```
 
-## Usage
+---
 
-The repository provides multiple entry points depending on your goal:
+## ⚙️ How It Works
 
-- **`compress.py`**  
-  Run this script to compress or decompress a file by providing a file path.
+1. Count how often each byte value occurs.
+2. Join the two rarest groups, again and again, until one is left. Each join adds one bit to the codes of everything inside it, so rare values end up with long codes.
+3. Turn the lengths into canonical codes, so that the file only has to store the lengths. [FORMAT.md](./FORMAT.md) describes the file.
 
-- **`profile.py`**  
-  Run this script to profile compression and decompression performance, including runtime and compression ratios over multiple iterations.
+| File | What it does |
+| --- | --- |
+| `huffman.py` | The whole Python version |
+| `src/huffman.js` | The same in JavaScript |
+| `src/mobile.js` | Lays out and draws the tree |
+| `src/worker.js` | Handles files in the background, so the page doesn't freeze |
 
-## Contributing
+Both versions break ties the same way, so they produce identical files. A test compares them byte for byte.
 
-While this is a personal project, I'm open to collaboration.  
-If you have suggestions for improvements, optimizations, or additional features, feel free to open an issue or submit a pull request.
+---
 
-## Built With
+## 🚀 Development
 
-- Python
-- PyCharm
-- Visual Studio Code
+Serve the folder with any static server and open `index.html`. The tests need Node 22 or newer and [uv](https://docs.astral.sh/uv/):
 
-## License
+```bash
+npm test
+```
 
-This project is licensed under the MIT License – see the [LICENSE](LICENSE) file for details.
+This is a from-scratch rewrite of an earlier course project.
 
-<br>
+---
+
+## 🙏 Credits
+
+Font: Jost (SIL Open Font License, see `fonts/`). Sample poem: "Where Go the Boats?" by Robert Louis Stevenson. Code: [MIT](./LICENSE).

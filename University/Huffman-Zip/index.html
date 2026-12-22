@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Huffman Zip: See How A File Gets Smaller</title>
+    <meta name="description" content="Type a message or drop in a file, watch its Huffman tree hang like a mobile, and download a smaller version. Nothing leaves your browser." />
+    <meta name="theme-color" content="#dfe9ec" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Huffman Zip</h1>
+      <a href="https://github.com/AbdulDevHub/Archive-Mountain/tree/main/University/Huffman-Zip">Source On GitHub</a>
+    </header>
+
+    <main>
+      <section class="bench" aria-label="Your message or file">
+        <div class="input">
+          <div id="typing">
+            <label for="message">Type a message, or drop a file anywhere</label>
+            <textarea id="message" rows="3" spellcheck="false" maxlength="20000"></textarea>
+          </div>
+          <div id="loaded" hidden>
+            <p>Your File</p>
+            <p id="file-name"></p>
+          </div>
+          <div class="row">
+            <button type="button" class="button strong" id="choose">Choose A File</button>
+            <button type="button" class="button" id="poem">Try A Poem</button>
+            <button type="button" class="button" id="back" hidden>Back To Typing</button>
+            <input type="file" id="file" hidden />
+          </div>
+        </div>
+        <div class="result">
+          <p id="headline" role="status"></p>
+          <p id="detail"></p>
+          <button type="button" class="button strong" id="download">Download .huf</button>
+        </div>
+      </section>
+
+      <section class="wall" aria-labelledby="tree-title">
+        <div class="wall-text">
+          <h2 id="tree-title">The Tree</h2>
+          <p id="caption"></p>
+        </div>
+        <div class="hang" id="hang"></div>
+      </section>
+
+      <section class="below">
+        <div>
+          <h2>The Codes, One After Another</h2>
+          <p id="bits-note"></p>
+          <div class="bits" id="bits"></div>
+        </div>
+        <div>
+          <h2>Who Gets Which Code</h2>
+          <div class="table" tabindex="0" role="region" aria-label="Codes">
+            <table>
+              <thead><tr><th scope="col">Byte</th><th scope="col">Times</th><th scope="col">Code</th></tr></thead>
+              <tbody id="codes"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

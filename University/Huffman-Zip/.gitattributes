@@ -1,2 +1,4 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+# The tests compare these byte for byte
+tests/sample.txt text eol=lf
+*.huf binary
