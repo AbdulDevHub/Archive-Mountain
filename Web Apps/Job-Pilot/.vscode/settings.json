@@ -1,7 +1,0 @@
-{
-  "markdownlint.config": {
-    "MD033": {
-      "allowed_elements": ["a", "div", "img", "br", "h3", "b"]
-    }
-  }
-}

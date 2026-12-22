@@ -1,6 +1,6 @@
 # Design Inspiration
 
-Design notes from two portfolio templates that used to live in this repo. The templates are gone (they showed other people's names and content); this keeps what made them look good, so future designs can borrow the ideas. The full code is still in git history.
+Design notes from projects that used to live in this repo. The projects are gone; this keeps what made them look good, so future designs can borrow the ideas. The full code is still in git history.
 
 ## Techno Explosion
 
@@ -36,3 +36,81 @@ Based on a template by Sanidhya Kumar Verma (MIT, see the licence file beside th
 
 **Borrow:** matching the photo to the palette, tinted neutrals, the overlapping number row.
 **Avoid:** animating every section on scroll, gradient text, changing the font size to fit the typed words.
+
+## Black Hole
+
+![Black Hole](./Black%20Hole.webp)
+
+**The idea:** the page starts under a black hole. A looping video of glowing matter hangs over the top edge and the headline sits in its light. The video is kept here: [`Black Hole Hero.webm`](./Black%20Hole%20Hero.webm).
+
+- **The hero effect:** the video is turned upside down (`rotate-180`), pinned to the top, pulled up 340px so only the lower half of the ring shows, and stretched with `object-fit: cover`. It is muted, loops and sits behind everything.
+- **Colour:** near-black space, violet borders `#7042f88b`, lilac text `#b49bff`, small touches of purple to cyan.
+- **Stars:** about 1,700 tiny white 3D points in a ball around the camera, turning slowly behind the whole page.
+- **Surfaces:** see-through violet buttons with a soft inner glow (`inset 0 0 12px #bf97ff3d`), and one frosted pill above the headline.
+- **Entrances:** text slides in from the left at 0.5s, 0.8s and 1s, the picture from the right.
+- **Small delight:** a padlock whose top lifts open on hover.
+
+**Borrow:** the video hanging over the top edge, one light source for the whole page, the star field.
+**Avoid:** a new background video in every section (heavy, and they compete), gradient text, showing nothing until the video loads. Today the ring could be drawn live with a shader, which would be sharper and react to the mouse.
+
+Based on a template by Sanidhya Kumar Verma (MIT, see the licence file beside this one).
+
+## CaseCobra
+
+![CaseCobra](./CaseCobra.webp)
+
+**The idea:** show the customer's own photo on the product at once. The phone case is the design; the page stays white and quiet.
+
+- **Colour:** pale slate page `#f8fafc` with a fine grain, near-black text, one green `#16a34a`. In the headline, "Custom" sits on a solid green block like a sticker.
+- **Product trick:** a phone frame image with a see-through middle; any photo slides in behind it. One component gives endless previews.
+- **Proof wall:** three columns of customer phones scroll at different speeds, fading out at the top and bottom.
+- **Shopping flow:** three clear steps (add image, customise, summary) with a snake drawing in a different pose for each. The live preview stays on the left and the options on the right.
+- **Finish:** confetti when the finished case appears.
+
+**Borrow:** the frame-over-photo trick, the mascot marking each step, the live preview beside the options.
+**Avoid:** made-up star ratings and reviews.
+
+## Digital Hippo
+
+![Digital Hippo](./Digital%20Hippo.webp)
+
+**The idea:** a calm shop where the products bring the colour. Everything else is white, grey and one blue.
+
+- **Colour:** white, pale grey bands `#f9fafb`, blue `#2563eb` for buttons and two headline words.
+- **Hero:** one large centred sentence, one line under it, two buttons, then real products straight away.
+- **Product cards:** no borders or boxes, just the picture, name and price. Each has a small image slider and appears a moment after the one before it, with grey placeholders while loading.
+- **Mascot:** a friendly hippo appears only in quiet moments: the empty cart, the "check your email" page and the thank-you page.
+- **Perks row:** three promises with an icon in a pale blue circle.
+
+**Borrow:** products right under the headline, mascot art for empty and waiting pages, matching placeholders.
+**Avoid:** the perks row by habit; it only works when the promises are real.
+
+## 3D Svelte Portfolio
+
+![3D Svelte Portfolio](./3D%20Svelte%20Portfolio.webp)
+
+**The idea:** your name, very large, beside a handful of floating toys you can poke.
+
+- **Colour:** slate navy with one soft blue glow from the top centre, light grey first name, darker grey surname, yellow for the job title and tags.
+- **Type:** Urbanist, extra bold, tight, up to 13rem. The two lines of the name overlap slightly.
+- **Shapes:** a large gem in the middle with a pill, ball, ring and diamond around it at different depths. Each floats at its own speed.
+- **Play:** clicking a shape spins it, changes its colour and material, and plays one of three soft knocks.
+- **Entrance:** letters drop in one by one in random order with a springy wobble.
+- **Skills:** each skill is a giant row of the same word repeated; rows slide in opposite directions as you scroll, and only the middle word is coloured.
+- **Project list:** plain text rows; a preview picture follows the mouse and tilts with its speed.
+
+**Borrow:** shapes that answer a click with sound, the picture that follows the mouse, the sliding word rows.
+**Avoid:** sound without a mute button, and hiding project pictures from phones, which have no hover.
+
+## Animated Login Form
+
+![Password strength bar](./Login%20Form.webp)
+
+**The idea:** the form reacts as you type, so you never need an error message.
+
+- **Fields:** no boxes, only a dashed line. On focus a violet line `#d16dff` draws across it from the left in half a second and the label floats up and shrinks.
+- **Strength bar:** four blocks that light up in turn, from red through yellow to green.
+- **Rules list:** each password rule flips from a cross to a tick the moment it is met.
+
+**Borrow:** the line that draws itself, and rules that tick off live.
+**Polish it further:** put the strength bar inside the field's own line so there is one element instead of three, show only the rules still missing, make the eye a real button (it only worked on hover), and use calmer colours than pure red and green.
