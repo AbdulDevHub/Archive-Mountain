@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Discord Thread Extractor</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18v13H10l-5 4v-4H3z' fill='%23b0215f'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Discord Thread Extractor</h1>
+      <p>Turn a Discord conversation into clean text you can read, save or paste elsewhere.</p>
+    </header>
+
+    <main>
+      <section class="input" aria-labelledby="input-title">
+        <div class="row">
+          <h2 id="input-title"><label for="input">Discord Data</label></h2>
+          <button class="quiet" id="example" type="button">Try An Example</button>
+          <button class="quiet" id="clear" type="button">Clear</button>
+        </div>
+        <textarea id="input" spellcheck="false" autocapitalize="off" aria-describedby="summary" placeholder="Paste a response here, or drop .json files.&#10;&#10;Got a long thread? Paste each response one after another and they'll be joined in order."></textarea>
+        <p id="summary" role="status"></p>
+
+        <h2>How To Copy It From Discord</h2>
+        <ol>
+          <li>Open Discord in your browser and press <kbd>F12</kbd>.</li>
+          <li>Choose the <b>Network</b> tab and type <code>messages</code> in its filter box.</li>
+          <li>Open the thread. Scroll up in it to load older messages.</li>
+          <li>Right-click each <code>messages?limit=50</code> row, choose <b>Copy</b>, then <b>Copy response</b>.</li>
+          <li>Paste each one above. The order doesn't matter, and repeats are removed.</li>
+        </ol>
+      </section>
+
+      <section class="output" aria-labelledby="output-title">
+        <div class="row">
+          <h2 id="output-title">Conversation</h2>
+          <button class="quiet" id="save" type="button" disabled>Download</button>
+          <button class="main" id="copy" type="button" disabled>Copy</button>
+        </div>
+        <form id="options">
+          <fieldset class="formats">
+            <legend class="hidden">Format</legend>
+            <label><input type="radio" name="format" value="text" checked /><span>Text</span></label>
+            <label><input type="radio" name="format" value="markdown" /><span>Markdown</span></label>
+            <label><input type="radio" name="format" value="json" /><span>JSON</span></label>
+          </fieldset>
+          <fieldset class="shows">
+            <legend class="hidden">Include</legend>
+            <label><input type="checkbox" name="dates" checked /> Dates</label>
+            <label><input type="checkbox" name="replies" checked /> Replies</label>
+            <label><input type="checkbox" name="extras" /> Reactions And Links</label>
+            <label><input type="checkbox" name="events" /> Joins And Pins</label>
+            <label><input type="checkbox" name="bots" checked /> Bots</label>
+          </fieldset>
+        </form>
+        <pre id="output" role="region" tabindex="0" aria-label="Extracted conversation"></pre>
+        <p class="privacy">Everything happens in this tab. Your messages aren't sent anywhere.</p>
+      </section>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

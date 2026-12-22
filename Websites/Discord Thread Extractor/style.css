@@ -1,0 +1,299 @@
+/* A quiet reading desk: what you paste on the left, the readable conversation on the right */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(oklch(0.965 0.008 350), oklch(0.2 0.018 340));
+  --sheet: light-dark(oklch(0.995 0.002 350), oklch(0.25 0.02 340));
+  --ink: light-dark(oklch(0.27 0.035 345), oklch(0.94 0.008 350));
+  --muted: light-dark(oklch(0.47 0.035 345), oklch(0.76 0.02 345));
+  --line: light-dark(oklch(0.86 0.018 350), oklch(0.38 0.025 340));
+  --control: light-dark(oklch(0.6 0.04 350), oklch(0.6 0.035 345));
+  --accent: light-dark(oklch(0.49 0.18 358), oklch(0.78 0.13 355));
+  --on-accent: light-dark(#fff, oklch(0.22 0.05 350));
+  --tint: light-dark(oklch(0.93 0.03 355), oklch(0.33 0.05 350));
+  --error: light-dark(oklch(0.5 0.19 28), oklch(0.79 0.13 30));
+  accent-color: var(--accent);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 40px 32px;
+  background: var(--page);
+  color: var(--ink);
+  font: 1rem/1.55 Figtree, system-ui, sans-serif;
+}
+
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+header p {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px;
+  align-items: start;
+  margin-top: 36px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.row h2 {
+  flex: 1;
+}
+
+button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main {
+  min-width: 104px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.quiet {
+  background: none;
+  color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  height: 220px;
+  padding: 16px;
+  border: 1px solid var(--control);
+  border-radius: 16px;
+  background: var(--sheet);
+  color: inherit;
+  font: 0.875rem/1.5 ui-monospace, Consolas, monospace;
+  resize: vertical;
+}
+
+textarea::placeholder {
+  color: var(--muted);
+  font: 1rem/1.5 Figtree, system-ui, sans-serif;
+}
+
+textarea.dropping {
+  background: var(--tint);
+}
+
+#summary {
+  min-height: 1.55em;
+  margin: 12px 0 32px;
+  font-weight: 500;
+}
+
+#summary.error {
+  color: var(--error);
+}
+
+ol {
+  padding-left: 1.4em;
+  color: var(--muted);
+}
+
+ol li {
+  margin-top: 8px;
+  padding-left: 4px;
+}
+
+b,
+code,
+kbd {
+  color: var(--ink);
+}
+
+code,
+kbd {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--tint);
+  font: 0.875em ui-monospace, Consolas, monospace;
+}
+
+.output {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--sheet);
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.formats {
+  width: fit-content;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--page);
+}
+
+.formats input {
+  position: absolute;
+  opacity: 0;
+}
+
+.formats span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.formats input:checked + span {
+  background: var(--tint);
+  color: var(--accent);
+}
+
+.formats input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.shows {
+  gap: 0 20px;
+  margin-top: 8px;
+}
+
+.shows label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.shows input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.shows label:has(:disabled) {
+  opacity: 0.5;
+}
+
+pre {
+  height: min(560px, 62vh);
+  margin: 12px 0 0;
+  padding: 20px;
+  overflow: auto;
+  border-radius: 14px;
+  background: var(--page);
+  font: inherit;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  scrollbar-color: var(--control) transparent;
+}
+
+pre:empty::before {
+  content: "The conversation will show up here.";
+  color: var(--muted);
+}
+
+.privacy {
+  margin-top: 14px;
+  color: var(--muted);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiet:hover:enabled {
+    background: var(--tint);
+  }
+
+  .main:hover:enabled {
+    background: color-mix(in oklch, var(--accent), var(--ink) 18%);
+  }
+}
+
+@media (max-width: 900px) {
+  body {
+    padding: 24px 16px;
+  }
+
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    margin-top: 24px;
+  }
+
+  textarea {
+    height: 170px;
+  }
+
+  .output {
+    padding: 16px;
+  }
+
+  .row button {
+    padding: 0 12px;
+  }
+}
