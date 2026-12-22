@@ -585,6 +585,15 @@ li {
 @media (max-width: 480px) {
   .navigation {
     gap: 16px;
+    padding: 24px 0;
+  }
+
+  .nav-group {
+    flex-wrap: wrap;
+  }
+
+  .slide {
+    overflow-wrap: anywhere;
   }
 
   .nav-button {
