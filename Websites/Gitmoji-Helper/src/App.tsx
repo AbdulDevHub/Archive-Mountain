@@ -1,20 +1,29 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { preloadEmbedder } from "./lib/embeddings";
 import { rankGitmojis, type RankedMatch } from "./lib/rank";
 import "./App.css";
 
 type ModelState = "loading" | "ready" | "error";
 
+const EXAMPLES = ["Fix the menu closing on scroll", "Add a dark theme", "Rename the settings page"];
+
+/** "fix menu" → "Fix menu". Leaves names such as `useState` alone. */
+function sentenceCase(text: string): string {
+  const [first = "", ...rest] = text.trim().replace(/\.$/, "").split(" ");
+  const isName = /[A-Z_./]/.test(first.slice(1));
+  return [isName ? first : first.charAt(0).toUpperCase() + first.slice(1), ...rest].join(" ");
+}
+
 export default function App() {
   const [modelState, setModelState] = useState<ModelState>("loading");
   const [loadPct, setLoadPct] = useState(0);
   const [input, setInput] = useState("");
-  const [showScope, setShowScope] = useState(false);
   const [scope, setScope] = useState("");
   const [matches, setMatches] = useState<RankedMatch[]>([]);
-  const [selected, setSelected] = useState<RankedMatch | null>(null);
-  const [searching, setSearching] = useState(false);
+  const [matchedInput, setMatchedInput] = useState("");
+  const [chosen, setChosen] = useState(0);
   const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef(0);
 
   useEffect(() => {
     preloadEmbedder(setLoadPct)
@@ -25,115 +34,133 @@ export default function App() {
       });
   }, []);
 
-  async function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
-    if (!input.trim() || modelState !== "ready") return;
-    setSearching(true);
-    setSelected(null);
-    try {
-      const results = await rankGitmojis(input, 5);
+  // Match shortly after typing stops. `stale` drops answers to older text.
+  useEffect(() => {
+    if (modelState !== "ready") return;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      const results = await rankGitmojis(input, 6);
+      if (stale) return;
       setMatches(results);
-    } finally {
-      setSearching(false);
+      setMatchedInput(input);
+      setChosen(0);
+    }, 220);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [input, modelState]);
+
+  const selected = matches[chosen];
+  const commitMessage = useMemo(() => {
+    if (!selected || !input.trim()) return "";
+    const type = scope.trim() ? `${selected.type}(${scope.trim()})` : selected.type;
+    return `${selected.emoji} ${type}: ${sentenceCase(input)}`;
+  }, [selected, input, scope]);
+
+  async function copy() {
+    // Until the new text is matched, the emoji still belongs to the old text
+    if (!commitMessage || input !== matchedInput) return;
+    await navigator.clipboard.writeText(commitMessage);
+    setCopied(true);
+    clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopied(false), 1800);
+  }
+
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      copy();
+    } else if (matches.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      e.preventDefault();
+      setChosen((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + matches.length) % matches.length);
     }
   }
 
-  const commitMessage = useMemo(() => {
-    if (!selected) return "";
-    const trimmedScope = showScope ? scope.trim() : "";
-    const typeAndScope = trimmedScope ? `${selected.type}(${trimmedScope})` : selected.type;
-    return `${selected.emoji} ${typeAndScope}: ${input.trim()}`;
-  }, [selected, input, scope, showScope]);
-
-  async function handleCopy() {
-    if (!commitMessage) return;
-    await navigator.clipboard.writeText(commitMessage);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  }
+  const unsure = matches.length > 0 && matches[0].confidence < 0.75;
 
   return (
-    <div className="app">
-      <header>
-        <h1>Gitmoji Commit Helper</h1>
-        <p className="subtitle">
-          Describe your change. Matching runs fully in your browser — nothing is sent to a server.
-        </p>
-      </header>
+    <main>
+      <h1>Gitmoji Helper</h1>
+      <p className="intro">Say what you changed. Get the commit message.</p>
 
-      {modelState === "loading" && (
-        <div className="model-status">Loading embedding model… {loadPct}%</div>
-      )}
-      {modelState === "error" && (
-        <div className="model-status error">
-          Couldn't load the embedding model. Check your connection and reload.
-        </div>
-      )}
+      <div className="fields">
+        <label className="change">
+          What Changed?
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder="Fix the menu closing on scroll"
+            autoComplete="off"
+            autoFocus
+          />
+        </label>
+        <label className="scope">
+          Scope
+          <input
+            type="text"
+            value={scope}
+            onChange={(e) => setScope(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder="Optional"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+          />
+        </label>
+      </div>
 
-      <label className="scope-toggle">
-        <input
-          type="checkbox"
-          checked={showScope}
-          onChange={(e) => setShowScope(e.target.checked)}
-        />
-        Add scope
-      </label>
-
-      {showScope && (
-        <input
-          type="text"
-          className="scope-field"
-          placeholder="scope — e.g. CarerFlow"
-          value={scope}
-          onChange={(e) => setScope(e.target.value)}
-          disabled={modelState !== "ready"}
-        />
-      )}
-
-      <form onSubmit={handleSearch} className="search-form">
-        <input
-          type="text"
-          placeholder="e.g. fix scrolling behaviour"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          disabled={modelState !== "ready"}
-        />
-        <button type="submit" disabled={modelState !== "ready" || searching || !input.trim()}>
-          {searching ? "Matching…" : "Match"}
+      <section className={`message ${commitMessage ? "has-message" : ""}`} aria-label="Commit message">
+        <output>
+          {commitMessage ||
+            (modelState === "loading"
+              ? `Getting ready… ${loadPct}%`
+              : modelState === "error"
+                ? "The matcher didn't load. Check your connection and reload the page."
+                : "Your commit message will appear here.")}
+        </output>
+        <button type="button" onClick={copy} disabled={!commitMessage}>
+          {copied ? "Copied" : "Copy"}
         </button>
-      </form>
+      </section>
 
-      {matches.length > 0 && matches[0].confidence < 0.75 && (
-        <p className="low-confidence-hint">
-          None of these stood out strongly — try describing the actual code
-          change rather than the task in general terms.
-        </p>
-      )}
-
-      {matches.length > 0 && (
-        <ul className="results">
-          {matches.map((m, i) => (
-            <li key={`${m.emoji}-${i}`}>
-              <button
-                className={`result-card ${selected === m ? "selected" : ""}`}
-                onClick={() => setSelected(m)}
-              >
-                <span className="emoji">{m.emoji}</span>
-                <span className="type">{m.type}</span>
-                <span className="desc">{m.description}</span>
-                <span className="score">{Math.round(m.confidence * 100)}%</span>
+      {matches.length > 0 && input.trim() ? (
+        <section aria-labelledby="matches-title">
+          <h2 id="matches-title">{unsure ? "Not Sure About These" : "Best Matches"}</h2>
+          {unsure && <p className="hint">Try naming the thing you changed, such as a button, a test or a file.</p>}
+          <ul>
+            {matches.map((m, i) => (
+              <li key={m.emoji}>
+                <button type="button" className="match" aria-pressed={i === chosen} onClick={() => setChosen(i)}>
+                  <span className="emoji" aria-hidden="true">
+                    {m.emoji}
+                  </span>
+                  <span className="type">{m.type}</span>
+                  <span className="desc">{m.description}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="keys">
+            <kbd>↑</kbd> <kbd>↓</kbd> to choose, <kbd>Enter</kbd> to copy
+          </p>
+        </section>
+      ) : (
+        <section aria-labelledby="examples-title">
+          <h2 id="examples-title">Try One Of These</h2>
+          <div className="examples">
+            {EXAMPLES.map((text) => (
+              <button type="button" key={text} onClick={() => setInput(text)}>
+                {text}
               </button>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </div>
+        </section>
       )}
 
-      {selected && (
-        <div className="output">
-          <code>{commitMessage}</code>
-          <button onClick={handleCopy}>{copied ? "Copied!" : "Copy"}</button>
-        </div>
-      )}
-    </div>
+      <p className="note">The matching runs in your browser, so your text isn't sent anywhere.</p>
+    </main>
   );
 }
