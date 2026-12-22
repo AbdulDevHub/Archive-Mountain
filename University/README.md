@@ -192,7 +192,6 @@ Relational database design and theory using **PostgreSQL**, from writing schemas
 - **Sample Data & DML** (Lab 2) — populating and querying the library schema (`Tutorial2-SQL.dml`)
 - **Normalization Report** (Checkpoint 4) — closure and candidate key, minimal cover, BCNF decomposition, and a 3NF dependency-preservation check, written in LaTeX
 - **Transactions Report** (Checkpoint 5) — precedence graphs and serializability, aborts and recoverability, two-phase locking, choosing an isolation level, and a read–decide–write hazard
-- **Course Archive** (`Documentation/`) — lecture slides and handouts, tutorials, practice midterm questions, and past final exams (Fall 2019, Winter 2019, Winter 2023)
 
 ---
 
