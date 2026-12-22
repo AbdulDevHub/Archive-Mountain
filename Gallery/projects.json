@@ -232,6 +232,18 @@
     "image": "AI/Chess Whisperer/demo/Screenshot.png"
   },
   {
+    "name": "Boggle",
+    "category": "games",
+    "description": "Shake the letter dice, find words before the sand runs out, then see the ones you missed",
+    "tags": [
+      "JavaScript",
+      "CSS",
+      "Java"
+    ],
+    "href": "University/Boggle Game/index.html",
+    "image": "University/Boggle Game/Screenshot.png"
+  },
+  {
     "name": "Shadow In The Dark",
     "category": "games",
     "description": "Horror game written in RISC-V assembly, running on a small processor built into the page",

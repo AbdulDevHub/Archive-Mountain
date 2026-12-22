@@ -15,7 +15,8 @@
         "name": "Space Invaders",
         "description": "An arcade shooter with power-ups, music and a giant final boss.",
         "tags": ["Python", "Pygame"],
-        "folder": "University/Space-Invaders"
+        "folder": "University/Space-Invaders",
+        "lead": true
       },
       {
         "name": "Map Plotting Search",
@@ -28,12 +29,6 @@
         "description": "Compresses any file with a Huffman tree, then restores it exactly.",
         "tags": ["Python"],
         "folder": "University/Huffman-Zip"
-      },
-      {
-        "name": "Boggle Game",
-        "description": "Find words in a grid of letters, then the computer finds the ones you missed.",
-        "tags": ["Java"],
-        "folder": "University/Boggle Game"
       },
       {
         "name": "Reddit Housing Research",

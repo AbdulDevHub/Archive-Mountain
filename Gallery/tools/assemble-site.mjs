@@ -13,7 +13,7 @@
  * Usage: node Gallery/tools/assemble-site.mjs <repoRoot> <outDir>
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { dirname, join, relative } from "node:path"
 
 const [root, out] = process.argv.slice(2)
 if (!root || !out) {
@@ -22,12 +22,14 @@ if (!root || !out) {
 }
 
 const SKIP = new Set(["node_modules", ".git", ".next", ".svelte-kit", ".angular", ".env", ".env.local", "tests", "test-results", "design-references"])
+// Kept in the repo for reference, but no part of the page
+const SKIP_PATHS = new Set(["University/Boggle Game/java"])
 const copy = (rel) => {
   const from = join(root, rel)
   if (!existsSync(from)) throw new Error(`assemble-site: "${rel}" does not exist (was it built?)`)
   const to = join(out, rel)
   mkdirSync(dirname(to), { recursive: true })
-  cpSync(from, to, { recursive: true, filter: (src) => !SKIP.has(src.split(/[\\/]/).pop()) })
+  cpSync(from, to, { recursive: true, filter: (src) => !SKIP.has(src.split(/[\\/]/).pop()) && !SKIP_PATHS.has(relative(root, src).replaceAll("\\", "/")) })
 }
 const isLocal = (href) => !/^https?:\/\//.test(href) && !href.startsWith("/")
 
