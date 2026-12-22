@@ -14,7 +14,7 @@ The repository is organized into several major projects and collections:
 - **Computer Science Labs & Assignments** — Python, Java, RISC-V Assembly, SQL, and Turing machine labs covering OOP, design patterns, data structures, computer architecture, databases, machine learning, and theory of computation
 - **Shadow In The Dark** — Horror game written in RISC-V assembly, playable in the browser
 - **Inventory Server** — Distributed microservice backend with load balancing, caching, and persistence
-- **Map Plotting & Search** — Python-based data visualization and filtering system
+- **Map Plotting & Search** — Phone calls over a map of Toronto, with filters and bills, in Python
 - **The Twine Interview** — Interactive narrative game exploring bias and decision-making
 - **Merged-In Projects** — Pygame arcade shooter, interactive web exhibition, Huffman compression tool, Reddit data analysis, and Tkinter task manager
 
@@ -30,7 +30,7 @@ These projects started as their own GitHub repositories and were merged into thi
 | --- | --- | --- |
 | **[Space-Invaders](./Space-Invaders)** | Enhanced arcade shooter with spawning enemies, a giant final boss, dynamic music, and power-ups | Python, Pygame |
 | **[Console-Wars](./Console-Wars)** | Interactive digital exhibition on the console wars between Nintendo, Sega, Sony, and Microsoft (1989–2005) | HTML, CSS, JavaScript, Anime.js, Plyr.js |
-| **[Huffman-Zip](./Huffman-Zip)** | Command-line tool for lossless compression and decompression of any file using Huffman binary trees | Python |
+| **[Huffman-Zip](./Huffman-Zip)** | Makes any file smaller and restores it exactly, as a [web page](https://archive-mountain.netlify.app/University/Huffman-Zip/) that draws the tree and a command-line tool | JavaScript, Python |
 | **[Reddit-Housing-Research](./Reddit-Housing-Research)** | Research project on public sentiment about Canadian housing, with sentiment analysis and topic modelling of Reddit data | Python, PRAW, Pandas, NLTK, Gensim, pyLDAvis, Jupyter |
 | **[Todoist](./Todoist)** | Desktop task manager with create/edit/delete, saving, reminders, and activity-tracking graphs | Python, Tkinter, Matplotlib |
 
@@ -298,22 +298,20 @@ A large-scale **inventory management backend** built as a distributed microservi
 
 📁 `Map-Plotting-Search/`
 
-A Python application that models **phone calls, billing, and customer data**, with visualization and filtering functionality.
+A Python window that draws **made-up phone calls over a map of Toronto**, with filters and monthly bills.
 
 ### Features
 
-- Data-driven application design
-- Call history tracking
-- Map-based visualization
-- Modular domain models
+- Calls drawn as light that adds up, so busy routes glow
+- Filters by person, month, neighbourhood and call length
+- Monthly bills for three kinds of plan
 - Automated tests
 
 ### Technologies
 
-- Python
-- Object-oriented design
+- Python, Pygame and NumPy
 - Data visualization
-- JSON datasets
+- Open data from the City of Toronto
 
 ### Screenshot
 

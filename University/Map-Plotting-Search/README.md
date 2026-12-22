@@ -1,27 +1,69 @@
-# Customer Data Visualization
+# 🗺️ Map Plotting Search: Who Calls Whom Across Toronto
 
-<img height="400" src="https://github.com/AbdulDevHub/Map-Plotting-Search/blob/main/Screenshot.png?raw=true">
+<img src="./Screenshot.png" alt="A dark map of Toronto with glowing arcs for one person's calls, and a panel with people, months, call length and a monthly bill" width="100%">
 
-## Overview
+A desktop window that draws three months of phone calls over a map of Toronto and lets you search through them. The people and calls are made up. Written in Python with Pygame.
 
-This repository contains the code for a Python program that uses fake phone & billing data for customers to plot them on the map. It also allows you to filter and access their individual data.
+---
 
-## Features
+## 🎮 Controls
 
-- **Data Visualization**: Plots customer data on a map using their phone & billing information.
-- **Data Filtering**: Allows you to filter and access individual customer data.
+| Input | Action |
+| --- | --- |
+| Click a person, a month or a neighbourhood | Show only their calls; click again to undo |
+| Drag the two handles | Pick how long the calls lasted |
+| `↑` `↓` | Previous or next person |
+| `←` `→` | Previous or next month |
+| `Esc` | Clear everything |
 
-## Technologies Used
+---
 
-- Python
+## ✨ Features
 
-## Setup
+- **Readable when it's busy**: overlapping calls add up like light, so well-used routes glow instead of turning into a tangle.
+- **Direction**: every line runs from orange (the caller) to blue (the receiver). With 80 calls or fewer, a dot travels along each one.
+- **Filters that work together**: the numbers next to each name follow the other filters.
+- **Monthly bills**: pick a person to see their plan, minutes and what they owe each month.
 
-To run this program locally, follow these steps:
+---
 
-1. Clone the repository
-2. Navigate to the project directory
-3. Install the required libraries
-4. Run the program
+## 🚀 Setup
 
-<br>
+With [uv](https://docs.astral.sh/uv/), which fetches the packages by itself:
+
+```bash
+uv run app.py
+```
+
+Or with pip:
+
+```bash
+pip install pygame-ce numpy
+python app.py
+```
+
+Run the tests:
+
+```bash
+uv run --with pygame-ce --with numpy python -m unittest discover -s tests
+```
+
+---
+
+## ⚙️ How It Works
+
+| File | What it does |
+| --- | --- |
+| `app.py` | The window: map, panel, mouse and keyboard |
+| `phone.py` | People, plans, calls, filters and bills |
+| `city.py` | Neighbourhood outlines, and which one a place is in |
+| `tools/make_calls.py` | Invents the people and calls |
+| `tools/make_map.py` | Shrinks the city's map file to the detail the window needs |
+
+This is a from-scratch rewrite of an earlier course project.
+
+---
+
+## 🙏 Credits
+
+Map: contains information licensed under the [Open Government Licence – Toronto](https://open.toronto.ca/open-data-license/) (dataset: [Neighbourhoods](https://open.toronto.ca/dataset/neighbourhoods/)). Font: Barlow (SIL Open Font License, see `fonts/`).
