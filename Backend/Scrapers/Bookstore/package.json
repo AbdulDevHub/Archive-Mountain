@@ -1,7 +1,7 @@
 {
-  "name": "DataScrapping",
+  "name": "bookstore-scraper",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "index.ts",
   "license": "MIT",
   "scripts": {
     "dev": "ts-node index.ts"

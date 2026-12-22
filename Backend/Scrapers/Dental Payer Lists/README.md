@@ -51,6 +51,6 @@ Follow these steps to set up and run the completed project on your local machine
 
 1) Install All Dependencies: `yarn`
 
-2) Scrape Data From Both Sites: `yarn scrap` [This Has Already Been Done For You]
+2) Scrape Data From Both Sites: `yarn scrape` [This Has Already Been Done For You]
 
 3) Start PMS Comparison Tool: `yarn start`

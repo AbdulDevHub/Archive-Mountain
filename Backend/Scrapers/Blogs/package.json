@@ -1,13 +1,13 @@
 {
-  "name": "scrappingBlogs",
+  "name": "blog-scraper",
   "version": "1.0.0",
-  "description": "A web scrapper to scrape data from blogs",
+  "description": "Saves the newest posts from a few blogs",
   "type": "module",
   "scripts": {
     "start": "node index.js"
   },
   "main": "index.js",
-  "author": "Abdul Kha",
+  "author": "Abdul Khan",
   "license": "MIT",
   "dependencies": {
     "puppeteer": "^22.6.3"

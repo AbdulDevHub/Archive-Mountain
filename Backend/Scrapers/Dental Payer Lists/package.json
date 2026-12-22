@@ -1,11 +1,11 @@
 {
   "name": "inside-desk-interview",
   "version": "1.0.0",
-  "main": "src/scrappers/scrapper.ts",
+  "main": "src/scrapers/scraper.ts",
   "license": "MIT",
   "scripts": {
     "start": "ts-node src/compareTool.ts",
-    "scrap": "ts-node src/scrappers/scrapper.ts"
+    "scrape": "ts-node src/scrapers/scraper.ts"
   },
   "devDependencies": {
     "@types/node": "^20.12.7",
