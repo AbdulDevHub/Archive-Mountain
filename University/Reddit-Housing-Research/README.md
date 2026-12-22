@@ -1,4 +1,4 @@
-# Reddit Data Scrapping With Python
+# Reddit Housing Research: Public Sentiment on Canadian Housing
 
 Welcome to my repository! This project is a portfolio of my work on data scraping from Reddit using Python. 
 

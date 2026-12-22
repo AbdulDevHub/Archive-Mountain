@@ -31,7 +31,7 @@ These projects started as their own GitHub repositories and were merged into thi
 | **[Space-Invaders](./Space-Invaders)** | Enhanced arcade shooter with spawning enemies, a giant final boss, dynamic music, and power-ups | Python, Pygame |
 | **[Console-Wars](./Console-Wars)** | Interactive digital exhibition on the console wars between Nintendo, Sega, Sony, and Microsoft (1989–2005) | HTML, CSS, JavaScript, Anime.js, Plyr.js |
 | **[Huffman-Zip](./Huffman-Zip)** | Command-line tool for lossless compression and decompression of any file using Huffman binary trees | Python |
-| **[Reddit-Data-Scrapping](./Reddit-Data-Scrapping)** | Research project on public sentiment about Canadian housing, with sentiment analysis and topic modelling of Reddit data | Python, PRAW, Pandas, NLTK, Gensim, pyLDAvis, Jupyter |
+| **[Reddit-Housing-Research](./Reddit-Housing-Research)** | Research project on public sentiment about Canadian housing, with sentiment analysis and topic modelling of Reddit data | Python, PRAW, Pandas, NLTK, Gensim, pyLDAvis, Jupyter |
 | **[Todoist](./Todoist)** | Desktop task manager with create/edit/delete, saving, reminders, and activity-tracking graphs | Python, Tkinter, Matplotlib |
 
 To merge in another project with its full history (leave out `--squash` so the original commits and their contribution-graph dates are kept):
