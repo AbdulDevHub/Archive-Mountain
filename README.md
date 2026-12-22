@@ -17,8 +17,8 @@ The front page is a **low-poly 3D island** built with TypeScript and Three.js. I
 | --- | --- |
 | **Tools Valley** | Browser tools that do one job well: a bulk file renamer, a duplicate finder, an on-device story narrator, a Gitmoji matcher, a Discord thread extractor, a links-to-bookmarks converter, QR codes and more |
 | **Design Valley** | The Effects Playground (26 effects in one site), the Apple homepage, a cocktail bar page, a card payment form and the Console Wars exhibit |
-| **App Valley** | CareerFlow (a job application tracker, as a demo with sample data), an anime catalogue and a Pokédex |
-| **Game Valley** | Chess against a neural network, UNO, War, a typing trainer, a story game about job interviews and a Flappy-style arcade game |
+| **App Valley** | CareerFlow (a job application tracker, as a demo with sample data), Midnight Chronicles (a bookcase and page-turning reader), an anime catalogue and a Pokédex |
+| **Game Valley** | Chess against a neural network, a horror game running real RISC-V assembly, UNO, War, a typing trainer, a story game about job interviews and a Flappy-style arcade game |
 
 Projects that can't run on a web page aren't hidden either. A cave door on the island opens [**Inside The Mountain**](https://archive-mountain.netlify.app/inside/), a cross-section of the mountain with a picture and a link for each one: course projects, labs, AI demos, backends, experiments and apps you install. Papers and slides open there page by page.
 

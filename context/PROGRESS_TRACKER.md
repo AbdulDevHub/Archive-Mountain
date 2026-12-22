@@ -6,7 +6,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 
 ## Current state
 - One repo for everything: Web Mountain, University Mountain, Automation Mountain, Mobile Mountain, Case-Cobra and Modern-AliExpress were merged into Archive Mountain with full history (every commit keeps its author and date; 33 duplicate commits from an earlier Archive→Web move were dropped so nothing counts twice on the contribution graph).
-- Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 23 approved projects in four valleys: Tools, Design, Apps, Games. A cave door leads to Inside The Mountain (`/inside/`): 44 projects and labs that can't be deployed, plus 6 papers and slide decks.
+- Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 25 approved projects in four valleys: Tools, Design, Apps, Games. A cave door leads to Inside The Mountain (`/inside/`): 42 projects and labs that can't be deployed, plus 6 papers and slide decks.
 - Combined sites: the Effects Playground (`Effects/Playground/`, 26 effects) and the Apple Homepage (`Designs/Apple Homepage/`, Mac + iPhone pages, the iPhone page ported from WebGi to React Three Fiber).
 - Deploy: `build.sh` builds everything, then `Gallery/tools/assemble-site.mjs` copies only gallery projects into `_site/` (Netlify's publish dir).
 - Xianxia Ascension (`Websites/Xianxia Ascension/`, a 3D Xianxia touch-typing trainer, React Three Fiber + pnpm) joined via `git subtree add` with its full history; built by `build.sh` as `/projects/xianxia-ascension/` and shown in the Games valley. Its own rules live in its `AGENTS.md`.
@@ -19,8 +19,6 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 ## Next steps
 - **Start here**: audit round four is answered and its tidying is done (`context/PROJECT_AUDIT.md`). These are left to build:
   - Boggle rebuilt for the browser with a proper interface (issue #36).
-  - Shadow In The Dark in the browser, running the real assembly code behind an HTML interface. Fix the shadow's spawning first.
-  - A demo of Midnight Chronicles, linked from its home page.
   - Huffman Zip and Map Plotting Search, written again from scratch.
 - **Dev Mountain**: the owner is thinking of moving the tooling experiments there as guides, and wants an Angular guide.
 - **UNO**: the owner wants to come back to it and take the design to the next level.
@@ -37,6 +35,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-22 (Shadow In The Dark and Midnight Chronicles on the island)**: Shadow In The Dark plays in the browser: the page assembles the real `.s` file and runs it on a RISC-V processor in JavaScript. Fixed the freezing shadow, the random numbers and undo in the assembly itself. Midnight Chronicles got a demo library of nine public-domain books and moved from Inside The Mountain to App Valley.
 - **2026-12-22 (Inside The Mountain)**: Built `/inside/`, a scroll through the mountain's layers with a picture and link for every project that can't be deployed, and a reader for papers and slides. Added the cave door to the island. Pictures come from `Gallery/tools/make-inside-pictures.py`.
 - **2026-12-22 (Audit round four, tidying)**: Deleted four old practice projects and one userscript, combined the six Android codelabs, moved Audio Generation into Script Valley, renamed the misspelled "Scrapping" folders and rewrote the blog scraper so all three sites work.
 - **2026-12-22 (Issue cleanup)**: Closed the issues of deleted projects (#2, #4, #21, #22, #23, #25, #72). The daily label sync works (its secret is set).
