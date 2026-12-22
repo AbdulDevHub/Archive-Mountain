@@ -20,7 +20,9 @@ The front page is a **low-poly 3D island** built with TypeScript and Three.js. I
 | **App Valley** | CareerFlow (a job application tracker, as a demo with sample data), an anime catalogue and a Pokédex |
 | **Game Valley** | Chess against a neural network, UNO, War, a typing trainer, a story game about job interviews and a Flappy-style arcade game |
 
-The gallery reads its list from [`Gallery/projects.json`](./Gallery/projects.json). See [Gallery/README.md](./Gallery/README.md) for how the island is built.
+Projects that can't run on a web page aren't hidden either. A cave door on the island opens [**Inside The Mountain**](https://archive-mountain.netlify.app/inside/), a cross-section of the mountain with a picture and a link for each one: course projects, labs, AI demos, backends, experiments and apps you install. Papers and slides open there page by page.
+
+The gallery reads its list from [`Gallery/projects.json`](./Gallery/projects.json), and Inside The Mountain from [`Gallery/inside.json`](./Gallery/inside.json). See [Gallery/README.md](./Gallery/README.md) for how the island is built.
 
 ---
 
@@ -38,7 +40,7 @@ TypeScript, JavaScript, React, Next.js, Three.js, GSAP, Tailwind CSS, Node.js, P
 
 ## 📁 Project Structure
 
-Folders are grouped by kind of project. Everything else that isn't in the gallery (practice projects, server-only code, desktop apps, coursework) still lives here with its history.
+Folders are grouped by kind of project. Work that isn't deployed (practice projects, server-only code, desktop apps, coursework) lives here with its history, and most of it is shown on [Inside The Mountain](https://archive-mountain.netlify.app/inside/).
 
 | Folder | Contents |
 | --- | --- |

@@ -20,5 +20,19 @@ The source of truth is `Gallery/src/styles/theme.css` (`:root`) and `Gallery/src
 | App Valley | `#2f6fe0` | `#8cc47e` |
 | Game Valley | `#ef476f` | `#7fb86c` |
 
+## Inside The Mountain layers (`Gallery/src/ui/insidePage.ts`)
+Flat rock colour, with lighter and darker facets on its top edge. Text on every layer is `--ink`; cards are white.
+| Layer | Rock | Accent |
+| --- | --- | --- |
+| Course Projects (snow) | `#edf4fa` | `#2f6fe0` |
+| Papers And Slides | `#d5ccc3` | `#8a5f3c` |
+| Labs And Assignments | `#bcb1a7` | `#5b4bb5` |
+| AI Projects | `#a9c795` | `#23724a` |
+| Backend And Experiments | `#c9e0a0` | `#3a7220` |
+| Tools You Install (sand) | `#f4e0ae` | `#b1482f` |
+| Sea (footer) | `#8fdce0` | |
+
+The cave door's accent is `#c8553d` (its label, dock link and cart).
+
 ## World palette
 Sand `#f2dca4`, alpine grass `#93b47c`, rock `#a59789`, snow `#f6faff`, shallow sea `#7fe3dc`, deep sea `#2d8fc4`. The sky and sun colours come from `daylightAt()` in `world/lighting.ts`.

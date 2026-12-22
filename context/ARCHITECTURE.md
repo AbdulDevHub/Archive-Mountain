@@ -5,12 +5,21 @@ Read this before changing the deploy setup, `projects.json`'s shape, or gallery 
 `Gallery/README.md` has the longer, reader-facing version.
 
 ## Deploy layout
-- Netlify runs `bash build.sh` and publishes `_site/` (`netlify.toml`). Nothing outside `_site/` is deployed, so University, Mobile, backend and cut projects are never published.
+- Netlify runs `bash build.sh` and publishes `_site/` (`netlify.toml`). Nothing outside `_site/` is deployed, so the code of University, Mobile, backend and cut projects is never published. Their pictures and a few papers are, as images on `/inside/`.
 - `build.sh` builds in parallel: Bulk File Renamer, Gitmoji Helper, Midnight Passages and Flappy Bird (in place), the Gallery, and the framework apps in its `APPS` table (Anime Vault, Apple Homepage, the Design Valley apps, Sky Diving Parallax Cat). Each app builds with `BASE_PATH=/projects/<slug>/`; `Gallery/tools/relocate.mjs` fixes root-absolute public paths in the output.
 - Then `Gallery/tools/assemble-site.mjs` copies `Gallery/dist/` to the root of `_site/`, plus, for every `Gallery/projects.json` entry, the folder holding its static `href` and its `image`, and every effect folder in `Effects/Playground/effects.json`. `build.sh` copies each app's output to `_site/projects/<slug>/`. No rewrites or `_redirects` are needed.
 - The gallery builds with `base: "/"`. `Gallery/public/` (brand icons, manifest, OG image, `robots.txt`) lands at the site root next to the generated `sitemap.xml`. Project links and screenshots are site-absolute repo paths.
 - `Gallery/tools/add-share-tags.mjs` runs last and adds missing descriptions and share previews to the project pages in `_site/`.
+- The gallery build has two pages, `src/index.html` and `src/inside/index.html` (`rolldownOptions.input` in `Gallery/vite.config.ts`).
 - CareerFlow needs a server, Postgres and Redis, so only its demo is published: `Web Apps/CareerFlow/demo-site/` builds the app's real screens with the data client swapped for browser storage.
+
+## Inside The Mountain (`/inside/`)
+```
+inside.json ─► data/inside.ts (parse, validate, slug) ─► ui/insidePage.ts (HTML, build time only) ─► dist/inside/index.html
+     └─► tools/make-inside-pictures.py ─► public/inside/<slug>.webp and <slug>/<page>.webp
+```
+- The page is fully pre-rendered. `inside/main.ts` only adds the paper reader and the menu highlight, and neither browser bundle may import `data/inside.ts` (it would ship the whole list). The island reads its count from `data-inside-count`.
+- The way in: `world/landmarks/cave.ts` at `CAVE_ANGLE` / `CAVE_T` (`terrain.ts`), its label, the last dock link and the `?no3d` header.
 
 ## Gallery data flow
 ```
