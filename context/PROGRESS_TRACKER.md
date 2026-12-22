@@ -17,7 +17,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - All 39 issues from the merged repos are transferred here (#33–#71, labels re-applied since transfers drop them). The owner deletes the 6 old repos by hand.
 
 ## Next steps
-- **Start here**: three audit rounds are done (`context/PROJECT_AUDIT.md`). Not reviewed by the owner yet: backend, most university projects and the smaller experiments.
+- **Start here**: three audit rounds are done (`context/PROJECT_AUDIT.md`). Round four (backend, university, AI, experiments, automation and older practice projects) is on the owner's private review page, waiting for answers. Nothing from it has been changed yet.
 - **UNO**: the owner wants to come back to it and take the design to the next level.
 - **Midnight Passages**: merge its best parts into Midnight Chronicles (noted in that extension's tracker).
 - **Later, the owner's idea**: once the effects are sorted, use the favourites (Fluid Flame first) as design references for the AI on future websites.
@@ -30,12 +30,11 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - Owner: ask GitHub Support to purge the old unreachable commits (history rewritten 2026-12-21), and back up the gitignored files: `University/Course Assests/` and the private parts of `AI/Chess Whisperer/`.
 - Chess Whisperer: build the 3D play-against-the-model showcase the owner planned, reusing `demo/model/` and the move-picking code in `demo/app.js`.
 - CareerFlow (full app): deploy on Vercel once the owner provides env vars (`DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth).
-- Close the issues of deleted projects (#4, #25, #72) once the owner agrees.
-- `LABELS_TOKEN` secret must be added to this repo for the daily label sync workflow.
 - Roll the Stripe test key that is in the public history of `Web Apps/Angular Webshop`.
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-22 (Issue cleanup)**: Closed the issues of deleted projects (#2, #4, #21, #22, #23, #25, #72). The daily label sync works (its secret is set).
 - **2026-12-21 (Audit round three)**: The owner kept all effects. Added Magic Card to the Playground, rebuilt Button Gallery, Grid Spotlight, Spotlight Effect and Split Screen Slider, and deleted PWA Notes. Chess pieces glide. Bulk File Renamer: found why ZIPs from the live site lost dates. Windows marks them as from the internet and resets modified dates while extracting; unblocking the ZIP first avoids it, so the app now says so.
 - **2026-12-21 (Audit round two)**: Deleted 17 projects and kept the good design ideas in `Designs/Inspiration/`. CareerFlow got a browser demo (`demo-site/`) plus skill matching and dashboard filters from Job-Pilot. Rebuilt the Discord Thread Extractor (new reader with tests), the Gitmoji Helper page and the chess demo (drag, hints, move list, a count of how often it guesses you). Bulk File Renamer can rename in place and set dates to now. The Interview is playable online (sound shrunk from 111 MB to 4 MB). Every gallery page gets a description and share preview at build time. Many small fixes to effects and older pages. Renaming in place never overwrites a file and undoes itself on failure (`npm test` in Bulk File Renamer). Removed the Google tracking inherited with two fluid effects.
 - **2026-12-21 (Audit round one)**: Removed the AI Toolkit (and its Netlify functions), Techno Explosion, Fancy Green, Drone Series, Skynet Eats, Video Background Website, Shine Effect, Rename Files, Job Board, GSAP-Practice, FastAPI and the assembly textbook. Design notes from the two templates are in `Designs/Inspiration/`. Rebuilt the Effects Playground around a large preview and a picture strip, wrote an original Links To Bookmarks tool, fixed Midnight Passages (name, logo, phones), the Console Wars animation and two gallery descriptions, and hid the owner's email in the CareerFlow screenshots.
