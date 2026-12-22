@@ -21,6 +21,7 @@ v1.3 committed on `main` (`npm test`: 19 Playwright tests incl. an unpacked-exte
 - Waiting on the owner's feedback on the fifth round (curved plate corners, grid covers open on hover, bare home samples restored).
 
 ## Next steps
+- **Merge the best parts of Midnight Passages** (`Websites/Midnight Passages`, owner's idea 2026-12-21): it reads stories aloud on the device with the Kokoro voice model. Candidates: narration with a voice picker, following the text while it plays. Check the model's size and that it loads under the extension's rules (no remote code) first.
 - Owner to judge the covers and home in Chrome; then add more cover designs (the blueprint takes new paper recipes and title layouts).
 - Owner to try it with real stories; check pagination on odd formatting (paragraphs now spaced, not indented).
 - Known limit: progress is keyed by file name, so two different stories with the same file name share progress.
