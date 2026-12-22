@@ -1,7 +1,7 @@
 # Scrolling Image Viewer (Chromium Extension)
 
-<img height="250" src="https://github.com/AbdulDevHub/Image-Viewer/blob/main/images/Screenshot%201.png?raw=true">
-<img height="200" src="https://github.com/AbdulDevHub/Image-Viewer/blob/main/images/Screenshot%202.png?raw=true">
+<img height="250" src="./images/Screenshot%201.png" alt="The viewer showing a folder of pictures">
+<img height="200" src="./images/Screenshot%202.png" alt="The viewer showing a folder of pictures">
 
 ## Introduction
 
@@ -30,6 +30,6 @@ Contributions are welcome! If you have suggestions for improvements, please open
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License.
 
 <br>

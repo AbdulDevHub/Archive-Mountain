@@ -1,6 +1,6 @@
 # Chrome Extensions
 
-- [Gallery Bookmark Viewer](./Gallery%20Bookmark%20Viewer): shows your bookmarks as a visual, customizable gallery.
+- [Gallery Bookmark Viewer](./Gallery%20Bookmark%20Viewer): shows every picture in a local folder on one scrolling page (a modified version of the Image Viewer extension).
 - [Midnight Chronicles](./Midnight%20Chronicles): turns a folder of markdown stories into a bookcase of designed covers with a page-turning reader.
 
 These extensions have their own repos:
