@@ -11,12 +11,13 @@ One monorepo holding every project, merged from seven repos with full history (W
 
 ## Tech stack
 - `Gallery/`: TypeScript, Vite 8, Three.js, camera-controls, postprocessing, simplex-noise, Vitest. Uses npm.
+- `Web Apps/CareerFlow/demo-site/`: Vite app that runs CareerFlow's real screens (`../app`) on sample data; published at `/projects/careerflow/`. Rules in `Web Apps/CareerFlow/AGENTS.md`.
 - `Effects/Playground/`: static page that loads each effect's own folder in an iframe; the list is `Effects/Playground/effects.json`.
 - `Designs/Apple Homepage/`: React 19 + React Three Fiber; Mac and iPhone pages switch on `#mac` / `#iphone`.
 - `AI/Chess Whisperer/`: PyTorch group project (CSC413) imported from the team's repo, plus the owner's browser demo in `demo/`. Its `AGENTS.md` and `context/` are gitignored and must stay private (they include the team's chat).
 - `Chrome Extensions/Midnight Chronicles/`: MV3 extension, vanilla JS, no build. Rules are in its own `AGENTS.md`.
 - Other gallery projects are static HTML/CSS/JS or framework apps built by `build.sh`. Bulk File Renamer, Gitmoji Helper, Midnight Passages and Flappy Bird build in place.
-- `Web Apps/Case-Cobra` (Next.js) and `Web Apps/Modern-AliExpress` (Nuxt) deploy on Vercel from this repo (Root Directory = their folder). Sub-projects outside the gallery keep their own tooling and READMEs.
+- Sub-projects outside the gallery keep their own tooling and READMEs.
 
 ## Commands
 - Gallery: `cd Gallery && npm install`, `npm run dev` (also serves the rest of the repo), `npm test`, `npm run build` (output in `Gallery/dist/`, gitignored).
@@ -30,6 +31,7 @@ One monorepo holding every project, merged from seven repos with full history (W
 - The gallery is the site root (Vite `base: "/"`, `Gallery/public/` holds `brand/` and `robots.txt`). Gallery links are site-absolute (`toSiteUrl()` in `Gallery/src/data/projects.ts`).
 - Gallery terrain maths are pure functions in `Gallery/src/world/terrain.ts`. Landmarks, trees, the camera and picking all use `heightAt()`; never sample the mesh.
 - The gallery must work at 390px wide with no horizontal scroll, respect reduced motion, and keep the no-WebGL directory (`?no3d`) working.
+- Share tags: `Gallery/tools/add-share-tags.mjs` runs last in `build.sh` and gives each project page in `_site/` a description and share preview from `projects.json`, unless the page has its own. Don't add them by hand.
 - SEO: meta tags in `Gallery/src/index.html` use `%PROJECT_COUNT%` / `%SITE_URL%` tokens. JSON-LD and `sitemap.xml` come from `projects.json` (`Gallery/src/data/seo.ts`). Regenerate `Gallery/public/brand/og-image.png` (1200×630) if the island's look changes: run `npm run dev -- --port 5199`, then `uv run --with playwright Gallery/tools/og-image.py Gallery/public/brand/og-image.png` (update the project count in the script first).
 - Commits: gitmoji + conventional commits with the project folder as scope (e.g. `✨ feat(Gallery): ...`).
 
@@ -37,6 +39,7 @@ One monorepo holding every project, merged from seven repos with full history (W
 - Keep history: move files with `git mv`; never rewrite pushed history (other contributors' commits and the contribution graph depend on it).
   Owner-approved exception on 2026-12-21: history was rewritten once to remove private ID numbers. Don't merge or push clones or branches from before that date.
 - Build outputs (`_site/`, `Gallery/dist/`, apps' `dist/`/`out/`/`build/`, `.build-logs/`) are generated. Don't commit them.
+- `AI/Chess Whisperer/`: only `demo/` is published.
 - Don't commit `.env` files; several sub-projects have local ones.
 - Never publish student numbers or UTORids (the owner's or a teammate's). Check text and PDFs when adding coursework.
 - Cleared by the owner to publish (don't ask again): the reason given for abstract human figures in the `Websites/Xianxia Ascension` notes.
@@ -44,7 +47,7 @@ One monorepo holding every project, merged from seven repos with full history (W
 
 ## More
 - `README.md`: overview and folder map.
-- `Designs/Inspiration/README.md`: design notes kept from deleted templates; read it for ideas before a new design.
+- `Designs/Inspiration/README.md`: design notes and pictures kept from deleted projects; read it for ideas before a new design.
 - `Gallery/README.md`: gallery features and architecture.
 - `context/`: `PROGRESS_TRACKER.md` (status, next steps, session log), `ARCHITECTURE.md` (deploy layout and gallery data flow), `UI_TOKENS.md` (gallery colours and type).
 - Nested `AGENTS.md`: `Automation/`, `Chrome Extensions/Midnight Chronicles/`, `Websites/Xianxia Ascension/`.

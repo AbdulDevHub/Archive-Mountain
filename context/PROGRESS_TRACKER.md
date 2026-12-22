@@ -6,39 +6,37 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 
 ## Current state
 - One repo for everything: Web Mountain, University Mountain, Automation Mountain, Mobile Mountain, Case-Cobra and Modern-AliExpress were merged into Archive Mountain with full history (every commit keeps its author and date; 33 duplicate commits from an earlier Archive→Web move were dropped so nothing counts twice on the contribution graph).
-- Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 25 approved projects in four valleys: Tools, Design, Apps, Games.
-- Combined sites: the Effects Playground (`Effects/Playground/`, 26 effects) and the Apple Homepage (`Designs/Apple Homepage/`, Mac + iPhone pages, the iPhone page ported from WebGi to React Three Fiber).
+- Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 23 approved projects in four valleys: Tools, Design, Apps, Games.
+- Combined sites: the Effects Playground (`Effects/Playground/`, 25 effects) and the Apple Homepage (`Designs/Apple Homepage/`, Mac + iPhone pages, the iPhone page ported from WebGi to React Three Fiber).
 - Deploy: `build.sh` builds everything, then `Gallery/tools/assemble-site.mjs` copies only gallery projects into `_site/` (Netlify's publish dir).
 - Xianxia Ascension (`Websites/Xianxia Ascension/`, a 3D Xianxia touch-typing trainer, React Three Fiber + pnpm) joined via `git subtree add` with its full history; built by `build.sh` as `/projects/xianxia-ascension/` and shown in the Games valley. Its own rules live in its `AGENTS.md`.
 
 ## In progress
 - Netlify site `archive-mountain` now builds from this repo (publish `_site`).
-- Vercel: `case-cobra` and `modern-ali-express` have Root Directory `Web Apps/<name>` and an ignored-build-step, but are still Git-connected to their old repos. The owner must swap the repo in the Vercel dashboard (Settings → Git → Disconnect, then Connect `AbdulDevHub/Archive-Mountain`); the CLI needs a confirmation the agent isn't allowed to skip.
+- CaseCobra and Modern AliExpress are deleted from the repo; any Vercel projects left for them can go too (owner, in the dashboard).
 - All 39 issues from the merged repos are transferred here (#33–#71, labels re-applied since transfers drop them). The owner deletes the 6 old repos by hand.
 
 ## Next steps
-- **Start here: finish the audit.** Round one (the easy fixes and deletes) is answered and done; see "Round One" in `context/PROJECT_AUDIT.md`. Round two is on the owner's private review page and needs their answers: the redesign, merge and polish rows. Delete nothing before approval.
-- **Shops (CaseCobra, Modern AliExpress)**: the owner wants them running on this site, then wants to explore their design. Both links are dead. They need servers and accounts (login, database, payments), so the static site can only host a demo version. Waiting on the owner: demo here, or the real apps on Vercel.
-- **CareerFlow**: the owner wants to see it running and may improve its design. Same choice as the shops (Next.js with Postgres and Redis).
-- **Job-Pilot**: not deleted. The owner asked if it is the same project as CareerFlow; it is a separate JavaScript Mastery tutorial app. Waiting on the answer.
-- **Remind the owner: polish some of the effects** in the Playground, now the new layout is done (candidates are in the audit's Effects table).
+- **Start here: round three of the audit.** Rounds one and two are done (`context/PROJECT_AUDIT.md`). The owner's private review page now asks which Playground effects to keep, plus Magic Card, PWA Notes, Image Resizer and Screen Recorder. Delete nothing before approval.
+- **UNO**: the owner wants to come back to it and take the design to the next level.
+- **Midnight Passages**: merge its best parts into Midnight Chronicles (noted in that extension's tracker).
+- **Later, the owner's idea**: once the effects are sorted, use the favourites (Fluid Flame first) as design references for the AI on future websites.
+- **Pay Card**: its look may be reused for a checkout page in another project.
+- **Job-Pilot leftovers**: the gitignored `.env.local` and `.insforge/` (keys) are still on the owner's disk. Never commit them.
 - Other points to settle:
   - CSC367 (local, in the gitignored `University/Course Assests/`): starter files forbid any distribution; decide whether anything can be shown.
-  - Chess Whisperer: gallery project now, or wait for the 3D showcase below. Its demo has an underlined link (owner dislikes underlines).
   - Two `University/` folder names have typos (`Course Assests`, `CS Documentaion`); `.gitignore` depends on the first one.
   - Goals from the owner's task list: every remaining project cleaned and polished, repo and site SEO, and the 3D island perfected.
 - Owner: ask GitHub Support to purge the old unreachable commits (history rewritten 2026-12-21), and back up the gitignored files: `University/Course Assests/` and the private parts of `AI/Chess Whisperer/`.
 - Chess Whisperer: build the 3D play-against-the-model showcase the owner planned, reusing `demo/model/` and the move-picking code in `demo/app.js`.
-- Optional: regenerate `Gallery/public/brand/og-image.png` and `Gallery/Screenshot.png` now the gallery has 25 projects (update the count in `Gallery/tools/og-image.py` first).
-- 3D Svelte Portfolio: its Prismic repo only has two starter pages and no `settings` document, so it can't render. It is set up to prerender statically under `/projects/3d-svelte-portfolio/`; it needs its content recreated (or moved into local files) before it can join Design Valley.
-- CareerFlow and Digital Hippo: deploy on Vercel from their folders once the owner provides env vars (CareerFlow: `DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth; Digital Hippo: Payload secret, MongoDB URL, Stripe, Resend), then add them to App Valley.
-- Video.js effect: build out more variations (issue #72).
-- TODO: Burst Pile Effect (`Effects/Burst Pile Effect/`, inspired by the Gemini Nano Banana 3 launch): finish the demo, then add it to the Effects Playground. Checklist in its README.
+- CareerFlow (full app): deploy on Vercel once the owner provides env vars (`DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth).
+- Close the issues of deleted projects (#4, #25, #72) once the owner agrees.
 - `LABELS_TOKEN` secret must be added to this repo for the daily label sync workflow.
 - Roll the Stripe test key that is in the public history of `Web Apps/Angular Webshop`.
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-21 (Audit round two)**: Deleted 17 projects and kept the good design ideas in `Designs/Inspiration/`. CareerFlow got a browser demo (`demo-site/`) plus skill matching and dashboard filters from Job-Pilot. Rebuilt the Discord Thread Extractor (new reader with tests), the Gitmoji Helper page and the chess demo (drag, hints, move list, a count of how often it guesses you). Bulk File Renamer can rename in place and set dates to now. The Interview is playable online (sound shrunk from 111 MB to 4 MB). Every gallery page gets a description and share preview at build time. Many small fixes to effects and older pages. Renaming in place never overwrites a file and undoes itself on failure (`npm test` in Bulk File Renamer). Removed the Google tracking inherited with two fluid effects.
 - **2026-12-21 (Audit round one)**: Removed the AI Toolkit (and its Netlify functions), Techno Explosion, Fancy Green, Drone Series, Skynet Eats, Video Background Website, Shine Effect, Rename Files, Job Board, GSAP-Practice, FastAPI and the assembly textbook. Design notes from the two templates are in `Designs/Inspiration/`. Rebuilt the Effects Playground around a large preview and a picture strip, wrote an original Links To Bookmarks tool, fixed Midnight Passages (name, logo, phones), the Console Wars animation and two gallery descriptions, and hid the owner's email in the CareerFlow screenshots.
 - **2026-12-21 (Chess Whisperer, Midnight Chronicles)**: Added both with `git subtree add` and full history (Chess Whisperer from the team's `main` at `706b05a`). Published the owner's chess demo and removed local folder paths from its model file.
 - **2026-12-21 (University)**: Added the four CSC384 assignments to `University/CS Labs/`. Fall 2026 course folders are in the gitignored `University/Course Assests/`. Audit TODO: CSC367 code carries a licence that forbids distribution, so decide there whether any of it can be shown.

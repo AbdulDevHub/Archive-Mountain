@@ -15,10 +15,10 @@ The front page is a **low-poly 3D island** built with TypeScript and Three.js. I
 
 | Valley | What's there |
 | --- | --- |
-| **Tools Valley** | Browser tools that do one job well: a bulk file renamer, a duplicate finder, an on-device story narrator, a Gitmoji matcher, a links-to-bookmarks converter, QR codes and more |
-| **Design Valley** | The Effects Playground (26 effects in one site), the Apple homepage, landing pages, portfolios and the Console Wars exhibit |
-| **App Valley** | Two full-stack shops, an anime catalogue and a Pokédex |
-| **Game Valley** | UNO, War and a Flappy-style arcade game |
+| **Tools Valley** | Browser tools that do one job well: a bulk file renamer, a duplicate finder, an on-device story narrator, a Gitmoji matcher, a Discord thread extractor, a links-to-bookmarks converter, QR codes and more |
+| **Design Valley** | The Effects Playground (25 effects in one site), the Apple homepage, a cocktail bar page, a card payment form and the Console Wars exhibit |
+| **App Valley** | CareerFlow (a job application tracker, as a demo with sample data), an anime catalogue and a Pokédex |
+| **Game Valley** | Chess against a neural network, UNO, War, a typing trainer, a story game about job interviews and a Flappy-style arcade game |
 
 The gallery reads its list from [`Gallery/projects.json`](./Gallery/projects.json). See [Gallery/README.md](./Gallery/README.md) for how the island is built.
 
@@ -32,7 +32,7 @@ The gallery reads its list from [`Gallery/projects.json`](./Gallery/projects.jso
 
 ### Tech Stack
 
-TypeScript, JavaScript, React, Next.js, Vue, Nuxt, Angular, Svelte, Three.js, GSAP, Tailwind CSS, Node.js, Python, Kotlin, Java and RISC-V assembly, deployed on Netlify (the gallery) and Vercel (the full-stack shops). Built with Claude Code.
+TypeScript, JavaScript, React, Next.js, Vue, Angular, Three.js, GSAP, Tailwind CSS, Node.js, Python, Kotlin, Java and RISC-V assembly, deployed on Netlify. Built with Claude Code.
 
 ---
 
@@ -44,9 +44,9 @@ Folders are grouped by kind of project. Everything else that isn't in the galler
 | --- | --- |
 | [`Gallery/`](./Gallery) | The 3D island front page and its project list |
 | [`Websites/`](./Websites) | Static sites, browser tools and games |
-| [`Designs/`](./Designs) | Landing pages, portfolios and UI experiments, including the [Apple Homepage](./Designs/Apple%20Homepage) |
+| [`Designs/`](./Designs) | Landing pages and UI experiments, including the [Apple Homepage](./Designs/Apple%20Homepage) |
 | [`Effects/`](./Effects) | The [Effects Playground](./Effects/Playground) plus one self-contained folder per effect, ready to copy into another site |
-| [`Web Apps/`](./Web%20Apps) | Framework apps: [Case-Cobra](./Web%20Apps/Case-Cobra), [Modern-AliExpress](./Web%20Apps/Modern-AliExpress), CareerFlow, Digital Hippo, Anime Vault and more |
+| [`Web Apps/`](./Web%20Apps) | Framework apps: [CareerFlow](./Web%20Apps/CareerFlow), [Anime Vault](./Web%20Apps/Anime%20Vault) and Angular Webshop |
 | [`AI/`](./AI) | AI experiments (RAG, LangChain, an MCP server, a Vercel AI chat), plus [Chess Whisperer](./AI/Chess%20Whisperer), a team project that predicts human chess moves |
 | [`Desktop Apps/`](./Desktop%20Apps) | Electron apps: an image resizer and a screen recorder |
 | [`Chrome Extensions/`](./Chrome%20Extensions) | Gallery Bookmark Viewer and [Midnight Chronicles](./Chrome%20Extensions/Midnight%20Chronicles), plus links to the extensions that have their own repos |

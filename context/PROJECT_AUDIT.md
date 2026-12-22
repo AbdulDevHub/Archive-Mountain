@@ -13,6 +13,14 @@ How each was checked:
 - **Fixed**: Console Wars animation, Midnight Passages, gallery descriptions, bookmarks tool (rewritten), Effects Playground (new layout), CareerFlow screenshots.
 - **Open**: the two shops, CareerFlow hosting, Job-Pilot, polishing the effects.
 
+## Round Two (owner's answers, done 2026-12-21)
+- **Deleted, ideas kept in `Designs/Inspiration/`**: CaseCobra, Digital Hippo, Black Hole, 3D Svelte Portfolio, Animated CSS Login Form.
+- **Deleted**: Modern AliExpress, Job-Pilot (ideas merged into CareerFlow), 3D Solar Portfolio, Anthony V1 Website Effects, Video.js, Balloon Spawn Effect, Ghost Eyes, Animated Input Border, Moving Squares Animation, Face Bomp, Momentum, File Redownloader (merged into Bulk File Renamer).
+- **Added to the gallery**: CareerFlow (demo), Chess Whisperer, The Interview. Burst Pile joined the Playground.
+- **Redesigned**: Discord Thread Extractor (was `Websites/Oneshot`), Gitmoji Helper, Chess Whisperer's demo.
+- **Kept**: Recurrly (for now).
+- **Ask again**: PWA Notes (a practice page on installable web apps; the owner wasn't sure why it exists), Magic Card, Image Resizer, Screen Recorder, and which Playground effects to keep.
+
 ## Fix First
 | # | Problem | Where |
 | --- | --- | --- |
