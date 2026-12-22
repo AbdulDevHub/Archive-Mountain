@@ -3,9 +3,9 @@
     "name": "Grid Spotlight Effect",
     "slug": "grid-spotlight-effect",
     "group": "Cursor & Pointer",
-    "description": "Grid of cells lit up by a spotlight that follows the cursor",
+    "description": "Grid of cells that light up around the cursor and leave a glowing trail",
     "tags": [
-      "CSS",
+      "Canvas",
       "JavaScript"
     ],
     "folder": "Effects/Grid Spotlight Effect"
@@ -14,10 +14,10 @@
     "name": "Spotlight Effect",
     "slug": "spotlight-effect",
     "group": "Cursor & Pointer",
-    "description": "Mouse-tracking spotlight that reveals a background image",
+    "description": "A light that follows the cursor and reveals constellations hidden in a night sky",
     "tags": [
-      "CSS",
-      "JavaScript"
+      "SVG",
+      "Canvas"
     ],
     "folder": "Effects/Spotlight Effect"
   },
@@ -175,10 +175,10 @@
     "name": "Button Gallery",
     "slug": "button-gallery",
     "group": "Hover, Buttons & Text",
-    "description": "Collection of creative button hover effects built in pure CSS",
+    "description": "Nine buttons that press, pull, fill, roll and celebrate",
     "tags": [
       "CSS",
-      "HTML"
+      "JavaScript"
     ],
     "folder": "Effects/Button Gallery"
   },
@@ -227,6 +227,17 @@
     "folder": "Effects/Jump And Slide"
   },
   {
+    "name": "Magic Card",
+    "slug": "magic-card",
+    "group": "Hover, Buttons & Text",
+    "description": "Glowing card that leans towards the cursor and turns over to reveal a random playing card",
+    "tags": [
+      "CSS",
+      "JavaScript"
+    ],
+    "folder": "Effects/Magic Card"
+  },
+  {
     "name": "Diamond Photo Gallery",
     "slug": "diamond-photo-gallery",
     "group": "Layout & Media",
@@ -241,7 +252,7 @@
     "name": "Split Screen Slider",
     "slug": "split-screen-slider",
     "group": "Layout & Media",
-    "description": "Two-panel split screen slider that expands on hover",
+    "description": "Slanted before-and-after slider that compares two products",
     "tags": [
       "CSS",
       "JavaScript"

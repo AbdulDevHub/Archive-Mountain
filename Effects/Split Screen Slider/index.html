@@ -3,35 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <title>Split Screen Slider</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@800&family=Barlow:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <section id="wrapper" class="skewed">
-    <div class="layer bottom">
-      <div class="content-wrap">
-        <div class="content-body">
-          <h1>Looks Sharp</h1>
-            <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Odio, rem temporibus quibusdam aliquid dolorem blanditiis dolorum voluptatibus officia libero illum.</p>
-        </div>
-
-        <img src="white.png" alt="">
+  <main id="split">
+    <section class="side dark">
+      <div class="words">
+        <h2>Looks Sharp</h2>
+        <p>White steel, with a window that shows off what you built.</p>
       </div>
+      <img src="white.webp" alt="White computer tower with a side window" width="737" height="955" draggable="false">
+    </section>
+    <section class="side light">
+      <div class="words">
+        <h2>Stay Cool</h2>
+        <p>Black steel, with mesh from top to bottom to let the air through.</p>
+      </div>
+      <img src="black.webp" alt="Black computer tower with a mesh side" width="737" height="955" draggable="false">
+    </section>
+    <div class="line"></div>
+    <div class="grip" role="slider" tabindex="0" aria-label="Compare the two towers" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6-6 6 6 6M15 6l6 6-6 6"/></svg>
     </div>
-    <div class="layer top">
-        <div class="content-wrap">
-          <div class="content-body">
-            <h1>Stay Cool</h1>
-              <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Odio, rem temporibus quibusdam aliquid dolorem blanditiis dolorum voluptatibus officia libero illum.</p>
-          </div>
-  
-          <img src="black.png" alt="">
-        </div>
-      </div>
-
-      <div class="handle"></div>
-  </section>
- <script src="js/main.js"></script> 
+  </main>
+  <script src="main.js"></script>
 </body>
 </html>

@@ -5,169 +5,98 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Grid Spotlight Effect</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      background: #0a0a0a;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1400px;
-      padding: 40px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1px;
-      background: #1a1a1a;
-      padding: 1px;
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    .grid-item {
-      aspect-ratio: 1;
-      background: #0a0a0a;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .grid-item::before {
-      content: '';
-      position: absolute;
-      inset: -100%;
-      background: radial-gradient(
-        circle at var(--x, 50%) var(--y, 50%),
-        rgba(34, 197, 94, 0.4) 0%,
-        rgba(34, 197, 94, 0.2) 20%,
-        transparent 50%
-      );
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-
-    .grid-item.active::before {
-      opacity: 1;
-    }
-
-    .grid-item::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to bottom right,
-        rgba(34, 197, 94, 0.1),
-        transparent
-      );
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-
-    .grid-item.active::after {
-      opacity: 1;
-    }
-
-    /* Edge glow effect */
-    .grid-item {
-      border: 1px solid transparent;
-      transition: border-color 0.3s ease;
-    }
-
-    .grid-item.active {
-      border-color: rgba(34, 197, 94, 0.5);
-      box-shadow: 
-        inset 0 0 20px rgba(34, 197, 94, 0.1),
-        0 0 20px rgba(34, 197, 94, 0.1);
-    }
-
-    .title {
-      text-align: center;
-      color: #fff;
-      font-size: 2rem;
-      margin-bottom: 2rem;
-      font-weight: 600;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: #666;
-      margin-bottom: 3rem;
-    }
+    html, body { height: 100%; margin: 0; }
+    body { background: oklch(0.16 0.03 165); overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+    h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1 class="title">Grid Spotlight Effect</h1>
-    <p class="subtitle">Move your cursor across the grid</p>
-    <div class="grid" id="grid"></div>
-  </div>
-
+  <canvas id="grid"></canvas>
+  <h1>Grid Spotlight Effect</h1>
   <script>
-    const grid = document.getElementById('grid');
-    const itemCount = 24;
-    const items = [];
+    // Each cell keeps its own brightness: the light raises it, time lowers it, so the cursor leaves a glowing trail.
+    const canvas = document.getElementById("grid")
+    const ctx = canvas.getContext("2d")
+    const still = matchMedia("(prefers-reduced-motion: reduce)")
+    const GAP = 4
+    let size, columns, rows, glow, width, height
+    let ripples = []
+    let lastInput = -Infinity
+    const light = { x: 0, y: 0 }
+    const target = { x: 0, y: 0 }
 
-    // Create grid items
-    for (let i = 0; i < itemCount; i++) {
-      const item = document.createElement('div');
-      item.className = 'grid-item';
-      grid.appendChild(item);
-      items.push(item);
+    function resize() {
+      const ratio = Math.min(devicePixelRatio, 2)
+      width = innerWidth
+      height = innerHeight
+      canvas.width = width * ratio
+      canvas.height = height * ratio
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+      columns = Math.max(9, Math.round(width / 56))
+      size = width / columns
+      rows = Math.ceil(height / size)
+      glow = new Float32Array(columns * rows)
+      light.x = target.x = width * 0.62
+      light.y = target.y = height * 0.4
     }
 
-    // Track mouse position
-    let mouseX = 0;
-    let mouseY = 0;
+    // From deep green through emerald to pale lime
+    const ramp = Array.from({ length: 101 }, (_, i) => {
+      const t = i / 100
+      return `oklch(${0.21 + t * 0.7} ${0.03 + Math.sin(t * Math.PI * 0.72) * 0.17} ${166 - t * 44})`
+    })
 
-    document.addEventListener('mousemove', (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      updateSpotlight();
-    });
+    function draw(now) {
+      if (!still.matches && now - lastInput > 2500) {
+        // Nobody is here, so the light wanders by itself
+        target.x = width * (0.5 + 0.36 * Math.sin(now / 1900))
+        target.y = height * (0.5 + 0.34 * Math.sin(now / 1300 + 1))
+      }
+      const follow = still.matches ? 1 : 0.16
+      light.x += (target.x - light.x) * follow
+      light.y += (target.y - light.y) * follow
+      const radius = Math.max(170, Math.min(width, height) * 0.36)
+      ripples = ripples.filter((r) => now - r.start < 1400)
 
-    function updateSpotlight() {
-      items.forEach(item => {
-        const rect = item.getBoundingClientRect();
-        const itemCenterX = rect.left + rect.width / 2;
-        const itemCenterY = rect.top + rect.height / 2;
-        
-        // Calculate distance from mouse to item center
-        const distance = Math.sqrt(
-          Math.pow(mouseX - itemCenterX, 2) + 
-          Math.pow(mouseY - itemCenterY, 2)
-        );
-        
-        // Activate items within radius
-        const radius = 250;
-        if (distance < radius) {
-          item.classList.add('active');
-          
-          // Calculate position relative to the item
-          const x = ((mouseX - rect.left) / rect.width) * 100;
-          const y = ((mouseY - rect.top) / rect.height) * 100;
-          
-          item.style.setProperty('--x', `${x}%`);
-          item.style.setProperty('--y', `${y}%`);
-        } else {
-          item.classList.remove('active');
+      ctx.clearRect(0, 0, width, height)
+      for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+          const i = row * columns + column
+          const x = (column + 0.5) * size
+          const y = (row + 0.5) * size
+          const near = Math.max(0, 1 - Math.hypot(x - light.x, y - light.y) / radius)
+          let want = near * near * (3 - 2 * near)
+          for (const r of ripples) {
+            const age = (now - r.start) / 1400
+            const edge = Math.abs(Math.hypot(x - r.x, y - r.y) - age * Math.hypot(width, height) * 0.8)
+            want = Math.max(want, Math.max(0, 1 - edge / 90) * (1 - age))
+          }
+          glow[i] = want > glow[i] ? glow[i] + (want - glow[i]) * 0.5 : glow[i] + (want - glow[i]) * 0.045
+          const g = glow[i]
+          const side = (size - GAP) * (0.86 + g * 0.14)
+          ctx.fillStyle = ramp[Math.round(Math.min(1, g) * 100)]
+          ctx.beginPath()
+          ctx.roundRect(x - side / 2, y - side / 2, side, side, 5 + g * side * 0.28)
+          ctx.fill()
         }
-      });
+      }
+      requestAnimationFrame(draw)
     }
 
-    // Initial update
-    updateSpotlight();
+    function aim(event) {
+      target.x = event.clientX
+      target.y = event.clientY
+      lastInput = performance.now()
+    }
+    addEventListener("pointermove", aim)
+    addEventListener("pointerdown", (event) => {
+      aim(event)
+      if (!still.matches) ripples.push({ x: event.clientX, y: event.clientY, start: performance.now() })
+    })
+    addEventListener("resize", resize)
+    resize()
+    requestAnimationFrame(draw)
   </script>
 </body>
 </html>

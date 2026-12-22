@@ -4,120 +4,191 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Magic Card</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Limelight&display=swap" rel="stylesheet" />
     <style>
       @property --rotate {
         syntax: "<angle>";
         initial-value: 132deg;
-        inherits: false;
+        inherits: true;
       }
 
-      :root {
-        --card-height: 65vh;
-        --card-width: calc(var(--card-height) / 1.5);
+      html,
+      body {
+        height: 100%;
+        margin: 0;
       }
 
       body {
-        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
         background: #212534;
-        display: flex;
-        align-items: center;
-        flex-direction: column;
-        padding-top: 2rem;
-        padding-bottom: 2rem;
-        box-sizing: border-box;
+        perspective: 1100px;
       }
 
+      /* The whole card is one button: press it to draw a card */
       .card {
-        background: #191c29;
-        width: var(--card-width);
-        height: var(--card-height);
-        padding: 3px;
+        --height: min(66vh, 120vw);
         position: relative;
-        border-radius: 6px;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        display: flex;
-        font-size: 1.5em;
-        color: rgb(88 199 250 / 0%);
+        width: calc(var(--height) / 1.45);
+        height: var(--height);
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
         cursor: pointer;
-        font-family: cursive;
+        transform-style: preserve-3d;
+        transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+        transition: transform 0.25s ease-out;
+        animation: spin 4s linear infinite;
+        -webkit-tap-highlight-color: transparent;
       }
 
-      .card:hover {
-        color: rgb(88 199 250 / 100%);
-        transition: color 1s;
-      }
-      .card:hover:before,
-      .card:hover:after {
-        animation: none;
-        opacity: 0;
-      }
-
-      .card::before {
-        content: "";
-        width: 104%;
-        height: 102%;
-        border-radius: 8px;
-        background-image: linear-gradient(
-          var(--rotate),
-          #5ddcff,
-          #3c67e3 43%,
-          #4e00c2
-        );
+      .glow,
+      .face {
+        --rainbow: linear-gradient(var(--rotate), #5ddcff, #3c67e3 43%, #4e00c2);
         position: absolute;
-        z-index: -1;
-        top: -1%;
-        left: -2%;
-        animation: spin 2.5s linear infinite;
+        inset: 0;
+        border-radius: 18px;
       }
 
-      .card::after {
+      .glow {
+        inset: 8% 4% -8%;
+        background: var(--rainbow);
+        filter: blur(calc(var(--height) / 9));
+        opacity: 0.85;
+        transform: translateZ(-60px);
+      }
+
+      .turner {
         position: absolute;
-        content: "";
-        top: calc(var(--card-height) / 6);
-        left: 0;
-        right: 0;
-        z-index: -1;
-        height: 100%;
-        width: 100%;
-        margin: 0 auto;
-        transform: scale(0.8);
-        filter: blur(calc(var(--card-height) / 6));
-        background-image: linear-gradient(
-          var(--rotate),
-          #5ddcff,
-          #3c67e3 43%,
-          #4e00c2
-        );
-        opacity: 1;
-        transition: opacity 0.5s;
-        animation: spin 2.5s linear infinite;
+        inset: 0;
+        transform-style: preserve-3d;
+        transition: transform 0.75s cubic-bezier(0.3, 0.1, 0.2, 1);
+      }
+
+      .face {
+        box-sizing: border-box;
+        display: grid;
+        place-items: center;
+        border: 5px solid transparent;
+        backface-visibility: hidden;
+        font-family: Limelight, serif;
+      }
+
+      .back {
+        background:
+          linear-gradient(#191c29, #191c29) padding-box,
+          var(--rainbow) border-box;
+        color: #8fdcff;
+        font-size: calc(var(--height) / 13);
+      }
+
+      .front {
+        background:
+          linear-gradient(#f5f7ff, #f5f7ff) padding-box,
+          var(--rainbow) border-box;
+        color: #24215e;
+        transform: rotateY(180deg);
+      }
+
+      .front.red {
+        color: #c4123f;
+      }
+
+      .front svg {
+        width: 46%;
+        fill: currentColor;
+      }
+
+      .corner {
+        position: absolute;
+        top: 4%;
+        left: 7%;
+        font-size: calc(var(--height) / 9);
+        line-height: 1;
+      }
+
+      .corner:last-child {
+        inset: auto 7% 4% auto;
+        rotate: 180deg;
+      }
+
+      .card:focus-visible {
+        outline: 3px solid #8fdcff;
+        outline-offset: 14px;
+        border-radius: 18px;
       }
 
       @keyframes spin {
-        0% {
+        from {
           --rotate: 0deg;
         }
-        100% {
+        to {
           --rotate: 360deg;
         }
       }
 
-      a {
-        color: #212534;
-        text-decoration: none;
-        font-family: sans-serif;
-        font-weight: bold;
-        margin-top: 2rem;
+      @media (prefers-reduced-motion: reduce) {
+        .card {
+          animation: none;
+          transition: none;
+        }
+        .turner {
+          transition-duration: 0.01s;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="card">Magic Card</div>
+    <button class="card" type="button" aria-label="Magic Card. Press to draw a card.">
+      <span class="glow"></span>
+      <span class="turner">
+        <span class="face back">Pick Me</span>
+        <span class="face front" aria-hidden="true"></span>
+      </span>
+    </button>
 
-    <a href="https://mythrillfiction.com/" target="_blank">Mythrill</a>
+    <script>
+      const card = document.querySelector(".card")
+      const turner = document.querySelector(".turner")
+      const front = document.querySelector(".front")
+      const still = matchMedia("(prefers-reduced-motion: reduce)")
 
-    <script></script>
+      const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
+      const SUITS = {
+        Hearts: "M50 90C18 66 6 48 6 31 6 17 16 8 28 8c10 0 18 6 22 15C54 14 62 8 72 8c12 0 22 9 22 23 0 17-12 35-44 59Z",
+        Diamonds: "M50 4 86 50 50 96 14 50Z",
+        Spades: "M50 6C76 30 94 42 94 60c0 13-10 21-21 21-7 0-14-3-18-9 1 10 4 17 11 22H34c7-5 10-12 11-22-4 6-11 9-18 9C16 81 6 73 6 60 6 42 24 30 50 6Z",
+        Clubs: "M50 6a21 21 0 0 1 18 32 21 21 0 1 1-13 36c1 9 4 15 11 20H34c7-5 10-11 11-20a21 21 0 1 1-13-36A21 21 0 0 1 50 6Z",
+      }
+      const pick = (list) => list[Math.floor(Math.random() * list.length)]
+      let turns = 0
+
+      card.addEventListener("click", () => {
+        turns++
+        if (turns % 2) {
+          const suit = pick(Object.keys(SUITS))
+          const rank = pick(RANKS)
+          front.classList.toggle("red", suit === "Hearts" || suit === "Diamonds")
+          front.innerHTML = `<span class="corner">${rank}</span><svg viewBox="0 0 100 100"><path d="${SUITS[suit]}"/></svg><span class="corner">${rank}</span>`
+          card.ariaLabel = `You drew the ${{ A: "ace", J: "jack", Q: "queen", K: "king" }[rank] ?? rank} of ${suit.toLowerCase()}. Press to put it back.`
+        } else card.ariaLabel = "Magic Card. Press to draw a card."
+        turner.style.transform = `rotateY(${turns * 180}deg)`
+      })
+
+      // The card leans towards the pointer
+      addEventListener("pointermove", (event) => {
+        if (still.matches || event.pointerType === "touch") return
+        card.style.setProperty("--tilt-y", `${(event.clientX / innerWidth - 0.5) * 34}deg`)
+        card.style.setProperty("--tilt-x", `${(0.5 - event.clientY / innerHeight) * 26}deg`)
+      })
+      document.documentElement.addEventListener("pointerleave", () => {
+        card.style.removeProperty("--tilt-x")
+        card.style.removeProperty("--tilt-y")
+      })
+    </script>
   </body>
 </html>

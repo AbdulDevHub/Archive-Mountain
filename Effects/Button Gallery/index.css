@@ -1,355 +1,156 @@
-html,
-body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--body-bg);
-  font-family: var(--font-family);
-}
-
 :root {
-  --font-family: "Karla", sans-serif;
-  --body-bg: #1e1f25;
-  --btn-bg: #000;
-  --btn-color: #cbcbcb;
-  --btn-color-hover: #fff;
-  --grad-color1: #eeaf61;
-  --grad-color2: #fb9062;
-  --grad-color3: #ee5d6c;
-  --grad-color4: #ce4993;
-  --grad-color5: #6a0d83;
+  --ink: oklch(0.22 0.03 280);
+  --out: cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
-.gallery-container {
-  padding: 3em 2em;
-  min-height: 100vh;
-}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--ink); color: var(--ink); font: 500 1rem/1.3 "Bricolage Grotesque", system-ui, sans-serif; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.gallery-title {
-  text-align: center;
-  color: var(--btn-color-hover);
-  font-size: 2.5em;
-  margin-bottom: 1.5em;
-  letter-spacing: 0.05em;
-}
+main { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(190px, 1fr); min-height: 100%; }
 
-.button-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 3em;
-  max-width: 1400px;
-  margin: 0 auto;
-}
+section { position: relative; display: grid; place-items: center; overflow: hidden; padding: 24px 16px 48px; background: var(--tile); }
+h2 { position: absolute; left: 20px; bottom: 16px; margin: 0; color: var(--name, var(--ink)); font-size: 1rem; font-weight: 500; }
 
-.button-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1em;
-}
-
-.button-label {
-  color: var(--btn-color);
-  font-size: 0.9em;
-  letter-spacing: 0.1em;
-  text-align: center;
-}
-
-.button {
-  border: none;
-  background: var(--btn-bg);
-  color: var(--btn-color);
-  padding: 1em 1.5em;
-  font-family: inherit;
-  letter-spacing: 0.1em;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-/* Original Gradient Border Button */
-.button-border {
-  background: linear-gradient(
-    115deg,
-    #eeaf61,
-    #fb9062,
-    #ee5d6c,
-    #ce4993,
-    #6a0d83
-  );
-  padding: 2px;
-}
-
-.button-border:hover {
-  background: linear-gradient(
-    230deg,
-    #eeaf61,
-    #fb9062,
-    #ee5d6c,
-    #ce4993,
-    #6a0d83
-  );
-}
-
-.button-border:hover .button {
-  color: var(--btn-color-hover);
-  padding: 1.1em 1.6em;
-}
-
-/* Neon Glow Button */
-.neon-button {
-  background: transparent;
-  border: 2px solid #00ffff;
-  color: #00ffff;
-  text-shadow: 0 0 5px #00ffff;
-  box-shadow: 0 0 10px #00ffff;
-  transition: all 0.3s ease;
-}
-
-.neon-button:hover {
-  background: #00ffff;
-  color: #000;
-  text-shadow: none;
-  box-shadow:
-    0 0 20px #00ffff,
-    0 0 40px #00ffff,
-    0 0 60px #00ffff;
-}
-
-/* 3D Push Button */
-.push-button {
-  background: linear-gradient(145deg, #ff6b6b, #ee5a6f);
-  color: white;
-  border: none;
-  box-shadow:
-    0 8px 0 #c92a49,
-    0 10px 20px rgba(0, 0, 0, 0.3);
-  transform: translateY(0);
-  transition: all 0.1s ease;
-}
-
-.push-button:hover {
-  transform: translateY(4px);
-  box-shadow:
-    0 4px 0 #c92a49,
-    0 6px 15px rgba(0, 0, 0, 0.3);
-}
-
-.push-button:active {
-  transform: translateY(8px);
-  box-shadow:
-    0 0 0 #c92a49,
-    0 2px 10px rgba(0, 0, 0, 0.3);
-}
-
-/* Liquid Fill Button */
-.liquid-button {
-  background: transparent;
-  border: 2px solid #4ecdc4;
-  color: #4ecdc4;
+button {
   position: relative;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.liquid-button span {
-  position: relative;
-  z-index: 2;
-}
-
-.liquid-button::before {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 0;
-  background: #4ecdc4;
-  transition: height 0.4s ease;
-  z-index: 1;
-}
-
-.liquid-button:hover {
-  color: #000;
-}
-
-.liquid-button:hover::before {
-  height: 100%;
-}
-
-/* Glitch Button */
-.glitch-button {
-  background: #8b00ff;
-  color: white;
-  position: relative;
-  font-weight: 800;
-}
-
-.glitch-button::before,
-.glitch-button::after {
-  content: attr(data-text);
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-}
-
-.glitch-button:hover::before {
-  animation: glitch1 0.3s infinite;
-  color: #00ffff;
-  opacity: 0.8;
-}
-
-.glitch-button:hover::after {
-  animation: glitch2 0.3s infinite;
-  color: #ff00ff;
-  opacity: 0.8;
-}
-
-@keyframes glitch1 {
-  0%,
-  100% {
-    transform: translate(0);
-  }
-  33% {
-    transform: translate(-2px, 2px);
-  }
-  66% {
-    transform: translate(2px, -2px);
-  }
-}
-
-@keyframes glitch2 {
-  0%,
-  100% {
-    transform: translate(0);
-  }
-  33% {
-    transform: translate(2px, -2px);
-  }
-  66% {
-    transform: translate(-2px, 2px);
-  }
-}
-
-/* Shimmer Button */
-.shimmer-button {
-  background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #667eea 100%);
-  background-size: 200% auto;
-  color: white;
-  animation: shimmer 3s linear infinite;
-}
-
-.shimmer-button:hover {
-  animation: shimmer 1s linear infinite;
-}
-
-@keyframes shimmer {
-  to {
-    background-position: 200% center;
-  }
-}
-
-/* Pulse Border Button */
-.pulse-button {
-  background: #000;
-  color: #fff;
-  border: 2px solid #ff6b6b;
-  animation: pulse 2s infinite;
-}
-
-.pulse-button:hover {
-  animation: pulse 0.5s infinite;
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7);
-  }
-  50% {
-    box-shadow: 0 0 0 15px rgba(255, 107, 107, 0);
-  }
-}
-
-/* Flip Button */
-.flip-button {
-  position: relative;
-  width: 200px;
+  min-width: 168px;
   height: 60px;
-  perspective: 1000px;
+  padding: 0 28px;
+  border: 0;
+  color: var(--ink);
+  font: 700 1.125rem/1 "Bricolage Grotesque", system-ui, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
 }
+button:focus-visible { outline: 3px solid var(--name, var(--ink)); outline-offset: 6px; }
+button span { position: relative; }
 
-.flip-front,
-.flip-back {
+/* Keycap: a plastic key that travels down into its base */
+.key { padding: 0; border-radius: 14px; background: oklch(0.62 0.13 75); box-shadow: 0 14px 18px -6px oklch(0.45 0.12 75 / 0.6); }
+.key span {
   position: absolute;
-  width: 100%;
-  height: 100%;
-  backface-visibility: hidden;
-  transition: transform 0.6s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  inset: -10px 5px 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(oklch(0.99 0.01 90), oklch(0.93 0.03 90));
+  box-shadow: inset 0 -3px 0 oklch(0.85 0.05 90), 0 6px 0 oklch(0.76 0.08 85);
+  transition: transform 0.12s var(--out), box-shadow 0.12s var(--out);
 }
+.key:active span, .key.down span { transform: translateY(8px); box-shadow: inset 0 -1px 0 oklch(0.85 0.05 90), 0 0 0 oklch(0.76 0.08 85); }
 
-.flip-front {
-  background: #f093fb;
-  color: white;
-  z-index: 2;
-}
+/* Magnetic: leans towards the pointer, the label a little further */
+.magnet { border-radius: 30px; background: oklch(0.88 0.19 125); translate: var(--mx, 0) var(--my, 0); transition: translate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.magnet span { display: block; translate: calc(var(--mx, 0px) * 0.45) calc(var(--my, 0px) * 0.45); transition: inherit; }
+.magnet.near, .magnet.near span { transition-duration: 0.12s; transition-timing-function: ease-out; }
+.magnet:active { scale: 0.95; }
 
-.flip-back {
-  background: #4facfe;
-  color: white;
-  transform: rotateY(180deg);
-}
-
-.flip-button:hover .flip-front {
-  transform: rotateY(180deg);
-}
-
-.flip-button:hover .flip-back {
-  transform: rotateY(360deg);
-}
-
-/* Slide Button */
-.slide-button {
-  background: transparent;
-  border: 2px solid #f39c12;
-  color: #f39c12;
-  position: relative;
-  overflow: hidden;
-}
-
-.slide-button span {
-  position: relative;
-  z-index: 2;
-  transition: transform 0.3s ease;
-  display: inline-block;
-}
-
-.slide-button::before {
+/* Ink: fills from the exact spot the pointer came in */
+.ink { overflow: hidden; border: 2.5px solid var(--ink); background: transparent; transition: color 0.25s; }
+.ink::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: #f39c12;
-  transition: left 0.3s ease;
+  left: var(--ix, 50%);
+  top: var(--iy, 50%);
+  width: 440px;
+  height: 440px;
+  margin: -220px;
+  border-radius: 50%;
+  background: oklch(0.45 0.16 255);
+  scale: 0;
+  transition: scale 0.55s var(--out);
+}
+.ink.wet, .ink:focus-visible { color: #fff; }
+.ink.wet::before, .ink:focus-visible::before { scale: 1; }
+
+/* Hold: only a full press counts */
+.hold { min-width: 196px; overflow: hidden; border-radius: 12px; background: oklch(0.97 0.02 15); transition: scale 0.2s var(--out); }
+.hold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: oklch(0.52 0.2 22);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.3s ease-out;
+}
+.hold::after { content: attr(data-label); position: absolute; inset: 0; display: grid; place-items: center; color: #fff; clip-path: inset(0 100% 0 0); transition: clip-path 0.3s ease-out; }
+.hold.pressed { scale: 0.96; }
+.hold.pressed::before, .hold.pressed::after { clip-path: inset(0); transition: clip-path 1.1s linear; }
+.hold.done::before, .hold.done::after { clip-path: inset(0); transition: none; }
+
+/* Send: the plane leaves, and the word changes */
+.send { display: flex; gap: 12px; align-items: center; justify-content: center; border-radius: 14px; background: #fff; color: oklch(0.4 0.14 250); }
+.send svg { width: 24px; fill: currentColor; transition: transform 0.3s var(--out); }
+.send:hover svg { transform: translate(3px, -3px) rotate(6deg); }
+.send.away svg { animation: fly 1.5s both; }
+@keyframes fly {
+  15% { transform: translate(-8px, 6px) rotate(-6deg); }
+  45% { transform: translate(190px, -120px) rotate(14deg); opacity: 1; }
+  46% { transform: translate(190px, -120px); opacity: 0; }
+  47% { transform: translate(-24px, 16px) scale(0.6); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: none; }
 }
 
-.slide-button:hover {
-  color: #000;
+/* Progress: the button becomes its own progress ring */
+.load { width: 176px; min-width: 0; padding: 0; border-radius: 30px; background: oklch(0.92 0.1 150); transition: width 0.4s var(--out), background 0.3s; }
+.load span { transition: opacity 0.15s; }
+.load svg { position: absolute; inset: 0; margin: auto; width: 60px; opacity: 0; fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.load .track { stroke: oklch(0.55 0.09 155); }
+.load .ring, .load .tick { stroke: oklch(0.92 0.1 150); stroke-dasharray: 100; stroke-dashoffset: 100; }
+.load .ring { transform: rotate(-90deg); transform-origin: center; }
+.load.busy, .load.done { width: 60px; background: transparent; }
+.load:is(.busy, .done) span { opacity: 0; }
+.load:is(.busy, .done) svg { opacity: 1; transition: opacity 0.2s 0.2s; }
+.load.busy .ring { stroke-dashoffset: 0; transition: stroke-dashoffset 1.7s 0.3s cubic-bezier(0.5, 0, 0.3, 1); }
+.load.done .ring { stroke-dashoffset: 0; }
+.load.done .tick { stroke-dashoffset: 0; transition: stroke-dashoffset 0.35s ease-out; }
+
+/* Roll: every letter turns over, one after the other */
+.roll { border-radius: 8px; background: var(--ink); color: oklch(0.97 0.03 60); }
+.roll i { display: inline-block; height: 1.2em; overflow: hidden; font-style: normal; line-height: 1.2; white-space: pre; vertical-align: middle; }
+.roll b { display: block; font-weight: inherit; transition: translate 0.45s var(--out) calc(var(--n) * 28ms); }
+.roll b + b { color: oklch(0.8 0.17 60); }
+.roll.on b { translate: 0 -100%; }
+@media (hover: hover) { .roll:is(:hover, :focus-visible) b { translate: 0 -100%; } }
+
+/* Beam: a spark runs around the edge */
+@property --turn { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.beam { border-radius: 30px; background: oklch(0.27 0.04 265); color: #fff; box-shadow: inset 0 0 0 1.5px oklch(0.42 0.05 265); }
+.beam::before, .beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--turn), transparent 62%, oklch(0.75 0.17 210), oklch(0.96 0.08 195) 97%, transparent);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: run 2.6s linear infinite;
+}
+.beam::after { padding: 5px; filter: blur(9px); }
+.beam:hover::before, .beam:hover::after, .beam:active::before { animation-duration: 0.9s; }
+@keyframes run { to { --turn: 360deg; } }
+
+/* Confetti */
+.party { border-radius: 16px; background: oklch(0.42 0.19 345); color: #fff; box-shadow: 0 5px 0 oklch(0.3 0.14 345); transition: translate 0.1s, box-shadow 0.1s; }
+.party:active { translate: 0 5px; box-shadow: 0 0 0 oklch(0.3 0.14 345); }
+.bit { position: absolute; left: 50%; top: 50%; width: 10px; height: 14px; pointer-events: none; }
+
+@media (max-width: 700px) {
+  main { grid-template-columns: 1fr 1fr; }
+  section:last-child { grid-column: 1 / -1; }
+  section { padding-inline: 8px; }
+  button { min-width: 140px; padding: 0 16px; font-size: 1rem; }
+  .hold { min-width: 156px; }
+  .load { width: 140px; min-width: 0; }
+  h2 { left: 14px; }
 }
 
-.slide-button:hover::before {
-  left: 0;
-}
-
-.slide-button:hover span {
-  transform: translateX(5px);
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0.01s !important; animation: none !important; }
+  .hold.pressed::before, .hold.pressed::after { transition-duration: 1.1s !important; }
 }

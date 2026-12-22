@@ -1,0 +1,81 @@
+:root {
+  --at: 50%; /* where the split crosses the middle of the screen */
+  --lean: 22vh; /* how far the top leans right and the bottom leans left */
+  --amber: oklch(0.8 0.17 72);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+
+#split {
+  position: relative;
+  height: 100%;
+  min-height: 420px;
+  overflow: hidden;
+  font: 500 1.0625rem/1.5 Barlow, system-ui, sans-serif;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.side { position: absolute; inset: 0; }
+.dark { background: oklch(0.22 0.008 260); color: oklch(0.95 0.005 260); }
+.light {
+  background: oklch(0.94 0.005 260);
+  color: oklch(0.22 0.008 260);
+  clip-path: polygon(0 0, calc(var(--at) + var(--lean)) 0, calc(var(--at) - var(--lean)) 100%, 0 100%);
+}
+
+.side img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: auto;
+  height: min(74vh, 52vw);
+  aspect-ratio: 737 / 955;
+  transform: translate(-50%, -50%);
+}
+
+.words { position: absolute; top: 50%; width: 24%; transform: translateY(-50%); }
+.light .words { left: 5%; }
+.dark .words { right: 5%; }
+
+h2 { margin: 0 0 12px; font: 800 clamp(2.75rem, 7.4vw, 7rem)/0.97 "Big Shoulders", Impact, sans-serif; text-wrap: balance; }
+.dark h2 { color: var(--amber); }
+p { max-width: 26ch; margin: 0; text-wrap: pretty; }
+
+.line {
+  position: absolute;
+  inset: 0;
+  background: var(--amber);
+  clip-path: polygon(
+    calc(var(--at) + var(--lean) - 2.5px) 0, calc(var(--at) + var(--lean) + 2.5px) 0,
+    calc(var(--at) - var(--lean) + 2.5px) 100%, calc(var(--at) - var(--lean) - 2.5px) 100%);
+  pointer-events: none;
+}
+
+.grip {
+  position: absolute;
+  top: 50%;
+  left: var(--at);
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: -28px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: oklch(0.22 0.008 260);
+  box-shadow: 0 6px 18px oklch(0.15 0.02 260 / 0.35);
+}
+.grip svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.grip:focus-visible { outline: 4px solid oklch(0.6 0.2 255); outline-offset: 4px; }
+
+/* On a phone the words sit above and below the tower */
+@media (max-width: 700px) {
+  :root { --lean: 7vh; }
+  .side img { height: min(50vh, 100vw); }
+  .words { top: 24px; width: auto; max-width: 43%; transform: none; }
+  .dark .words { top: auto; bottom: 24px; text-align: right; }
+  .dark p { margin-left: auto; }
+}
