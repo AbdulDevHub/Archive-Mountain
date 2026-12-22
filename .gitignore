@@ -8,7 +8,6 @@ coverage/
 _site/
 .build-logs/
 Gallery/dist/
-AI/AI Toolkit/apps/
 
 # Framework build output
 dist/

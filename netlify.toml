@@ -1,5 +1,5 @@
 # build.sh builds every gallery project, then copies only those into _site/
-# (the 3D gallery at its root). Functions in netlify/functions are served at /api/<name>.
+# (the 3D gallery at its root).
 [build]
   publish = "_site"
   command = "bash build.sh"

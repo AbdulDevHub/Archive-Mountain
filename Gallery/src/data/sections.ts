@@ -48,7 +48,7 @@ export const SECTIONS: readonly Section[] = [
   {
     id: "apps",
     label: "App Valley",
-    tagline: "Full-stack shops, AI tools and API-driven apps",
+    tagline: "Full-stack shops and API-driven apps",
     accent: "#2f6fe0",
     grass: "#8cc47e",
     angle: FRONT + step * 2,

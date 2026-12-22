@@ -23,13 +23,13 @@
     "image": "Websites/DupeHunt/Screenshot.png"
   },
   {
-    "name": "Link To Google Bookmarks",
+    "name": "Links To Bookmarks",
     "category": "tools",
-    "description": "Generates a bookmarks HTML file from a list of links for Google import",
+    "description": "Turns a pasted list of links into a bookmarks file that any browser can import",
     "tags": [
-      "Bootstrap",
       "JavaScript",
-      "jQuery"
+      "CSS",
+      "HTML"
     ],
     "href": "Websites/Link To Google Bookmarks Generator/index.html",
     "image": "Websites/Link To Google Bookmarks Generator/Screenshot.png"
@@ -74,10 +74,10 @@
   {
     "name": "File Redownloader",
     "category": "tools",
-    "description": "Batch re-downloads files from a list of URLs in the browser",
+    "description": "Saves a fresh copy of any file you drop in, which resets its creation date",
     "tags": [
       "JavaScript",
-      "Fetch API",
+      "File API",
       "CSS"
     ],
     "href": "Websites/File Redownloader/index.html",
@@ -106,6 +106,18 @@
     ],
     "href": "Websites/Mock Email Generator/mock-email-generator.html",
     "image": "Websites/Mock Email Generator/Screenshot.png"
+  },
+  {
+    "name": "Pastel",
+    "category": "tools",
+    "description": "Makes random pastel gradients and copies their colour codes, forked from Anthony Tedja's Pastel",
+    "tags": [
+      "JavaScript",
+      "CSS",
+      "Bootstrap"
+    ],
+    "href": "Websites/Pastel/index.html",
+    "image": "Websites/Pastel/Screenshot.png"
   },
   {
     "name": "Effects Playground",
@@ -159,31 +171,6 @@
     "image": "Designs/Black Hole/Screenshot.png"
   },
   {
-    "name": "Techno Explosion",
-    "category": "design",
-    "description": "Multi-page animated portfolio with page transitions and testimonial sliders",
-    "tags": [
-      "Next.js",
-      "Framer Motion",
-      "Swiper",
-      "Tailwind CSS"
-    ],
-    "href": "/projects/techno-explosion/",
-    "image": "Designs/Techno Explosion/Screenshot.png"
-  },
-  {
-    "name": "Fancy Green",
-    "category": "design",
-    "description": "Green one-page portfolio with scroll animations, counters and a project carousel",
-    "tags": [
-      "React",
-      "Vite",
-      "AOS"
-    ],
-    "href": "/projects/fancy-green/",
-    "image": "Designs/Fancy Green/Screenshot.png"
-  },
-  {
     "name": "3D Solar Portfolio",
     "category": "design",
     "description": "Scroll-driven portfolio template orbiting a Three.js solar system",
@@ -207,18 +194,6 @@
     "image": "Designs/Pay Card Component/demo.gif"
   },
   {
-    "name": "Pastel",
-    "category": "design",
-    "description": "Soft-colored Bootstrap portfolio template with responsive sections",
-    "tags": [
-      "Bootstrap",
-      "HTML",
-      "CSS"
-    ],
-    "href": "Websites/Pastel/index.html",
-    "image": "Websites/Pastel/Screenshot.png"
-  },
-  {
     "name": "Console Wars",
     "category": "design",
     "description": "Interactive museum-style exhibit on the Nintendo, Sega, Sony and Microsoft console wars from 1989 to 2005",
@@ -229,19 +204,6 @@
     ],
     "href": "University/Console-Wars/index.html",
     "image": "University/Console-Wars/Screenshot.png"
-  },
-  {
-    "name": "AI Toolkit",
-    "category": "apps",
-    "description": "Seven AI tools in one site: translator, ReAct agent, RAG movie chat, vision, stock reports, image studio and face emotions",
-    "tags": [
-      "LLM",
-      "Transformers.js",
-      "TypeScript",
-      "Netlify Functions"
-    ],
-    "href": "/projects/ai-toolkit/",
-    "image": "AI/AI Toolkit/Screenshot.png"
   },
   {
     "name": "CaseCobra",

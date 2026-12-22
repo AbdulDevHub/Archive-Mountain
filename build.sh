@@ -32,13 +32,10 @@ install_and_build() {
 # public paths ("/images/x.png") left in the code.
 # slug|folder|output dir|extra build args
 APPS=(
-  "ai-toolkit|AI/AI Toolkit|apps|"
   "anime-vault|Web Apps/Anime Vault|out|"
   "apple-homepage|Designs/Apple Homepage|dist|"
   "gsap-drinks|Designs/GSAP Drinks|dist|"
   "black-hole|Designs/Black Hole|out|"
-  "techno-explosion|Designs/Techno Explosion|out|"
-  "fancy-green|Designs/Fancy Green|dist|"
   "3d-solar-portfolio|Designs/3D Solar Portfolio|dist|"
   "pay-card|Designs/Pay Card Component|build|"
   "sky-diving-parallax-cat|Effects/Sky Diving Parallax Cat|dist|"
