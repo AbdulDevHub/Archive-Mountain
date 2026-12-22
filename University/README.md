@@ -379,7 +379,6 @@ Contains reference materials used throughout coursework:
 
 - **JAVA OOP 101.txt** — Java object-oriented programming reference
 - **Assembly References/**
-  - **Textbook.pdf** — *Computer Organization and Design: RISC-V Edition (Second Edition)*
   - **opcodes.pdf** — RISC-V instruction set reference and opcode formats
 
 ---

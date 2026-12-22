@@ -11,7 +11,6 @@ One monorepo holding every project, merged from seven repos with full history (W
 
 ## Tech stack
 - `Gallery/`: TypeScript, Vite 8, Three.js, camera-controls, postprocessing, simplex-noise, Vitest. Uses npm.
-- `AI/AI Toolkit/`: one Vite + TS multi-page site (hub + 7 tools) with Netlify functions in the root `netlify/functions/`. Rules are in `AI/AI Toolkit/AGENTS.md`.
 - `Effects/Playground/`: static page that loads each effect's own folder in an iframe; the list is `Effects/Playground/effects.json`.
 - `Designs/Apple Homepage/`: React 19 + React Three Fiber; Mac and iPhone pages switch on `#mac` / `#iphone`.
 - `AI/Chess Whisperer/`: PyTorch group project (CSC413) imported from the team's repo, plus the owner's browser demo in `demo/`. Its `AGENTS.md` and `context/` are gitignored and must stay private (they include the team's chat).
@@ -27,7 +26,7 @@ One monorepo holding every project, merged from seven repos with full history (W
 - `Gallery/projects.json` is the single source for the gallery. Each entry needs `name`, `category` (`tools|design|apps|games`), `description` (one line, no trailing period), 1–4 `tags`, `href` and `image` (repo-relative, `/projects/<slug>/`, or a full URL). `Gallery/tests/data.test.ts` validates it. Valleys live only in `Gallery/src/data/sections.ts`.
 - What gets deployed = the folder holding each static `href`, each `image`, every folder listed in `Effects/Playground/effects.json`, and the `APPS` outputs in `build.sh` (copied to `_site/projects/<slug>/`). Nothing else in the repo is published.
 - Adding a framework app: make its config read `BASE_PATH` (Vite `base`, Next `basePath` + `output: "export"`, Vue CLI `publicPath`, SvelteKit `paths.base`; CRA reads `PUBLIC_URL`), add a row to `APPS` in `build.sh`, and link it as `/projects/<slug>/`. `Gallery/tools/relocate.mjs` rewrites leftover root-absolute public paths after the build.
-- Adding an effect: give it its own folder under `Effects/` with an `index.html`, then add it to `Effects/Playground/effects.json`.
+- Adding an effect: give it its own folder under `Effects/` with an `index.html`, then add it to `Effects/Playground/effects.json` and run `uv run --with pillow Effects/Playground/tools/make-thumbs.py` (the picture strip needs `thumbs/<slug>.webp`).
 - The gallery is the site root (Vite `base: "/"`, `Gallery/public/` holds `brand/` and `robots.txt`). Gallery links are site-absolute (`toSiteUrl()` in `Gallery/src/data/projects.ts`).
 - Gallery terrain maths are pure functions in `Gallery/src/world/terrain.ts`. Landmarks, trees, the camera and picking all use `heightAt()`; never sample the mesh.
 - The gallery must work at 390px wide with no horizontal scroll, respect reduced motion, and keep the no-WebGL directory (`?no3d`) working.
@@ -37,7 +36,7 @@ One monorepo holding every project, merged from seven repos with full history (W
 ## Boundaries
 - Keep history: move files with `git mv`; never rewrite pushed history (other contributors' commits and the contribution graph depend on it).
   Owner-approved exception on 2026-12-21: history was rewritten once to remove private ID numbers. Don't merge or push clones or branches from before that date.
-- Build outputs (`_site/`, `Gallery/dist/`, `AI/AI Toolkit/apps/`, apps' `dist/`/`out/`/`build/`, `.build-logs/`) are generated. Don't commit them.
+- Build outputs (`_site/`, `Gallery/dist/`, apps' `dist/`/`out/`/`build/`, `.build-logs/`) are generated. Don't commit them.
 - Don't commit `.env` files; several sub-projects have local ones.
 - Never publish student numbers or UTORids (the owner's or a teammate's). Check text and PDFs when adding coursework.
 - Cleared by the owner to publish (don't ask again): the reason given for abstract human figures in the `Websites/Xianxia Ascension` notes.
@@ -45,6 +44,7 @@ One monorepo holding every project, merged from seven repos with full history (W
 
 ## More
 - `README.md`: overview and folder map.
+- `Designs/Inspiration/README.md`: design notes kept from deleted templates; read it for ideas before a new design.
 - `Gallery/README.md`: gallery features and architecture.
 - `context/`: `PROGRESS_TRACKER.md` (status, next steps, session log), `ARCHITECTURE.md` (deploy layout and gallery data flow), `UI_TOKENS.md` (gallery colours and type).
-- Nested `AGENTS.md`: `AI/AI Toolkit/`, `Automation/`, `Chrome Extensions/Midnight Chronicles/`, `Websites/Xianxia Ascension/`.
+- Nested `AGENTS.md`: `Automation/`, `Chrome Extensions/Midnight Chronicles/`, `Websites/Xianxia Ascension/`.

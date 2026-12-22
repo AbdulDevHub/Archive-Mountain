@@ -15,9 +15,9 @@ The front page is a **low-poly 3D island** built with TypeScript and Three.js. I
 
 | Valley | What's there |
 | --- | --- |
-| **Tools Valley** | Browser tools that do one job well: a bulk file renamer, a duplicate finder, an on-device story narrator, a Gitmoji matcher, QR codes and more |
+| **Tools Valley** | Browser tools that do one job well: a bulk file renamer, a duplicate finder, an on-device story narrator, a Gitmoji matcher, a links-to-bookmarks converter, QR codes and more |
 | **Design Valley** | The Effects Playground (26 effects in one site), the Apple homepage, landing pages, portfolios and the Console Wars exhibit |
-| **App Valley** | The AI Toolkit (seven AI tools in one site), two full-stack shops, an anime catalogue and a Pokédex |
+| **App Valley** | Two full-stack shops, an anime catalogue and a Pokédex |
 | **Game Valley** | UNO, War and a Flappy-style arcade game |
 
 The gallery reads its list from [`Gallery/projects.json`](./Gallery/projects.json). See [Gallery/README.md](./Gallery/README.md) for how the island is built.
@@ -47,10 +47,10 @@ Folders are grouped by kind of project. Everything else that isn't in the galler
 | [`Designs/`](./Designs) | Landing pages, portfolios and UI experiments, including the [Apple Homepage](./Designs/Apple%20Homepage) |
 | [`Effects/`](./Effects) | The [Effects Playground](./Effects/Playground) plus one self-contained folder per effect, ready to copy into another site |
 | [`Web Apps/`](./Web%20Apps) | Framework apps: [Case-Cobra](./Web%20Apps/Case-Cobra), [Modern-AliExpress](./Web%20Apps/Modern-AliExpress), CareerFlow, Digital Hippo, Anime Vault and more |
-| [`AI/`](./AI) | The [AI Toolkit](./AI/AI%20Toolkit) and AI experiments (RAG, LangChain, an MCP server, a Vercel AI chat), plus [Chess Whisperer](./AI/Chess%20Whisperer), a team project that predicts human chess moves |
+| [`AI/`](./AI) | AI experiments (RAG, LangChain, an MCP server, a Vercel AI chat), plus [Chess Whisperer](./AI/Chess%20Whisperer), a team project that predicts human chess moves |
 | [`Desktop Apps/`](./Desktop%20Apps) | Electron apps: an image resizer and a screen recorder |
 | [`Chrome Extensions/`](./Chrome%20Extensions) | Gallery Bookmark Viewer and [Midnight Chronicles](./Chrome%20Extensions/Midnight%20Chronicles), plus links to the extensions that have their own repos |
-| [`Backend/`](./Backend) | FastAPI, NestJS, Hono and Redis projects, and Puppeteer scrapers |
+| [`Backend/`](./Backend) | NestJS, Hono and Redis projects, and Puppeteer scrapers |
 | [`Experiments/`](./Experiments) | Tooling and workflow practice: Bun, BullMQ, OpenTelemetry, GitHub Actions, webhooks and more |
 | [`Mobile/`](./Mobile) | Android (Kotlin, Jetpack Compose) codelabs and Recurrly, an Expo app |
 | [`Automation/`](./Automation) | Python scripts, Tampermonkey userscripts and GitHub label automation |
