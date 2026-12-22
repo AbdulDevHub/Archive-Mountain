@@ -14,6 +14,8 @@ import { canOpenFolders, findBadName, findClash, openFolder, renameAll, RenameEr
 import type { FileItem, SortMode, SortDirection } from "./types.ts"
 import "./App.css"
 
+const marksDownloads = /Windows/.test(navigator.userAgent) && !["localhost", "127.0.0.1"].includes(location.hostname)
+
 function App() {
   const [files, setFiles] = useState<FileItem[]>([])
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -658,6 +660,13 @@ function App() {
     a.download = name
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    // Windows marks a ZIP from the internet, then gives every file it extracts from it today's date
+    if (!freshDates && marksDownloads) {
+      setNotice({
+        text: "To keep the dates: right-click the ZIP, choose Properties, tick Unblock and press OK. Then extract it.",
+        isError: false,
+      })
+    }
   }, [files, selectedIds, freshDates])
 
   // ── Render ───────────────────────────────────────────────────────────────
@@ -908,10 +917,26 @@ function App() {
                   </button>
                 </div>
 
-                <label className="fresh-dates" title="Off keeps each file's modified date">
-                  <input type="checkbox" checked={freshDates} onChange={(e) => setFreshDates(e.target.checked)} />
-                  Set Dates To Now
-                </label>
+                <div className="dates-choice" role="radiogroup" aria-label="Dates of downloaded files">
+                  <span aria-hidden="true">Dates</span>
+                  <div className="rename-tabs">
+                    {[false, true].map((fresh) => (
+                      <button
+                        key={String(fresh)}
+                        role="radio"
+                        aria-checked={freshDates === fresh}
+                        className={`rename-tab ${freshDates === fresh ? "active" : ""}`}
+                        onClick={() => {
+                          setFreshDates(fresh)
+                          setNotice(null)
+                        }}
+                        title={fresh ? "Every downloaded file gets today's date" : "Every downloaded file keeps its own date"}
+                      >
+                        {fresh ? "Set To Now" : "Keep"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
                 {files.some((f) => f.handle) && (
                   <button
@@ -947,8 +972,8 @@ function App() {
           <h3>No Files Yet</h3>
           <p>Select files or a folder to get started. Nothing leaves your computer.</p>
           <p className="empty-note">
-            Downloaded files always get today's created date.
-            {canOpenFolders ? " To keep the original date, choose Rename In My Folder." : " Chrome and Edge can rename files in place instead, which keeps it."}
+            Renamed files keep their dates. On Windows, unblock the ZIP before you extract it
+            {canOpenFolders ? ", or choose Rename In My Folder." : "."}
           </p>
         </div>
       )}

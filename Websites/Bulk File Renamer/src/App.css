@@ -851,20 +851,13 @@ input[type="file"] {
   line-height: 1.5;
 }
 
-.fresh-dates {
+.dates-choice {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 44px;
-  color: var(--text-primary);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
   white-space: nowrap;
-  cursor: pointer;
-}
-
-.fresh-dates input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
 }
 
 /* The action row needs its own line until the window is very wide */
@@ -894,5 +887,16 @@ input[type="file"] {
   .upload-buttons .btn {
     flex: 1 1 40%;
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .dates-choice,
+  .dates-choice .rename-tabs {
+    flex: 1;
+  }
+
+  .dates-choice .rename-tab {
+    flex: 1;
   }
 }
