@@ -5,49 +5,56 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Effects Playground · Archive Mountain</title>
     <meta name="description" content="Try 26 cursor, WebGL fluid, loader, hover and layout effects live, one click each. Every effect is a self-contained folder you can copy into your own site." />
+    <meta property="og:title" content="Effects Playground" />
+    <meta property="og:description" content="26 cursor, WebGL, loader, hover and layout effects to try live." />
+    <meta property="og:image" content="https://archive-mountain.netlify.app/Effects/Playground/Screenshot.png" />
     <link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="app">
-      <aside class="sidebar" aria-label="Effects">
-        <header class="sidebar__head">
-          <a class="back" href="/#design">← Archive Mountain</a>
-          <h1 class="title">Effects Playground</h1>
-          <p class="subtitle"><span id="count">26</span> effects, each one a folder you can reuse</p>
-          <label class="search">
-            <span class="visually-hidden">Filter effects</span>
-            <input id="filter" type="search" placeholder="Filter by name or tech…" autocomplete="off" />
-          </label>
-        </header>
-        <nav id="list" class="list"></nav>
-      </aside>
+    <header class="top">
+      <a class="back" href="/#design" aria-label="Back to Archive Mountain" title="Back to Archive Mountain">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </a>
+      <h1>Effects Playground</h1>
+      <label class="search">
+        <span class="visually-hidden">Search effects</span>
+        <input id="filter" type="search" placeholder="Search" autocomplete="off" />
+      </label>
+      <div class="chips" id="chips" role="group" aria-label="Kinds of effect"></div>
+    </header>
 
-      <main class="stage">
-        <div class="stage__bar">
-          <div class="stage__info">
-            <p class="stage__group" id="group"></p>
-            <h2 class="stage__name" id="name">Pick an effect</h2>
-            <p class="stage__desc" id="desc"></p>
-            <ul class="tags" id="tags"></ul>
-          </div>
-          <div class="stage__actions">
-            <button class="btn btn--icon" id="prev" type="button" aria-label="Previous effect" title="Previous (←)">‹</button>
-            <button class="btn btn--icon" id="next" type="button" aria-label="Next effect" title="Next (→)">›</button>
-            <button class="btn" id="reload" type="button" title="Restart the effect">Restart</button>
-            <a class="btn" id="open" href="#" target="_blank" rel="noopener">Full screen ↗</a>
-            <a class="btn" id="source" href="#" target="_blank" rel="noopener">Source ↗</a>
-          </div>
-        </div>
-        <div class="stage__frame">
-          <iframe id="frame" title="Effect preview" loading="lazy" allow="fullscreen; autoplay"></iframe>
-          <p class="stage__hint" id="hint">Move your mouse, hover, click or scroll inside the preview.</p>
-        </div>
-      </main>
-    </div>
+    <main class="stage">
+      <iframe id="frame" title="Effect preview" allow="fullscreen; autoplay"></iframe>
+      <img class="cover" id="cover" alt="" />
+    </main>
+
+    <section class="info" aria-label="Current effect">
+      <div class="text" aria-live="polite">
+        <h2 id="name">Loading Effects</h2>
+        <p id="desc"></p>
+      </div>
+      <div class="links">
+        <button class="btn" id="reload" type="button">Restart</button>
+        <a class="btn" id="open" href="#" target="_blank" rel="noopener">Full Screen</a>
+        <a class="btn" id="source" href="#" target="_blank" rel="noopener"><span class="wide">Source&nbsp;</span>Code</a>
+      </div>
+      <div class="steps">
+        <button class="step" id="prev" type="button" aria-label="Previous effect" title="Previous (left arrow)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <span id="place"></span>
+        <button class="step step--next" id="next" type="button" aria-label="Next effect" title="Next (right arrow)">
+          <span>Next</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+    </section>
+
+    <nav class="strip" id="list" aria-label="All effects"></nav>
     <script type="module" src="main.js"></script>
   </body>
 </html>

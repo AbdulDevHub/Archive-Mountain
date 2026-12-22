@@ -2,7 +2,7 @@
   {
     "name": "Grid Spotlight Effect",
     "slug": "grid-spotlight-effect",
-    "group": "Cursor & pointer",
+    "group": "Cursor & Pointer",
     "description": "Grid of cells lit up by a spotlight that follows the cursor",
     "tags": [
       "CSS",
@@ -13,7 +13,7 @@
   {
     "name": "Anthony V1 Website Effects",
     "slug": "anthony-v1-website-effects",
-    "group": "Cursor & pointer",
+    "group": "Cursor & Pointer",
     "description": "Custom cursor and mouse-follow effects recreated from a personal site",
     "tags": [
       "JavaScript",
@@ -24,7 +24,7 @@
   {
     "name": "Spotlight Effect",
     "slug": "spotlight-effect",
-    "group": "Cursor & pointer",
+    "group": "Cursor & Pointer",
     "description": "Mouse-tracking spotlight that reveals a background image",
     "tags": [
       "CSS",
@@ -35,7 +35,7 @@
   {
     "name": "Fire Cursor",
     "slug": "fire-cursor",
-    "group": "Cursor & pointer",
+    "group": "Cursor & Pointer",
     "description": "Cursor trail that emits fire-like particles as you move",
     "tags": [
       "JavaScript",
@@ -47,7 +47,7 @@
   {
     "name": "Magical Hover Effect",
     "slug": "magical-hover-effect",
-    "group": "Cursor & pointer",
+    "group": "Cursor & Pointer",
     "description": "Hover interaction that spawns glowing particles around elements",
     "tags": [
       "JavaScript",
@@ -58,7 +58,7 @@
   {
     "name": "Blue Techno Fluid",
     "slug": "blue-techno-fluid",
-    "group": "WebGL & canvas",
+    "group": "WebGL & Canvas",
     "description": "Blue WebGL fluid simulation that swirls with mouse movement",
     "tags": [
       "WebGL",
@@ -70,7 +70,7 @@
   {
     "name": "Fluid Flame Effect",
     "slug": "fluid-flame-effect",
-    "group": "WebGL & canvas",
+    "group": "WebGL & Canvas",
     "description": "Interactive WebGL fluid simulation rendered as flowing flames",
     "tags": [
       "WebGL",
@@ -82,7 +82,7 @@
   {
     "name": "Ink Fluid",
     "slug": "ink-fluid",
-    "group": "WebGL & canvas",
+    "group": "WebGL & Canvas",
     "description": "GPU-accelerated ink dispersion simulation that reacts to your cursor",
     "tags": [
       "WebGL",
@@ -94,7 +94,7 @@
   {
     "name": "Particles",
     "slug": "particles",
-    "group": "WebGL & canvas",
+    "group": "WebGL & Canvas",
     "description": "Interactive particle system drawn on an HTML canvas",
     "tags": [
       "Canvas",
@@ -105,7 +105,7 @@
   {
     "name": "Anime.js Sphere",
     "slug": "anime-js-sphere",
-    "group": "WebGL & canvas",
+    "group": "WebGL & Canvas",
     "description": "Rotating 3D sphere of points animated with Anime.js",
     "tags": [
       "Anime.js",
@@ -117,7 +117,7 @@
   {
     "name": "3D Image Transition",
     "slug": "3d-image-transition",
-    "group": "WebGL & canvas",
+    "group": "WebGL & Canvas",
     "description": "WebGL image transitions with 3D perspective driven by GSAP",
     "tags": [
       "Three.js",
@@ -185,7 +185,7 @@
   {
     "name": "Button Gallery",
     "slug": "button-gallery",
-    "group": "Hover, buttons & text",
+    "group": "Hover, Buttons & Text",
     "description": "Collection of creative button hover effects built in pure CSS",
     "tags": [
       "CSS",
@@ -196,7 +196,7 @@
   {
     "name": "Hover Shine Effect",
     "slug": "hover-shine-effect",
-    "group": "Hover, buttons & text",
+    "group": "Hover, Buttons & Text",
     "description": "Metallic shine sweeping across elements on hover",
     "tags": [
       "CSS",
@@ -207,7 +207,7 @@
   {
     "name": "Shine Animation",
     "slug": "shine-animation",
-    "group": "Hover, buttons & text",
+    "group": "Hover, Buttons & Text",
     "description": "Shine sweep animation across an image or button",
     "tags": [
       "CSS",
@@ -218,7 +218,7 @@
   {
     "name": "Navigation Bar",
     "slug": "navigation-bar",
-    "group": "Hover, buttons & text",
+    "group": "Hover, Buttons & Text",
     "description": "Animated navigation bar with hover indicator effects",
     "tags": [
       "CSS",
@@ -229,7 +229,7 @@
   {
     "name": "Jump And Slide",
     "slug": "jump-and-slide",
-    "group": "Hover, buttons & text",
+    "group": "Hover, Buttons & Text",
     "description": "Playful bouncing and sliding text animation",
     "tags": [
       "CSS",
@@ -240,7 +240,7 @@
   {
     "name": "Diamond Photo Gallery",
     "slug": "diamond-photo-gallery",
-    "group": "Layout & media",
+    "group": "Layout & Media",
     "description": "Photo gallery arranged in a diamond-shaped layout using CSS clip-path",
     "tags": [
       "CSS",
@@ -251,7 +251,7 @@
   {
     "name": "Split Screen Slider",
     "slug": "split-screen-slider",
-    "group": "Layout & media",
+    "group": "Layout & Media",
     "description": "Two-panel split screen slider that expands on hover",
     "tags": [
       "CSS",
@@ -262,7 +262,7 @@
   {
     "name": "Touch Slider",
     "slug": "touch-slider",
-    "group": "Layout & media",
+    "group": "Layout & Media",
     "description": "Vanilla JavaScript image slider with touch and drag support",
     "tags": [
       "JavaScript",
@@ -274,7 +274,7 @@
   {
     "name": "Video.js",
     "slug": "video-js",
-    "group": "Layout & media",
+    "group": "Layout & Media",
     "description": "Customized HTML5 video player themed with Video.js",
     "tags": [
       "Video.js",
@@ -286,7 +286,7 @@
   {
     "name": "Sky Diving Parallax Cat",
     "slug": "sky-diving-parallax-cat",
-    "group": "Layout & media",
+    "group": "Layout & Media",
     "description": "Layered parallax scene of a cat skydiving through the sky as you scroll",
     "tags": [
       "React",

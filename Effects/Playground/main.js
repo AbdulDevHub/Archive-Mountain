@@ -1,104 +1,135 @@
 // Effects Playground: one page that loads each effect's own folder in an iframe.
 // effects.json is the list (also read by Gallery/tools/assemble-site.mjs to publish the folders).
+// thumbs/<slug>.webp are small copies of each effect's Screenshot.png (tools/make-thumbs.py).
 const REPO = "https://github.com/AbdulDevHub/Archive-Mountain/tree/main/"
 
 const $ = (id) => document.getElementById(id)
 const list = $("list")
+const chips = $("chips")
 const frame = $("frame")
 const filter = $("filter")
-const hint = $("hint")
+const cover = $("cover")
 
 const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/")
 /** Where the effect runs: its folder's index.html, or a built app's own URL */
 const srcOf = (e) => e.src ?? `/${encodePath(e.folder)}/index.html`
 const sourceOf = (e) => REPO + encodePath(e.folder ?? e.source)
+const thumbOf = (e) => `thumbs/${e.slug}.webp`
 
 let effects = []
-let current = -1
+let shown = [] // the effects that match the chosen kind and the search
+let current = null
+let kind = "All"
+let coverTimer = 0
 
 function escapeHtml(text) {
   return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c])
 }
 
-function renderList(query = "") {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  const matches = (e) => {
+function renderList() {
+  const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean)
+  shown = effects.filter((e) => {
     const haystack = `${e.name} ${e.group} ${e.description} ${e.tags.join(" ")}`.toLowerCase()
-    return words.every((w) => haystack.includes(w))
-  }
-  const groups = new Map()
-  effects.forEach((e, i) => {
-    if (!matches(e)) return
-    if (!groups.has(e.group)) groups.set(e.group, [])
-    groups.get(e.group).push(`<button class="item" type="button" data-index="${i}"${i === current ? ' aria-current="true"' : ""}>${escapeHtml(e.name)}</button>`)
+    return (kind === "All" || e.group === kind) && words.every((w) => haystack.includes(w))
   })
-  list.innerHTML = groups.size
-    ? [...groups].map(([group, items]) => `<div class="group"><p class="group__title">${escapeHtml(group)}</p>${items.join("")}</div>`).join("")
-    : `<p class="empty">No effects match “${escapeHtml(query)}”.</p>`
+  list.innerHTML = shown.length
+    ? shown.map((e) => `<button type="button" data-slug="${e.slug}"><img src="${thumbOf(e)}" alt="" width="132" height="78" loading="lazy" /><span>${escapeHtml(e.name)}</span></button>`).join("")
+    : `<p class="empty">No effects match your search. Try another word or choose All.</p>`
+  for (const chip of chips.children) chip.setAttribute("aria-pressed", String(chip.dataset.kind === kind))
+  markCurrent()
 }
 
-function show(index, { updateHash = true } = {}) {
-  if (index < 0 || index >= effects.length) return
-  current = index
-  const e = effects[index]
-  $("group").textContent = e.group
+function markCurrent() {
+  for (const item of list.querySelectorAll("button")) {
+    if (item.dataset.slug === current?.slug) {
+      item.setAttribute("aria-current", "true")
+      // Centre it in the strip only; scrollIntoView could also move the page
+      list.scrollLeft = item.offsetLeft - list.offsetLeft - (list.clientWidth - item.offsetWidth) / 2
+    } else item.removeAttribute("aria-current")
+  }
+  const place = shown.indexOf(current)
+  $("place").textContent = place === -1 ? `${shown.length} found` : `${place + 1} of ${shown.length}`
+  $("prev").disabled = $("next").disabled = shown.length === 0
+}
+
+/** Loads the effect behind its picture. `replace` keeps effects out of the browser's Back history */
+function load(e) {
+  cover.src = thumbOf(e)
+  cover.classList.remove("is-gone")
+  clearTimeout(coverTimer)
+  coverTimer = setTimeout(() => cover.classList.add("is-gone"), 4000) // never hide a slow effect for long
+  frame.contentWindow.location.replace(srcOf(e))
+}
+
+function show(e, { updateHash = true } = {}) {
+  current = e
   $("name").textContent = e.name
   $("desc").textContent = e.description
-  $("tags").innerHTML = e.tags.map((t) => `<li>${escapeHtml(t)}</li>`).join("")
   $("open").href = srcOf(e)
   $("source").href = sourceOf(e)
   document.title = `${e.name} · Effects Playground`
   frame.title = `${e.name} preview`
-  frame.src = srcOf(e)
-  for (const item of list.querySelectorAll(".item")) {
-    const active = Number(item.dataset.index) === index
-    item.toggleAttribute("aria-current", active)
-    if (active) {
-      item.setAttribute("aria-current", "true")
-      item.scrollIntoView({ block: "nearest", inline: "nearest" })
-    }
-  }
+  load(e)
+  markCurrent()
   if (updateHash) history.replaceState(null, "", `#${e.slug}`)
 }
 
-const step = (delta) => show((current + delta + effects.length) % effects.length)
+function step(delta) {
+  if (!shown.length) return
+  const at = shown.indexOf(current)
+  show(at === -1 ? shown[0] : shown[(at + delta + shown.length) % shown.length])
+}
 
 function fromHash() {
   const slug = decodeURIComponent(location.hash.slice(1))
-  const index = effects.findIndex((e) => e.slug === slug)
-  show(index === -1 ? 0 : index, { updateHash: index !== -1 })
+  const found = effects.find((e) => e.slug === slug)
+  show(found ?? effects[0], { updateHash: Boolean(found) })
 }
 
 async function init() {
   effects = await (await fetch("effects.json")).json()
-  $("count").textContent = String(effects.length)
+  chips.innerHTML = ["All", ...new Set(effects.map((e) => e.group))]
+    .map((k) => `<button type="button" data-kind="${escapeHtml(k)}">${escapeHtml(k)}</button>`)
+    .join("")
+  frame.addEventListener("load", () => {
+    if (frame.contentWindow.location.href === "about:blank") return
+    clearTimeout(coverTimer)
+    cover.classList.add("is-gone")
+  })
   renderList()
   fromHash()
 
-  list.addEventListener("click", (event) => {
-    const item = event.target.closest(".item")
-    if (item) show(Number(item.dataset.index))
+  chips.addEventListener("click", (event) => {
+    const chip = event.target.closest("button")
+    if (!chip) return
+    kind = chip.dataset.kind
+    renderList()
   })
-  filter.addEventListener("input", () => renderList(filter.value))
+  list.addEventListener("click", (event) => {
+    const item = event.target.closest("button")
+    if (item) show(effects.find((e) => e.slug === item.dataset.slug))
+  })
+  // A normal mouse wheel moves the strip sideways
+  list.addEventListener("wheel", (event) => {
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || list.scrollWidth <= list.clientWidth) return
+    event.preventDefault()
+    list.scrollLeft += event.deltaY
+  }, { passive: false })
+  filter.addEventListener("input", renderList)
   $("prev").addEventListener("click", () => step(-1))
   $("next").addEventListener("click", () => step(1))
-  $("reload").addEventListener("click", () => {
-    frame.src = srcOf(effects[current])
-  })
+  $("reload").addEventListener("click", () => load(current))
   window.addEventListener("hashchange", fromHash)
   document.addEventListener("keydown", (event) => {
     if (event.target === filter || event.altKey || event.ctrlKey || event.metaKey) return
     if (event.key === "ArrowRight") step(1)
-    if (event.key === "ArrowLeft") step(-1)
+    else if (event.key === "ArrowLeft") step(-1)
+    else return
+    event.preventDefault()
   })
-  // The hint fades once the visitor starts playing with an effect
-  const hideHint = () => hint.classList.add("is-hidden")
-  frame.addEventListener("mouseenter", hideHint, { once: true })
-  frame.addEventListener("focus", hideHint, { once: true })
-  setTimeout(hideHint, 6000)
 }
 
 init().catch((err) => {
-  $("name").textContent = "Could not load the effects list"
-  $("desc").textContent = String(err)
+  $("name").textContent = "Could Not Load The Effects"
+  $("desc").textContent = `Reload the page to try again. (${err.message})`
 })
