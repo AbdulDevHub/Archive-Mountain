@@ -11,11 +11,30 @@ let game = new Chess();
 let human = "w";
 let selected = null;
 let session, vocab;
+let expected = null; // the model's ranking of your possible moves, worked out while you think
+let hintOn = false;
+let drag = null;
+let reads = []; // for each of your moves: 0 = its first guess, 1–2 = its second or third, 3 = a surprise
 
 // ---------- Model ----------
 
 // Same steps as src/evaluate.py: score every move, then keep only the legal ones.
-async function rankLegalMoves(position) {
+// The model blocks the page while it computes, so let the last move appear first.
+// The timeout covers background tabs, where nothing is painted.
+const painted = () => new Promise((resolve) => {
+  requestAnimationFrame(() => setTimeout(resolve));
+  setTimeout(resolve, 200);
+});
+
+// One question at a time: the model can't answer two at once
+let queue = Promise.resolve();
+function rankLegalMoves(position) {
+  const answer = queue.then(painted).then(() => rankNow(position));
+  queue = answer.catch(() => {});
+  return answer;
+}
+
+async function rankNow(position) {
   const history = position.history({ verbose: true }).map((m) => vocab.move_to_id[m.lan] ?? vocab.pad_id);
   const tokens = [vocab.bos_id, ...history.slice(-(vocab.max_len - 1))];
   const input = new ort.Tensor("int64", BigInt64Array.from(tokens, BigInt), [1, tokens.length]);
@@ -41,13 +60,33 @@ async function modelMove() {
   }
   if (current !== game) return; // a new game started while the model was thinking
   game.move(ranked[0].move.san);
-  showTopMoves(ranked.slice(0, 3));
+  showTopMoves("What It Considered", ranked.slice(0, 3));
   render();
+  await guessHuman();
+}
+
+/** Ranks your moves before you make one, for the hint and for "Can It Read You?" */
+async function guessHuman() {
+  const current = game;
+  const length = game.history().length;
+  expected = null;
+  if (game.isGameOver()) return;
+  try {
+    const ranked = await rankLegalMoves(current);
+    // Ignore the answer if you moved, undid or restarted in the meantime
+    if (current !== game || length !== game.history().length) return;
+    expected = ranked;
+    if (hintOn) showHint();
+    render();
+  } catch (error) {
+    console.error(error); // only the hint is lost, the game goes on
+  }
 }
 
 // ---------- Page ----------
 
-function showTopMoves(ranked) {
+function showTopMoves(title, ranked) {
+  $("moves-title").textContent = title;
   $("top-moves").replaceChildren(...ranked.map(({ move, probability }) => {
     const percent = `${Math.round(probability * 100)}%`;
     const row = document.createElement("li");
@@ -57,6 +96,7 @@ function showTopMoves(ranked) {
 }
 
 function clearTopMoves() {
+  $("moves-title").textContent = "What It Considered";
   $("top-moves").innerHTML = '<li class="empty">Its three likeliest moves show up here after it plays.</li>';
 }
 
@@ -67,6 +107,52 @@ function statusText() {
   return game.inCheck() ? "Your move. You are in check." : "Your move.";
 }
 
+const pieceSvg = (color, type) => `<svg viewBox="0 0 40 40" aria-hidden="true"><use href="pieces.svg#${color}${type}"/></svg>`;
+
+function showHint() {
+  if (expected) showTopMoves("What It Would Play As You", expected.slice(0, 3));
+}
+
+function showRead() {
+  if (!reads.length) {
+    $("read").textContent = "Make a move and it will tell you if it saw it coming.";
+    return;
+  }
+  const guessed = reads.filter((r) => r !== null);
+  if (!guessed.length) {
+    $("read").textContent = "You moved before it could guess.";
+    return;
+  }
+  const latest = reads.at(-1) === null ? "You moved before it could guess." : ["It guessed that move.", "That was its second guess.", "That was its third guess.", "It didn't see that coming."][reads.at(-1)];
+  const right = reads.filter((r) => r === 0).length;
+  $("read").textContent = `${latest} So far it has guessed ${right} of ${guessed.length} ${guessed.length === 1 ? "move" : "moves"}.`;
+}
+
+function showHistory() {
+  const moves = game.history();
+  const rows = [];
+  for (let i = 0; i < moves.length; i += 2) {
+    const row = document.createElement("li");
+    row.innerHTML = `<span>${moves[i]}</span><span>${moves[i + 1] ?? ""}</span>`;
+    rows.push(row);
+  }
+  $("history").replaceChildren(...rows);
+  $("history").scrollTop = $("history").scrollHeight;
+}
+
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+function showCaptured() {
+  const taken = { w: [], b: [] }; // by the colour that lost them
+  for (const move of game.history({ verbose: true })) if (move.captured) taken[move.color === "w" ? "b" : "w"].push(move.captured);
+  const model = human === "w" ? "b" : "w";
+  const worth = (list) => list.reduce((sum, type) => sum + VALUE[type], 0);
+  const lead = worth(taken[model]) - worth(taken[human]);
+  for (const [id, color, ahead] of [["captured-top", human, -lead], ["captured-bottom", model, lead]]) {
+    const pieces = taken[color].sort((a, b) => VALUE[b] - VALUE[a]).map((type) => pieceSvg(color, type)).join("");
+    $(id).innerHTML = pieces + (ahead > 0 ? `<span>+${ahead}</span>` : "");
+  }
+}
+
 const squareAt = (i) => {
   const index = human === "w" ? i : 63 - i;
   return "abcdefgh"[index % 8] + (8 - Math.floor(index / 8));
@@ -74,6 +160,8 @@ const squareAt = (i) => {
 
 function render() {
   const last = game.history({ verbose: true }).at(-1);
+  const hint = hintOn && expected && game.turn() === human ? expected[0].move : null;
+  const canMove = Boolean(session) && game.turn() === human && !game.isGameOver();
   const targets = selected ? game.moves({ square: selected, verbose: true }).map((m) => m.to) : [];
 
   [...$("board").children].forEach((button, i) => {
@@ -85,36 +173,123 @@ function render() {
     button.classList.toggle("selected", square === selected);
     button.classList.toggle("target", targets.includes(square));
     button.classList.toggle("occupied", Boolean(piece));
-    button.innerHTML = piece ? `<svg viewBox="0 0 40 40" aria-hidden="true"><use href="pieces.svg#${piece.color}${piece.type}"/></svg>` : "";
+    button.classList.toggle("movable", canMove && piece?.color === human);
+    button.classList.toggle("check", piece?.type === "k" && piece.color === game.turn() && game.inCheck());
+    button.classList.toggle("hinted", square === hint?.from || square === hint?.to);
+    if (i % 8 === 0) button.dataset.rank = square[1];
+    if (i > 55) button.dataset.file = square[0];
+    button.innerHTML = (piece ? pieceSvg(piece.color, piece.type) : "") + (i > 55 ? `<small aria-hidden="true">${square[0]}</small>` : "");
     const name = piece ? `${piece.color === "w" ? "white" : "black"} ${PIECE_NAMES[piece.type]}` : "empty";
     button.ariaLabel = `${square}, ${name}${targets.includes(square) ? ", legal move" : ""}`;
   });
 
   $("status").textContent = statusText();
-  $("undo").disabled = game.turn() !== human || game.history().length < 2;
+  $("undo").disabled = !session || game.turn() !== human || game.history().length < 2;
+  $("hint").disabled = !session || game.isGameOver();
+  showHistory();
+  showCaptured();
+  showRead();
 }
 
 function clickSquare(square) {
   if (!session || game.turn() !== human || game.isGameOver()) return;
   const move = selected && game.moves({ square: selected, verbose: true }).find((m) => m.to === square);
   if (move) {
-    game.move({ from: selected, to: square, promotion: "q" });
-    selected = null;
-    render();
-    if (!game.isGameOver()) modelMove();
+    if (move.promotion) askPromotion(selected, square);
+    else playHuman(selected, square);
     return;
   }
   selected = square !== selected && game.get(square)?.color === human ? square : null;
   render();
 }
 
+function playHuman(from, to, promotion) {
+  const played = game.move({ from, to, promotion });
+  if (expected) {
+    const place = expected.findIndex((e) => e.move.lan === played.lan);
+    reads.push(place > 2 || place < 0 ? 3 : place);
+  } else reads.push(null); // you moved before it had a guess
+  expected = null;
+  selected = null;
+  render();
+  if (!game.isGameOver()) modelMove();
+}
+
+function askPromotion(from, to) {
+  const box = $("promotion");
+  const close = () => {
+    box.hidden = true;
+    selected = null;
+    render();
+  };
+  box.replaceChildren(...["q", "r", "b", "n"].map((type) => {
+    const button = document.createElement("button");
+    button.innerHTML = pieceSvg(human, type);
+    button.ariaLabel = PIECE_NAMES[type];
+    button.onclick = () => {
+      box.hidden = true;
+      playHuman(from, to, type);
+    };
+    return button;
+  }));
+  box.onkeydown = (event) => event.key === "Escape" && close();
+  box.onclick = (event) => event.target === box && close();
+  box.hidden = false;
+  box.firstChild.focus();
+}
+
+// Drag a piece with a mouse or finger. A press without movement stays a normal click.
+function startDrag(event, button, square) {
+  if (event.button || !button.classList.contains("movable")) return;
+  drag = { button, square, x: event.clientX, y: event.clientY, moved: false };
+}
+
+addEventListener("pointermove", (event) => {
+  if (!drag) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  if (!drag.moved) {
+    if (Math.hypot(dx, dy) < 6) return;
+    drag.moved = true;
+    selected = drag.square;
+    render();
+    drag.button.classList.add("dragging");
+  }
+  drag.button.querySelector("svg").style.transform = `translate(${dx}px, ${dy}px)`;
+});
+
+addEventListener("pointerup", (event) => {
+  if (!drag) return;
+  const { moved } = drag;
+  drag = null;
+  if (!moved) return;
+  const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".square");
+  // The browser may also send a click right after a drag; ignore that one only
+  const ignore = (click) => click.stopPropagation();
+  addEventListener("click", ignore, { capture: true });
+  setTimeout(() => {
+    removeEventListener("click", ignore, { capture: true });
+    const square = target && squareAt([...$("board").children].indexOf(target));
+    if (square && square !== selected) clickSquare(square);
+    else render();
+  });
+});
+addEventListener("pointercancel", () => {
+  drag = null;
+  render();
+});
+
 function newGame(color) {
   game = new Chess();
   human = color;
   selected = null;
+  expected = null;
+  reads = [];
+  $("promotion").hidden = true;
   clearTopMoves();
   render();
   if (human === "b") modelMove();
+  else guessHuman();
 }
 
 function buildBoard() {
@@ -122,6 +297,7 @@ function buildBoard() {
     const button = document.createElement("button");
     button.tabIndex = i === 0 ? 0 : -1; // one Tab stop, then arrow keys move around the board
     button.onclick = () => clickSquare(squareAt(i));
+    button.onpointerdown = (event) => startDrag(event, button, squareAt(i));
     button.onfocus = () => {
       for (const other of $("board").children) other.tabIndex = -1;
       button.tabIndex = 0;
@@ -140,24 +316,56 @@ function buildBoard() {
 $("new-white").onclick = () => newGame("w");
 $("new-black").onclick = () => newGame("b");
 $("undo").onclick = () => {
+  $("promotion").hidden = true;
   game.undo();
   game.undo();
+  reads.pop();
   selected = null;
   clearTopMoves();
   render();
+  guessHuman();
 };
+$("hint").onclick = () => {
+  hintOn = !hintOn;
+  $("hint").setAttribute("aria-pressed", String(hintOn));
+  if (hintOn) showHint();
+  else clearTopMoves();
+  render();
+};
+
+/** Downloads the model while filling the progress bar */
+async function loadModel() {
+  const response = await fetch("model/model.onnx");
+  if (!response.ok) throw new Error(`Model download failed (${response.status})`);
+  const size = 23_100_000; // shown as progress only: compressed downloads don't report their real size
+  const reader = response.body.getReader();
+  const parts = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    received += value.length;
+    $("loading").value = Math.min(99, (received / size) * 100);
+  }
+  return new Uint8Array(await new Blob(parts).arrayBuffer());
+}
 
 buildBoard();
 render();
 const buttons = [$("new-white"), $("new-black")];
 buttons.forEach((b) => (b.disabled = true));
 $("status").textContent = "Loading the model (23 MB)…";
+clearTopMoves();
 try {
   vocab = await (await fetch("model/vocab.json")).json();
-  session = await ort.InferenceSession.create("model/model.onnx");
+  session = await ort.InferenceSession.create(await loadModel());
   buttons.forEach((b) => (b.disabled = false));
+  $("loading").hidden = true;
   render();
+  guessHuman();
 } catch (error) {
   console.error(error);
+  $("loading").hidden = true;
   $("status").textContent = "The model didn't load. Check your connection and reload the page.";
 }

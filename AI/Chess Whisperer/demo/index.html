@@ -3,31 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Play the Chess Move Predictor</title>
-  <link rel="icon" href="data:,">
+  <title>Chess Whisperer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 21h11v-2c0-3-1-4-1-7 0-5-3-8-8-9l1 3-5 6 1 3 5-1c0 3-4 3-4 7z' fill='%23386d9c'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <main>
-    <div id="board" role="group" aria-label="Chess board"></div>
+    <div class="table">
+      <p class="captured" id="captured-top" role="group" aria-label="Pieces the model has taken"></p>
+      <div class="frame">
+        <div id="board" role="group" aria-label="Chess board"></div>
+        <div id="promotion" role="dialog" aria-label="Choose a piece for your pawn" hidden></div>
+      </div>
+      <p class="captured" id="captured-bottom" role="group" aria-label="Pieces you have taken"></p>
+    </div>
 
     <section class="panel">
-      <h1>Play the Chess Move Predictor</h1>
-      <p>This LSTM learned from about 27,000 Lichess games between players rated 2100 to 2299. It plays the legal move it thinks a human would choose.</p>
+      <h1>Chess Whisperer</h1>
+      <p>A small neural network that learned from 27,000 online games. It doesn't calculate: it plays what it thinks a strong human would.</p>
 
-      <p id="status" role="status">Loading the model (23 MB)…</p>
-
-      <h2>Model's Top Moves</h2>
-      <ol id="top-moves"><li class="empty">Its three likeliest moves show up here after it plays.</li></ol>
+      <p id="status" role="status">Loading the model…</p>
+      <progress id="loading" max="100" value="0" aria-label="Loading the model"></progress>
 
       <div class="controls">
-        <button id="new-white">New Game as White</button>
-        <button id="new-black">New Game as Black</button>
-        <button id="undo">Undo Move</button>
+        <button id="new-white">Play White</button>
+        <button id="new-black">Play Black</button>
+        <button id="undo">Undo</button>
+        <button id="hint" aria-pressed="false">Hint</button>
       </div>
 
-      <p class="note">Pawns always promote to a queen. Piece artwork by <a href="https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard">Cburnett and Rfc1394</a>, modified by shaack, CC BY-SA 3.0.</p>
+      <h2 id="moves-title">What It Considered</h2>
+      <ol id="top-moves"></ol>
+
+      <h2>Can It Read You?</h2>
+      <p id="read">Make a move and it will tell you if it saw it coming.</p>
+
+      <h2>Moves</h2>
+      <ol id="history" tabindex="0" aria-label="Moves so far"></ol>
+
+      <p class="note">Piece artwork by <a href="https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard">Cburnett and Rfc1394</a>, modified by shaack, CC BY-SA 3.0.</p>
     </section>
   </main>
 </body>
