@@ -1,7 +1,9 @@
 # Interview Practice Game
 
-<img height="400" src="https://github.com/AbdulDevHub/The-Interview-Twine/blob/main/Screenshots/Home.png?raw=true">
-<img height="400" src="https://github.com/AbdulDevHub/The-Interview-Twine/blob/main/Screenshots/Main.png?raw=true">
+<img height="400" src="./Screenshots/Home.png">
+<img height="400" src="./Screenshots/Main.png">
+
+**[Play it in your browser →](https://archive-mountain.netlify.app/University/The-Twine-Interview/The%20Interview.html)** It has sound.
 
 ## Overview
 
