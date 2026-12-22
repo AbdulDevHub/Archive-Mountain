@@ -1,61 +1,59 @@
-<!DOCTYPE html>
-<head>   
-   <title>Bookmarks HTML Generator</title>
-   <meta name="description" content="A free online tool which allows you to bulk import bookmarks from a list of urls online. Bookmark names are optionally supported.">
-   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-   <link rel="stylesheet" href="styles.css">
-   
-   <!-- Google tag (gtag.js) -->
-   <script async src="https://www.googletagmanager.com/gtag/js?id=G-K7B1JBNK8W"></script>
-   <script>
-     window.dataLayer = window.dataLayer || [];
-     function gtag(){dataLayer.push(arguments);}
-     gtag('js', new Date());
-   
-     gtag('config', 'G-K7B1JBNK8W');
-   </script>
-</head>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Links To Bookmarks: Import A List Of Links Into Any Browser</title>
+    <meta name="description" content="Paste a list of links and get a bookmarks file for Chrome, Edge, Firefox or Safari. Sort them into folders, rename them and skip repeats. Nothing leaves your browser." />
+    <meta property="og:title" content="Links To Bookmarks" />
+    <meta property="og:description" content="Paste a list of links, get a bookmarks file any browser can import." />
+    <meta property="og:image" content="https://archive-mountain.netlify.app/Websites/Link%20To%20Google%20Bookmarks%20Generator/Screenshot.png" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h14v20l-7-5-7 5z' fill='%23f2a81d'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Links To Bookmarks</h1>
+      <p>Paste your links, download the file, then import it into any browser.</p>
+    </header>
 
-<body>
-   <div class="container">
-      <div class="row">
-         <div class="col-sm-12 mx-auto p-3 mt-4 text-center">
-            <div class="header-title">
-               <h1 class="wv-heading--title">
-                  Bookmarks HTML Generator
-               </h1>
-               <h2 class="wv-heading--subtitle p-3">
-                  Import a list of links or URLs into bookmarks online. Created bookmarks file is compatible with Chrome, Firefox and all major browsers.
-               </h2>            
-            </div>
-         </div>
-      </div>
-      <div class="row">
-         <div class="col-sm-12 mx-auto">        
-               <div class="form-group">
-                  <input type="text" name="folder-name"  class="form-control my-input rounded-0" autocomplete="off" id="folder-name" placeholder="Folder Name (Optional)">
-               </div>
-         </div>   
-      </div> 
-      <div class="row no-gutters">  
-         <div class="col-sm-6 mx-auto">           
-            <textarea class="form-control my-input rounded-0" id="bookmark-urls" placeholder=""></textarea>                           
-         </div>
-         <div class="col-sm-6 mx-auto"> 
-            <textarea class="form-control my-input rounded-0"" id="bookmark-names" placeholder=""></textarea>                 
-         </div>
-      </div>
-      <div class="row">
-         <div class="col-sm-12 mx-auto mb-5">
-            <button class=" btn btn-block send-button tx-tfm text-center" id="download-button" onclick="download()">Download Bookmarks</button>
-            <p class="small mt-3">Enjoying the tool I made? Support me with a coffee! Your generosity keeps me going. Thank you! ☕️ <a href="https://buymeacoffee.com/atkinsio">https://buymeacoffee.com/atkinsio</a></p>
-            <p class="small mt-3">Instructions and more information can be found on the projects <a href="https://github.com/atkinsio/bookmarks-html-generator" class="ps-hero__content__link">GitHub Page</a>. Bookmark names are optional and if excluded will default to the url.</p>
-         </div>                         
-      </div>
-   </div>
-   <script src="scripts.js"></script>
-   <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-   <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-   <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-</body>
+    <main>
+      <section class="paste" aria-labelledby="paste-title">
+        <div class="row">
+          <h2 id="paste-title"><label for="links">Your Links</label></h2>
+          <button class="quiet" id="example" type="button">Try An Example</button>
+          <button class="quiet" id="clear" type="button">Clear</button>
+        </div>
+        <textarea id="links" spellcheck="false" autocapitalize="off" aria-describedby="tips" placeholder="For example:&#10;https://developer.mozilla.org&#10;Weather | https://weather.gc.ca&#10;&#10;# Recipes&#10;https://www.seriouseats.com"></textarea>
+        <ul id="tips">
+          <li>One link per line. Add a name with <code>Name | link</code>.</li>
+          <li>Start a folder with <code># Folder Name</code>.</li>
+          <li>Links copied from a web page or document keep their names.</li>
+        </ul>
+      </section>
+
+      <section class="file" aria-labelledby="file-title">
+        <svg class="ribbon" viewBox="0 0 24 44" aria-hidden="true"><path d="M0 0h24v44L12 34 0 44z" /></svg>
+        <h2 id="file-title">Your Bookmarks File</h2>
+        <label class="folder">Put Everything In A Folder <input id="folder" type="text" placeholder="Optional Name" autocomplete="off" /></label>
+        <div id="tree"></div>
+        <p id="status" role="status"></p>
+        <button class="main" id="save" type="button">Download Bookmarks</button>
+      </section>
+    </main>
+
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How To Import The File</h2>
+      <dl>
+        <div><dt>Chrome</dt><dd>Menu, Bookmarks and lists, Import bookmarks and settings, then choose Bookmarks HTML file.</dd></div>
+        <div><dt>Edge</dt><dd>Settings, Profiles, Import browser data, then choose Favorites or bookmarks HTML file.</dd></div>
+        <div><dt>Firefox</dt><dd>Press Ctrl+Shift+O, open Import and Backup, then Import Bookmarks from HTML.</dd></div>
+        <div><dt>Safari</dt><dd>File menu, Import From, then Bookmarks HTML File.</dd></div>
+      </dl>
+    </section>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
