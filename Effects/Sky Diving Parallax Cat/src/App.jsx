@@ -1,6 +1,6 @@
 import { useRef } from 'react';
-import moon from './assets/moon.png';
-import land from './assets/land.png';
+import moon from './assets/moon.webp';
+import land from './assets/land.webp';
 import cat from './assets/cat.gif';
 
 import { Parallax, ParallaxLayer } from '@react-spring/parallax';
@@ -35,7 +35,7 @@ function App() {
           sticky={{ start: 0.9, end: 2.5 }}
           style={{ textAlign: 'center' }}
         >
-          <img src={cat} />
+          <img src={cat} alt="A cat falling through the sky" />
         </ParallaxLayer>
 
         <ParallaxLayer

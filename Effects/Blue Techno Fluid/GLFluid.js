@@ -1251,15 +1251,10 @@ Main.prototype = $extend(lime.app.Application.prototype,{
 			this.particles.set_flowScaleX(this.fluid.simToClipSpaceX(1));
 			this.particles.set_flowScaleY(this.fluid.simToClipSpaceY(1));
 			this.particles.stepParticlesShader.dragCoefficient.set_data(1);
-			ga("send","pageview",{ dimension2 : Std.string(gl.getExtension("OES_texture_float_linear") != null), dimension3 : Std.string(gl.getExtension("OES_texture_float") != null)});
 			var clickCount = 0;
 			lime.ui.MouseEventManager.onMouseUp.add(function(x,y,button) {
 				clickCount++;
 			});
-			haxe.Timer.delay(function() {
-				var fps = _g.performanceMonitor.fpsSample.average;
-				ga("set",{ metric1 : Math.round(fps != null?fps:0), metric2 : _g.particleCount, metric3 : _g.fluidIterations, metric4 : _g.fluidScale, metric5 : _g.fluid.width * _g.fluid.height, metric6 : clickCount, dimension1 : _g.simulationQuality[0]});
-			},6000);
 			var gui = new dat.GUI({ autoPlace : true});
 			var particleCountGUI = gui.add(this.particles,"count").name("Particle Count").listen();
 			particleCountGUI.__li.className = particleCountGUI.__li.className + " disabled";

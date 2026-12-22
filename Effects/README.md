@@ -4,8 +4,8 @@ Small visual effects: cursors, WebGL fluids, loaders, hover states, sliders and 
 
 **[Try them in the Effects Playground →](https://archive-mountain.netlify.app/Effects/Playground/)**
 
-The [Playground](./Playground) is one page that loads each effect's folder in a live preview, with a picture strip, search, keyboard arrows, deep links (`#fire-cursor`) and links to the source. Its list is [`Playground/effects.json`](./Playground/effects.json): add an entry there to show a new effect, then run `Playground/tools/make-thumbs.py` for its picture.
+The [Playground](./Playground) is one page that loads each effect's folder in a live preview, with a picture strip, keyboard arrows, deep links (`#fire-cursor`) and links to the source. Its list is [`Playground/effects.json`](./Playground/effects.json): add an entry there to show a new effect, then run `Playground/tools/make-thumbs.py` for its picture.
 
-A few effects in this folder aren't in the Playground (Ghost Eyes, Moving Squares Animation, Animated Input Border, Magic Card, Balloon Spawn Effect, Burst Pile Effect). They still work on their own.
+Magic Card isn't in the Playground yet. It still works on its own.
 
 Sky Diving Parallax Cat is a React + Vite app, so the full build compiles it and the Playground loads the built page.

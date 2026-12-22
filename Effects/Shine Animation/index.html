@@ -3,74 +3,108 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Title</title>
+    <title>Shine Animation</title>
     <style>
+      body {
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        background: #e9eef2;
+      }
+
+      .icons {
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+        gap: clamp(16px, 4vmin, 36px);
+      }
+
       .icon {
         position: relative;
+        display: grid;
+        place-items: center;
+        width: clamp(84px, 24vmin, 200px);
+        aspect-ratio: 1;
         overflow: hidden;
-        width: 50px;
-        height: 50px;
-        display: inline-block;
-
-        margin: 25px 0 25px 25px;
-        border-radius: 5px;
+        border: 0;
+        border-radius: 24%;
+        background: var(--color);
         color: #fff;
-        text-decoration: none;
-        text-align: center;
-        line-height: 50px;
-        font-size: 12px;
-        font-family: sans-serif;
+        cursor: pointer;
+        box-shadow: 0 1.2vmin 3vmin -1vmin color-mix(in oklab, var(--color), #0f172a 45%);
       }
 
-      .icon:nth-child(1) {
-        background: cornflowerblue;
-      }
-      .icon:nth-child(2) {
-        background: salmon;
-      }
-      .icon:nth-child(3) {
-        background: gray;
+      .icon svg {
+        width: 46%;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
 
-      .icon:after {
+      /* The shine: a slanted band of light, parked off the left edge */
+      .icon::after {
         content: "";
         position: absolute;
-        top: -110%;
-        left: -210%;
-        width: 200%;
-        height: 200%;
-        opacity: 0;
-        transform: rotate(30deg);
-
-        background: rgba(255, 255, 255, 0.13);
-        background: linear-gradient(
-          to right,
-          rgba(255, 255, 255, 0.13) 0%,
-          rgba(255, 255, 255, 0.13) 77%,
-          rgba(255, 255, 255, 0.5) 92%,
-          rgba(255, 255, 255, 0) 100%
-        );
+        inset: -40%;
+        background: linear-gradient(to right, #fff0 20%, #ffffff30 45%, #ffffffa6 58%, #fff0 64%);
+        transform: translateX(-110%) rotate(25deg);
+        animation: passing-light 6s calc(var(--i) * 140ms + 600ms) infinite;
       }
 
-      .icon:hover:after {
-        opacity: 1;
-        top: -30%;
-        left: -30%;
-        transition-property: left, top, opacity;
-        transition-duration: 0.7s, 0.7s, 0.15s;
-        transition-timing-function: ease;
+      .icon:hover::after,
+      .icon:focus-visible::after {
+        animation: shine 700ms ease-out;
       }
 
-      .icon:active:after {
-        opacity: 0;
+      .icon:focus-visible {
+        outline: 4px solid #0f172a;
+        outline-offset: 4px;
+      }
+
+      @keyframes shine {
+        to {
+          transform: translateX(110%) rotate(25deg);
+        }
+      }
+
+      /* Every few seconds a light passes over all of them, so touch screens see it too */
+      @keyframes passing-light {
+        14%,
+        100% {
+          transform: translateX(110%) rotate(25deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .icon::after {
+          animation: none !important;
+        }
       }
     </style>
   </head>
   <body>
-    <a href="#" class="icon">let</a>
-    <a href="#" class="icon">it</a>
-    <a href="#" class="icon">shine</a>
-
-    <script></script>
+    <div class="icons">
+      <button class="icon" type="button" aria-label="Sun" style="--i: 0; --color: #d9541e">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19" /></svg>
+      </button>
+      <button class="icon" type="button" aria-label="Water" style="--i: 1; --color: #1273c4">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s7 7 7 12a7 7 0 0 1-14 0c0-5 7-12 7-12zM9 15a3 3 0 0 0 3 3" /></svg>
+      </button>
+      <button class="icon" type="button" aria-label="Leaf" style="--i: 2; --color: #1f7a4d">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C9 4 5 9 5 14a5 5 0 0 0 5 5c6 0 10-5 10-15zM4 21c2-6 6-9 11-11" /></svg>
+      </button>
+      <button class="icon" type="button" aria-label="Moon" style="--i: 1; --color: #3d3a8c">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z" /></svg>
+      </button>
+      <button class="icon" type="button" aria-label="Star" style="--i: 2; --color: #b0780a">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.700l6.200-.9z" /></svg>
+      </button>
+      <button class="icon" type="button" aria-label="Heart" style="--i: 3; --color: #c22f5b">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z" /></svg>
+      </button>
+    </div>
   </body>
 </html>

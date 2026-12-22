@@ -11,17 +11,6 @@
     "folder": "Effects/Grid Spotlight Effect"
   },
   {
-    "name": "Anthony V1 Website Effects",
-    "slug": "anthony-v1-website-effects",
-    "group": "Cursor & Pointer",
-    "description": "Custom cursor and mouse-follow effects recreated from a personal site",
-    "tags": [
-      "JavaScript",
-      "CSS"
-    ],
-    "folder": "Effects/Anthony V1 Website Effects"
-  },
-  {
     "name": "Spotlight Effect",
     "slug": "spotlight-effect",
     "group": "Cursor & Pointer",
@@ -95,7 +84,7 @@
     "name": "Particles",
     "slug": "particles",
     "group": "WebGL & Canvas",
-    "description": "Interactive particle system drawn on an HTML canvas",
+    "description": "Field of dots that parts around your pointer or finger, then closes again",
     "tags": [
       "Canvas",
       "JavaScript"
@@ -208,7 +197,7 @@
     "name": "Shine Animation",
     "slug": "shine-animation",
     "group": "Hover, Buttons & Text",
-    "description": "Shine sweep animation across an image or button",
+    "description": "A band of light that sweeps across icons on hover",
     "tags": [
       "CSS",
       "HTML"
@@ -219,7 +208,7 @@
     "name": "Navigation Bar",
     "slug": "navigation-bar",
     "group": "Hover, Buttons & Text",
-    "description": "Animated navigation bar with hover indicator effects",
+    "description": "3D menu whose keys lift up as you hover or select them",
     "tags": [
       "CSS",
       "JavaScript"
@@ -230,7 +219,7 @@
     "name": "Jump And Slide",
     "slug": "jump-and-slide",
     "group": "Hover, Buttons & Text",
-    "description": "Playful bouncing and sliding text animation",
+    "description": "Loader where boxes hop out of the way as one slides past",
     "tags": [
       "CSS",
       "HTML"
@@ -272,18 +261,6 @@
     "folder": "Effects/Touch Slider"
   },
   {
-    "name": "Video.js",
-    "slug": "video-js",
-    "group": "Layout & Media",
-    "description": "Customized HTML5 video player themed with Video.js",
-    "tags": [
-      "Video.js",
-      "JavaScript",
-      "CSS"
-    ],
-    "folder": "Effects/Video.js"
-  },
-  {
     "name": "Sky Diving Parallax Cat",
     "slug": "sky-diving-parallax-cat",
     "group": "Layout & Media",
@@ -295,5 +272,17 @@
     ],
     "src": "/projects/sky-diving-parallax-cat/",
     "source": "Effects/Sky Diving Parallax Cat"
+  },
+  {
+    "name": "Burst Pile",
+    "slug": "burst-pile",
+    "group": "Layout & Media",
+    "description": "Click anywhere and little camping things burst out, tumble down and pile up",
+    "tags": [
+      "JavaScript",
+      "Physics",
+      "SVG"
+    ],
+    "folder": "Effects/Burst Pile Effect"
   }
 ]

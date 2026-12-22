@@ -29,14 +29,4 @@ Seen on gemini.google.com (Nano Banana 3 launch takeover, Dec 2026). When you cl
 5. Pop-in: a CSS keyframe on a wrapper span (scale 0 → 1.15 → 1).
 6. For a real project, swap the hand-rolled physics for **matter-js** or **@dimforge/rapier2d** (better stacking and stability).
 
-See `index.html` for a working version that uses emoji as placeholders. Don't reuse Google's sprite assets; use your own transparent PNGs/WebPs.
-
-## To-Do
-
-Parked for later; not in the Effects Playground yet.
-
-- [ ] Replace the emoji placeholders with our own transparent sprites.
-- [ ] Check the mirroring: the `pop` animation's `transform` likely overrides the inline `scaleX(-1)`, so put the mirror on an inner span.
-- [ ] Add a `prefers-reduced-motion` fallback and pause the loop once the pile settles.
-- [ ] Consider matter-js or Rapier for steadier stacking.
-- [ ] Add it to `Effects/Playground/effects.json`.
+See `index.html` for the working version. It uses its own drawings from `sprites/` (don't reuse Google's), stops its loop once the pile rests, and shows the finished pile straight away for people who prefer reduced motion.

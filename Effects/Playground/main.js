@@ -5,9 +5,7 @@ const REPO = "https://github.com/AbdulDevHub/Archive-Mountain/tree/main/"
 
 const $ = (id) => document.getElementById(id)
 const list = $("list")
-const chips = $("chips")
 const frame = $("frame")
-const filter = $("filter")
 const cover = $("cover")
 
 const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/")
@@ -17,9 +15,7 @@ const sourceOf = (e) => REPO + encodePath(e.folder ?? e.source)
 const thumbOf = (e) => `thumbs/${e.slug}.webp`
 
 let effects = []
-let shown = [] // the effects that match the chosen kind and the search
 let current = null
-let kind = "All"
 let coverTimer = 0
 
 function escapeHtml(text) {
@@ -27,16 +23,9 @@ function escapeHtml(text) {
 }
 
 function renderList() {
-  const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean)
-  shown = effects.filter((e) => {
-    const haystack = `${e.name} ${e.group} ${e.description} ${e.tags.join(" ")}`.toLowerCase()
-    return (kind === "All" || e.group === kind) && words.every((w) => haystack.includes(w))
-  })
-  list.innerHTML = shown.length
-    ? shown.map((e) => `<button type="button" data-slug="${e.slug}"><img src="${thumbOf(e)}" alt="" width="132" height="78" loading="lazy" /><span>${escapeHtml(e.name)}</span></button>`).join("")
-    : `<p class="empty">No effects match your search. Try another word or choose All.</p>`
-  for (const chip of chips.children) chip.setAttribute("aria-pressed", String(chip.dataset.kind === kind))
-  markCurrent()
+  list.innerHTML = effects
+    .map((e) => `<button type="button" data-slug="${e.slug}"><img src="${thumbOf(e)}" alt="" width="132" height="78" loading="lazy" /><span>${escapeHtml(e.name)}</span></button>`)
+    .join("")
 }
 
 function markCurrent() {
@@ -47,9 +36,7 @@ function markCurrent() {
       list.scrollLeft = item.offsetLeft - list.offsetLeft - (list.clientWidth - item.offsetWidth) / 2
     } else item.removeAttribute("aria-current")
   }
-  const place = shown.indexOf(current)
-  $("place").textContent = place === -1 ? `${shown.length} found` : `${place + 1} of ${shown.length}`
-  $("prev").disabled = $("next").disabled = shown.length === 0
+  $("place").textContent = `${effects.indexOf(current) + 1} of ${effects.length}`
 }
 
 /** Loads the effect behind its picture. `replace` keeps effects out of the browser's Back history */
@@ -75,9 +62,7 @@ function show(e, { updateHash = true } = {}) {
 }
 
 function step(delta) {
-  if (!shown.length) return
-  const at = shown.indexOf(current)
-  show(at === -1 ? shown[0] : shown[(at + delta + shown.length) % shown.length])
+  show(effects[(effects.indexOf(current) + delta + effects.length) % effects.length])
 }
 
 function fromHash() {
@@ -88,9 +73,6 @@ function fromHash() {
 
 async function init() {
   effects = await (await fetch("effects.json")).json()
-  chips.innerHTML = ["All", ...new Set(effects.map((e) => e.group))]
-    .map((k) => `<button type="button" data-kind="${escapeHtml(k)}">${escapeHtml(k)}</button>`)
-    .join("")
   frame.addEventListener("load", () => {
     if (frame.contentWindow.location.href === "about:blank") return
     clearTimeout(coverTimer)
@@ -99,12 +81,6 @@ async function init() {
   renderList()
   fromHash()
 
-  chips.addEventListener("click", (event) => {
-    const chip = event.target.closest("button")
-    if (!chip) return
-    kind = chip.dataset.kind
-    renderList()
-  })
   list.addEventListener("click", (event) => {
     const item = event.target.closest("button")
     if (item) show(effects.find((e) => e.slug === item.dataset.slug))
@@ -115,13 +91,12 @@ async function init() {
     event.preventDefault()
     list.scrollLeft += event.deltaY
   }, { passive: false })
-  filter.addEventListener("input", renderList)
   $("prev").addEventListener("click", () => step(-1))
   $("next").addEventListener("click", () => step(1))
   $("reload").addEventListener("click", () => load(current))
   window.addEventListener("hashchange", fromHash)
   document.addEventListener("keydown", (event) => {
-    if (event.target === filter || event.altKey || event.ctrlKey || event.metaKey) return
+    if (event.altKey || event.ctrlKey || event.metaKey) return
     if (event.key === "ArrowRight") step(1)
     else if (event.key === "ArrowLeft") step(-1)
     else return

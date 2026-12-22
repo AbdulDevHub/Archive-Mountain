@@ -6,17 +6,27 @@
     <title>Navigation Bar</title>
     <style>
       body {
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        margin: 0;
+        overflow: hidden;
         background: #f2f2f2;
+        /* The whole bar is sized in em, so it always fits the window */
+        font-size: clamp(10px, 3.8vmin, 38px);
       }
 
       ul {
         position: relative;
+        margin: 0;
+        padding: 0;
+        list-style: none;
         transform: rotate(-35deg) skew(20deg, 5deg);
       }
 
       .list-item {
         background: #000;
-        color: #575757;
+        color: #b8b8b8;
         text-align: center;
         height: 2.5em;
         width: 4em;
@@ -25,13 +35,34 @@
         border-bottom: 1px solid #060606;
         position: relative;
         display: block;
-        text-decoration: none;
+        padding: 0;
+        border-width: 0 0 1px;
+        font: inherit;
+        cursor: pointer;
         box-shadow: -2em 1.5em 0 #e1e1e1;
         transition: all 0.25s linear;
 
-        &:hover {
+        svg {
+          width: 1.2em;
+          height: 1.2em;
+          vertical-align: middle;
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 2;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+
+        &:focus-visible {
+          outline: 3px solid #1d4ed8;
+          outline-offset: -3px;
+        }
+
+        &:hover,
+        &:focus-visible,
+        &[aria-current] {
           background: #ff6e42;
-          color: #fffcfb;
+          color: #1b0a04;
           transform: translate(0.9em, -0.9em);
           transition: all 0.25s linear;
           box-shadow: -2em 2em 0 #e1e1e1;
@@ -81,62 +112,79 @@
           transform: skewY(-45deg);
         }
       }
+
+      @media (prefers-reduced-motion: reduce) {
+        .list-item,
+        .list-item:before,
+        .list-item:after {
+          transition: none !important;
+        }
+      }
     </style>
   </head>
   <body>
-    <ul>
+    <nav aria-label="Main">
+      <ul>
       <li>
-        <a class="list-item" href="">
-          <i class="icon-reorder"></i>
-        </a>
+        <button class="list-item" type="button" aria-label="Menu" title="Menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
       </li>
       <li>
-        <a class="list-item" href="">
-          <i class="icon-th-large"></i>
-        </a>
+        <button class="list-item" type="button" aria-label="Gallery" title="Gallery">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>
+        </button>
       </li>
       <li>
-        <a class="list-item" href="">
-          <i class="icon-bar-chart"></i>
-        </a>
+        <button class="list-item" type="button" aria-label="Stats" title="Stats">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-9" /></svg>
+        </button>
       </li>
       <li>
-        <a class="list-item" href="">
-          <i class="icon-tasks"></i>
-        </a>
+        <button class="list-item" type="button" aria-label="Tasks" title="Tasks">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7" /></svg>
+        </button>
       </li>
       <li>
-        <a class="list-item" href="">
-          <i class="icon-bell"></i>
-        </a>
+        <button class="list-item" type="button" aria-label="Alerts" title="Alerts">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4" /></svg>
+        </button>
       </li>
       <li>
-        <a class="list-item" href="">
-          <i class="icon-archive"></i>
-        </a>
+        <button class="list-item" type="button" aria-label="Archive" title="Archive">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4" /></svg>
+        </button>
       </li>
       <li>
-        <a class="list-item" href="">
-          <i class="icon-comment"></i>
-        </a>
+        <button class="list-item" type="button" aria-label="Messages" title="Messages">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
+        </button>
       </li>
       <li>
-        <a class="list-item" href="">
-          <i class="icon-sitemap"></i>
-        </a>
+        <button class="list-item" type="button" aria-label="Site Map" title="Site Map">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4" /></svg>
+        </button>
       </li>
       <li>
-        <a class="list-item" href="">
-          <i class="icon-thumbs-up"></i>
-        </a>
+        <button class="list-item" type="button" aria-label="Favourites" title="Favourites">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z" /></svg>
+        </button>
       </li>
       <li>
-        <a class="list-item" href="">
-          <i class="icon-tumblr"></i>
-        </a>
+        <button class="list-item" type="button" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6" /></svg>
+        </button>
       </li>
-    </ul>
+      </ul>
+    </nav>
 
-    <script></script>
+    <script>
+      const items = document.querySelectorAll(".list-item")
+      for (const item of items) {
+        item.addEventListener("click", () => {
+          for (const other of items) other.toggleAttribute("aria-current", other === item)
+        })
+      }
+    </script>
   </body>
 </html>

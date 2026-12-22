@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Effects Playground · Archive Mountain</title>
-    <meta name="description" content="Try 26 cursor, WebGL fluid, loader, hover and layout effects live, one click each. Every effect is a self-contained folder you can copy into your own site." />
+    <meta name="description" content="Try 25 cursor, WebGL fluid, loader, hover and layout effects live, one click each. Every effect is a self-contained folder you can copy into your own site." />
     <meta property="og:title" content="Effects Playground" />
-    <meta property="og:description" content="26 cursor, WebGL, loader, hover and layout effects to try live." />
+    <meta property="og:description" content="25 cursor, WebGL, loader, hover and layout effects to try live." />
     <meta property="og:image" content="https://archive-mountain.netlify.app/Effects/Playground/Screenshot.png" />
     <link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,26 +15,17 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header class="top">
-      <a class="back" href="/#design" aria-label="Back to Archive Mountain" title="Back to Archive Mountain">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-      </a>
-      <h1>Effects Playground</h1>
-      <label class="search">
-        <span class="visually-hidden">Search effects</span>
-        <input id="filter" type="search" placeholder="Search" autocomplete="off" />
-      </label>
-      <div class="chips" id="chips" role="group" aria-label="Kinds of effect"></div>
-    </header>
-
     <main class="stage">
       <iframe id="frame" title="Effect preview" allow="fullscreen; autoplay"></iframe>
       <img class="cover" id="cover" alt="" />
     </main>
 
     <section class="info" aria-label="Current effect">
+      <a class="back" href="/#design" aria-label="Back to Archive Mountain" title="Back to Archive Mountain">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6.5-11 4 6.5L16 11l5 8z" /></svg>
+      </a>
       <div class="text" aria-live="polite">
-        <h2 id="name">Loading Effects</h2>
+        <h1 id="name">Loading Effects</h1>
         <p id="desc"></p>
       </div>
       <div class="links">
