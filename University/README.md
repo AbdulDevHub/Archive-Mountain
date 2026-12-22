@@ -10,7 +10,7 @@ Rather than serving as a single application, this repo acts as a **portfolio of 
 
 The repository is organized into several major projects and collections:
 
-- **Boggle Game** — Full Java implementation of the Boggle word game
+- **Boggle Game** — Word game playable in the browser, with the original Java console version
 - **Computer Science Labs & Assignments** — Python, Java, RISC-V Assembly, SQL, and Turing machine labs covering OOP, design patterns, data structures, computer architecture, databases, machine learning, and theory of computation
 - **Shadow In The Dark** — Horror game written in RISC-V assembly, playable in the browser
 - **Inventory Server** — Distributed microservice backend with load balancing, caching, and persistence
@@ -42,11 +42,11 @@ git subtree add --prefix=Repository-Name https://github.com/AbdulDevHub/Reposito
 
 ---
 
-## 🎲 Boggle Game (Java)
+## 🎲 Boggle Game (Java And JavaScript)
 
-📁 `Boggle Game/`
+📁 `Boggle Game/` — [Full README](./Boggle%20Game/README.md)
 
-A complete **Java-based implementation of the Boggle word game**, including game logic, scoring, persistence, and testing.
+The **Boggle word game**, first written in Java for the console and then rebuilt for the browser with dice you can drag across. [Play it here](https://archive-mountain.netlify.app/University/Boggle%20Game/).
 
 ### Key Features
 
@@ -55,10 +55,11 @@ A complete **Java-based implementation of the Boggle word game**, including game
 - Persistent storage for saved games and scores
 - Unit tests to verify correctness
 - Modular architecture (game logic, grid, stats, storage)
+- Browser version with 3D dice, a sand timer, turns for up to four players, and a search that finds every word on the board
 
 ### Technologies & Concepts
 
-- Java
+- Java and JavaScript
 - OOP principles
 - File I/O
 - Unit testing
@@ -66,7 +67,7 @@ A complete **Java-based implementation of the Boggle word game**, including game
 
 ### Screenshot
 
-![Boggle Game Screenshot](./Boggle%20Game/boggle.jpeg)
+![Boggle Game Screenshot](./Boggle%20Game/Screenshot.png)
 
 ---
 

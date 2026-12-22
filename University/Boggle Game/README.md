@@ -1,27 +1,74 @@
-# Boggle Game
+# 🎲 Boggle: Shake The Dice And Find The Words
 
-<img height="400" src="https://github.com/AbdulDevHub/Boggle-Game/blob/master/boggle.jpeg?raw=true">
+[<img src="./Screenshot.png" alt="A teal tray of white letter dice with a line spelling BOGGLE, a sand timer, and the words found so far" width="100%">](https://archive-mountain.netlify.app/University/Boggle%20Game/)
 
-## Overview
+Shake a tray of letter dice, drag across them to spell words before the sand runs out, then see every word you missed. It began as a Java console game for a university course (kept in [`java/`](./java)) and now has a proper interface.
 
-This repository contains the code for a Boggle game implemented in Java. The game involves finding words in a grid of letters that are randomly placed.
+**[Play it in the browser](https://archive-mountain.netlify.app/University/Boggle%20Game/)**
 
-## Game Instructions
+---
 
-1. The Boggle board contains a grid of letters that are randomly placed.
-2. Players try to find words in this grid by joining the letters.
-3. A word can be formed by connecting adjoining letters on the grid. Two letters adjoin if they are next to each other horizontally, vertically, or diagonally.
-4. The words you find must be at least 4 letters long, and you can't use a letter twice in any single word.
-5. Points are based on word length: a 4-letter word is worth 1 point, 5-letter words earn 2 points, and so on.
-6. After you find as many words as you can, the game will find all the remaining words.
+## 🎮 How To Play
 
-## Setup
+- Join dice that touch: sideways, up, down or diagonally. Each die counts once per word.
+- Words need at least 4 letters. A 4-letter word is worth 1 point, a 5-letter word 2, and so on.
+- When you finish, the computer finds the words you missed.
 
-To run this game locally, follow these steps:
+| Input | Action |
+| --- | --- |
+| Drag across the dice | Spell a word and submit it when you let go |
+| Tap or click dice one by one | Spell a word; tap the last die again to submit |
+| Type | Spell a word; the dice light up as you go |
+| `Enter`, `Backspace`, `Esc` | Submit, take back a letter, clear the word |
 
-1. Clone the repository
-2. Navigate to the project directory
-3. Compile the Java files
-4. Run the game
+---
 
-<br>
+## ✨ Features
+
+- **Two boards**: 4 × 4 or 5 × 5, using the same dice as the Java version, or your own letters.
+- **Up to four players**: take turns on one board, 30 seconds each. A word counts for whoever finds it first.
+- **See it on the dice**: point at any word in the results to trace it on the board.
+- **Pick up where you left off**: an unfinished round is saved in your browser, along with your best score and longest word.
+- **Share a board**: copy a link that opens with the same letters.
+
+---
+
+## ⚙️ How It Works
+
+| File | What it does |
+| --- | --- |
+| `src/board.js` | The dice, which tiles touch, and the search for every word |
+| `src/round.js` | One round: turns, scoring and what counts |
+| `src/tray.js` | The 3D dice, dragging and tapping |
+| `src/store.js` | Remembers the unfinished round, records and sound setting |
+| `src/clock.js`, `src/sound.js` | The sand timer, and sounds made with Web Audio |
+| `src/main.js` | Connects the pieces to the page |
+
+- **Finding every word**: the word list is sorted, so words with the same beginning sit next to each other. Each step across the board narrows that stretch and gives up once it is empty. A 5 × 5 board takes a few milliseconds.
+- **Two word lists**: the computer only finds everyday words, so it never blames you for missing "gyplure". If you do find a rare one, it still counts.
+- **Differences from the Java version**: a Q die reads "Qu", names of people and places don't count, and several players each keep their own score.
+
+No libraries and no build step.
+
+---
+
+## 🚀 Development
+
+Serve the folder with any static server and open `index.html`. Run the tests with Node 22 or newer:
+
+```bash
+npm test
+```
+
+`node tools/make-words.mjs` rebuilds `words.txt`. To play the Java version, run these inside `java/`:
+
+```bash
+javac Main.java
+java Main
+```
+
+---
+
+## 🙏 Credits
+
+Word list: [ENABLE](https://github.com/dolph/dictionary) (public domain). Font: Archivo (SIL Open Font License, see `fonts/`). Boggle is a trademark of Hasbro; this is a student project with no connection to it.

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Boggle: Shake The Dice And Find The Words</title>
+    <meta name="description" content="Shake a tray of letter dice, drag across them to spell words before the sand runs out, then watch the computer find the ones you missed." />
+    <meta name="theme-color" content="#ff7a3d" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body data-screen="setup">
+    <header class="top">
+      <h1>Boggle</h1>
+      <nav>
+        <button type="button" class="plain" id="help-open">How To Play</button>
+        <button type="button" class="plain" id="sound">Sound On</button>
+        <a class="plain wide" href="https://github.com/AbdulDevHub/Archive-Mountain/tree/main/University/Boggle%20Game">Source On GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="strip">
+        <p id="spelled" aria-live="polite"></p>
+        <p id="message" role="status"></p>
+        <button type="button" class="button" id="enter" hidden>Enter</button>
+      </div>
+
+      <div class="tray" id="tray" role="group" aria-label="The dice"></div>
+
+      <div class="clock" id="clock">
+        <svg class="glass" viewBox="0 0 140 250" aria-hidden="true">
+          <defs>
+            <clipPath id="inside"><path d="M28 27H112C112 72 76 96 76 125C76 154 112 178 112 223H28C28 178 64 154 64 125C64 96 28 72 28 27Z" /></clipPath>
+          </defs>
+          <path class="bulb" d="M24 22H116C116 74 81 98 81 125C81 152 116 176 116 228H24C24 176 59 152 59 125C59 98 24 74 24 22Z" />
+          <g clip-path="url(#inside)">
+            <path class="sand" id="sand-top" />
+            <path class="sand" id="sand-bottom" />
+            <path class="sand stream" id="stream" d="M68.5 116H71.5V224H68.5Z" />
+          </g>
+          <path class="shine" d="M37 36C39 62 50 80 60 96" />
+          <path class="cap" d="M14 6H126V24H14ZM14 226H126V244H14Z" />
+        </svg>
+        <p class="time"><span id="time">3:00</span></p>
+      </div>
+
+      <section class="pad" aria-live="off">
+        <form id="setup" novalidate>
+          <h2>New Round</h2>
+          <button type="button" class="button strong" id="continue" hidden>Continue Your Last Round</button>
+          <fieldset>
+            <legend>Players</legend>
+            <div class="choices">
+              <label><input type="radio" name="players" value="1" checked /><span>1</span></label>
+              <label><input type="radio" name="players" value="2" /><span>2</span></label>
+              <label><input type="radio" name="players" value="3" /><span>3</span></label>
+              <label><input type="radio" name="players" value="4" /><span>4</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Board</legend>
+            <div class="choices">
+              <label><input type="radio" name="size" value="4" checked /><span>4 × 4</span></label>
+              <label><input type="radio" name="size" value="5" /><span>5 × 5</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Time</legend>
+            <div class="choices">
+              <label><input type="radio" name="time" value="timed" checked /><span id="timed-label">3 Minutes</span></label>
+              <label><input type="radio" name="time" value="free" /><span>No Limit</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Letters</legend>
+            <div class="choices">
+              <label><input type="radio" name="letters" value="dice" checked /><span>Shake The Dice</span></label>
+              <label><input type="radio" name="letters" value="own" /><span>My Own</span></label>
+            </div>
+            <div id="own" hidden>
+              <label for="own-letters" id="own-label">Type 16 letters, row by row</label>
+              <input id="own-letters" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="own-note" />
+              <p id="own-note"></p>
+            </div>
+          </fieldset>
+          <button class="button strong" id="start">Shake The Tray</button>
+        </form>
+
+        <div id="playing">
+          <ol class="players" id="players"></ol>
+          <ul class="words" id="found" aria-label="Words found"></ul>
+          <p class="empty" id="nothing-yet">Drag across touching dice to spell a word, or just type it. Four letters or more.</p>
+          <div class="actions">
+            <button type="button" class="button" id="pass">Pass</button>
+            <button type="button" class="button" id="end">End Round</button>
+          </div>
+        </div>
+
+        <div id="results">
+          <h2 id="result-title" tabindex="-1"></h2>
+          <p id="result-text"></p>
+          <div class="actions">
+            <button type="button" class="button strong" id="again">Shake Again</button>
+            <button type="button" class="button" id="change">Change Setup</button>
+            <button type="button" class="button" id="share">Copy Board Link</button>
+          </div>
+          <div class="lists" id="lists"></div>
+          <dl class="record" id="record"></dl>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="help" aria-labelledby="help-title">
+      <h2 id="help-title">How To Play</h2>
+      <ul>
+        <li>Spell words by joining dice that touch: sideways, up, down or diagonally.</li>
+        <li>Words need at least 4 letters, and each die can be used once per word.</li>
+        <li>A 4-letter word is worth 1 point, a 5-letter word 2, and so on.</li>
+        <li>When you finish, the computer finds the words you missed.</li>
+        <li>With several players, you take turns. Finding a word or passing ends your turn, and the round is over once everyone passes in a row.</li>
+      </ul>
+      <p>Drag across the dice, tap them one by one, or type. <kbd>Enter</kbd> submits, <kbd>Backspace</kbd> takes back a letter and <kbd>Esc</kbd> clears the word.</p>
+      <form method="dialog"><button class="button strong">Got It</button></form>
+    </dialog>
+  </body>
+</html>
