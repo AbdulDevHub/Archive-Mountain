@@ -40,10 +40,10 @@ uv run find_loop.py clip.mp4 --skip 30 --min-length 10 --out loops
 
 ## `wav_to_mp3.py`: Batch WAV → MP3
 
-Converts narration from `Project Valley/Audio Generation` into speech-quality MP3s with ffmpeg.
+Converts narration from `Audio Generation` into speech-quality MP3s with ffmpeg.
 
 ```bash
-uv run wav_to_mp3.py "../Project Valley/Audio Generation/audio"
+uv run wav_to_mp3.py "Audio Generation/audio"
 uv run wav_to_mp3.py audio --bitrate 96k --delete-wav
 ```
 
@@ -51,7 +51,7 @@ Options: `--bitrate` (default `64k`), `--out`, `--force` (overwrite existing MP3
 
 ## `download_stories.py`: Multi-Page Story Downloader
 
-Saves multi-page web stories as `.txt` files with a `Title / Description / URL` header and a `=====` separator, which `Project Valley/Audio Generation/scripts/story-parser.js` reads.
+Saves multi-page web stories as `.txt` files with a `Title / Description / URL` header and a `=====` separator, which `Audio Generation/scripts/story-parser.js` reads.
 
 ```bash
 uv run download_stories.py --list stories.txt --out Downloaded_Stories

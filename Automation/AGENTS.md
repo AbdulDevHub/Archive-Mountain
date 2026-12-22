@@ -8,13 +8,13 @@ A monorepo of unrelated personal automation tools, one folder ("valley") per kin
 
 ## Stack
 - `Script Valley/`: Python 3.12 uv project (requests, bs4, opencv-python, numpy, pdf2image, pillow; ruff for dev). Poppler and ffmpeg are external binaries.
-- `Project Valley/Audio Generation/`: Node ESM run with bun or node, `kokoro-js` (Kokoro-82M ONNX q8). There's also a Colab notebook port in Python.
+- `Script Valley/Audio Generation/`: Node ESM run with bun or node, `kokoro-js` (Kokoro-82M ONNX q8). There's also a Colab notebook port in Python.
 - `Tampermonkey Valley/`: standalone `.user.js` userscripts.
 - `GitHub Valley/`: Bash + `gh` CLI. The root `.github/workflows/sync-labels.yml` runs it daily using the `LABELS_TOKEN` secret.
 
 ## Commands
 - Python: `cd "Script Valley" && uv sync && uv run <script>.py --help`; lint with `uv run ruff check .`
-- TTS: `cd "Project Valley/Audio Generation" && bun install && bun run generate` (or `bun run voices`)
+- TTS: `cd "Script Valley/Audio Generation" && bun install && bun run generate` (or `bun run voices`)
 - Labels: `bash "GitHub Valley/update-all-labels.sh" --dry-run` is read-only and safe; without `--dry-run` it writes to GitHub.
 - Verify: cd "Script Valley" && uv run ruff check . && cd .. && bash -n "GitHub Valley/lib/labels.sh" "GitHub Valley/init-labels.sh" "GitHub Valley/update-all-labels.sh" "GitHub Valley/new-repo.sh"
 
@@ -29,7 +29,7 @@ A monorepo of unrelated personal automation tools, one folder ("valley") per kin
 ## Boundaries
 - Never commit `stories/`, `audio/`, `assets/`, media, PDFs or `ffmpeg.exe` (all git-ignored). The story text is private local data.
 - Running the label scripts without `--dry-run` edits labels on every repo, so ask first.
-- `Sketchfab.user.js` and `Disable Bing Scroll.user.js` are third-party. Keep their author credits.
+- `Disable Bing Scroll.user.js` is third-party. Keep its author credit.
 
 ## More
 - `README.md`: plain-language overview and usage for each valley. Each valley folder has its own README with full options.

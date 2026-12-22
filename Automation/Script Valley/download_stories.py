@@ -3,7 +3,7 @@
 download_stories.py
 -------------------
 Download multi-page web stories as plain .txt files, ready for
-`Project Valley/Audio Generation`.
+`Audio Generation`.
 
 Two input modes:
   --author URL   scrape every story link (/s/...) on an author's works page

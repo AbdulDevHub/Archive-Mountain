@@ -2,12 +2,12 @@
 """
 wav_to_mp3.py
 -------------
-Batch-convert .wav files (e.g. narration from Project Valley/Audio Generation)
+Batch-convert .wav files (e.g. narration from Audio Generation)
 to compact speech-quality MP3s with ffmpeg. A 30-minute 24 kHz WAV (~85 MB)
 becomes ~14 MB at 64k.
 
 Usage:
-  uv run wav_to_mp3.py "../Project Valley/Audio Generation/audio"
+  uv run wav_to_mp3.py "Audio Generation/audio"
   uv run wav_to_mp3.py audio --bitrate 96k --delete-wav
 """
 

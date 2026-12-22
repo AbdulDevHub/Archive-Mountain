@@ -34,6 +34,6 @@ node generate.mjs "C:\path\to\texts" --out "C:\path\to\audio" --voice af_nicole 
 - Files that already have audio are skipped, so re-runs only fill gaps.
 - If a chunk fails, it's reported and skipped. The rest of the file still renders.
 - Recommended voices: `af_nicole`, `af_heart`, `af_bella`.
-- To shrink output, run `uv run wav_to_mp3.py "../Project Valley/Audio Generation/audio"` from `Script Valley`.
+- To shrink output, run `uv run wav_to_mp3.py "Audio Generation/audio"` from `Script Valley`.
 
 `stories/`, `audio/` and `voice_samples/` are git-ignored.
