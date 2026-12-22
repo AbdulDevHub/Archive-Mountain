@@ -19,7 +19,13 @@ How each was checked:
 - **Added to the gallery**: CareerFlow (demo), Chess Whisperer, The Interview. Burst Pile joined the Playground.
 - **Redesigned**: Discord Thread Extractor (was `Websites/Oneshot`), Gitmoji Helper, Chess Whisperer's demo.
 - **Kept**: Recurrly (for now).
-- **Ask again**: PWA Notes (a practice page on installable web apps; the owner wasn't sure why it exists), Magic Card, Image Resizer, Screen Recorder, and which Playground effects to keep.
+
+## Round Three (owner's answers, done 2026-12-21)
+- **Effects**: all 25 stay. Magic Card joined the Playground (26).
+- **Redesigned**: Button Gallery, Grid Spotlight, Spotlight Effect, Split Screen Slider.
+- **Improved**: Chess Whisperer (pieces glide), Bulk File Renamer (dates choice, advice for Windows).
+- **Deleted**: PWA Notes.
+- **Left as they are**: Image Resizer, Screen Recorder.
 
 ## Fix First
 | # | Problem | Where |

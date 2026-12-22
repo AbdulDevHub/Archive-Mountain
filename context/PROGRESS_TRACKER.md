@@ -7,7 +7,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 ## Current state
 - One repo for everything: Web Mountain, University Mountain, Automation Mountain, Mobile Mountain, Case-Cobra and Modern-AliExpress were merged into Archive Mountain with full history (every commit keeps its author and date; 33 duplicate commits from an earlier Archive→Web move were dropped so nothing counts twice on the contribution graph).
 - Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 23 approved projects in four valleys: Tools, Design, Apps, Games.
-- Combined sites: the Effects Playground (`Effects/Playground/`, 25 effects) and the Apple Homepage (`Designs/Apple Homepage/`, Mac + iPhone pages, the iPhone page ported from WebGi to React Three Fiber).
+- Combined sites: the Effects Playground (`Effects/Playground/`, 26 effects) and the Apple Homepage (`Designs/Apple Homepage/`, Mac + iPhone pages, the iPhone page ported from WebGi to React Three Fiber).
 - Deploy: `build.sh` builds everything, then `Gallery/tools/assemble-site.mjs` copies only gallery projects into `_site/` (Netlify's publish dir).
 - Xianxia Ascension (`Websites/Xianxia Ascension/`, a 3D Xianxia touch-typing trainer, React Three Fiber + pnpm) joined via `git subtree add` with its full history; built by `build.sh` as `/projects/xianxia-ascension/` and shown in the Games valley. Its own rules live in its `AGENTS.md`.
 
@@ -17,7 +17,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - All 39 issues from the merged repos are transferred here (#33–#71, labels re-applied since transfers drop them). The owner deletes the 6 old repos by hand.
 
 ## Next steps
-- **Start here: round three of the audit.** Rounds one and two are done (`context/PROJECT_AUDIT.md`). The owner's private review page now asks which Playground effects to keep, plus Magic Card, PWA Notes, Image Resizer and Screen Recorder. Delete nothing before approval.
+- **Start here**: three audit rounds are done (`context/PROJECT_AUDIT.md`). Not reviewed by the owner yet: backend, most university projects and the smaller experiments.
 - **UNO**: the owner wants to come back to it and take the design to the next level.
 - **Midnight Passages**: merge its best parts into Midnight Chronicles (noted in that extension's tracker).
 - **Later, the owner's idea**: once the effects are sorted, use the favourites (Fluid Flame first) as design references for the AI on future websites.
@@ -36,6 +36,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-21 (Audit round three)**: The owner kept all effects. Added Magic Card to the Playground, rebuilt Button Gallery, Grid Spotlight, Spotlight Effect and Split Screen Slider, and deleted PWA Notes. Chess pieces glide. Bulk File Renamer: found why ZIPs from the live site lost dates. Windows marks them as from the internet and resets modified dates while extracting; unblocking the ZIP first avoids it, so the app now says so.
 - **2026-12-21 (Audit round two)**: Deleted 17 projects and kept the good design ideas in `Designs/Inspiration/`. CareerFlow got a browser demo (`demo-site/`) plus skill matching and dashboard filters from Job-Pilot. Rebuilt the Discord Thread Extractor (new reader with tests), the Gitmoji Helper page and the chess demo (drag, hints, move list, a count of how often it guesses you). Bulk File Renamer can rename in place and set dates to now. The Interview is playable online (sound shrunk from 111 MB to 4 MB). Every gallery page gets a description and share preview at build time. Many small fixes to effects and older pages. Renaming in place never overwrites a file and undoes itself on failure (`npm test` in Bulk File Renamer). Removed the Google tracking inherited with two fluid effects.
 - **2026-12-21 (Audit round one)**: Removed the AI Toolkit (and its Netlify functions), Techno Explosion, Fancy Green, Drone Series, Skynet Eats, Video Background Website, Shine Effect, Rename Files, Job Board, GSAP-Practice, FastAPI and the assembly textbook. Design notes from the two templates are in `Designs/Inspiration/`. Rebuilt the Effects Playground around a large preview and a picture strip, wrote an original Links To Bookmarks tool, fixed Midnight Passages (name, logo, phones), the Console Wars animation and two gallery descriptions, and hid the owner's email in the CareerFlow screenshots.
 - **2026-12-21 (Chess Whisperer, Midnight Chronicles)**: Added both with `git subtree add` and full history (Chess Whisperer from the team's `main` at `706b05a`). Published the owner's chess demo and removed local folder paths from its model file.
