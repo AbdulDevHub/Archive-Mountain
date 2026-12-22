@@ -54,7 +54,8 @@ const MainScreen = () => {
     }, []);
 
     return (
-        <div className="wrapper">
+        <main className="wrapper">
+            <h1 className="visually-hidden">Pay Card</h1>
             <CForm
                 cardMonth={state.cardMonth}
                 cardYear={state.cardYear}
@@ -79,7 +80,7 @@ const MainScreen = () => {
                     cardDateRef={cardElementsRef.cardDate}
                 ></Card>
             </CForm>
-        </div>
+        </main>
     );
 };
 
