@@ -27,9 +27,10 @@ const painted = () => new Promise((resolve) => {
 });
 
 // One question at a time: the model can't answer two at once
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms)); // animations stop in background tabs
 let queue = Promise.resolve();
 function rankLegalMoves(position) {
-  const answer = queue.then(painted).then(() => rankNow(position));
+  const answer = queue.then(() => Promise.race([moving, pause(900)])).then(painted).then(() => rankNow(position));
   queue = answer.catch(() => {});
   return answer;
 }
@@ -59,9 +60,10 @@ async function modelMove() {
     return;
   }
   if (current !== game) return; // a new game started while the model was thinking
-  game.move(ranked[0].move.san);
+  const played = game.move(ranked[0].move.san);
   showTopMoves("What It Considered", ranked.slice(0, 3));
   render();
+  showMove(played);
   await guessHuman();
 }
 
@@ -158,6 +160,56 @@ const squareAt = (i) => {
   return "abcdefgh"[index % 8] + (8 - Math.floor(index / 8));
 };
 
+// Pieces glide to their new square as if a hand moved them. The model waits for them to arrive.
+let moving = Promise.resolve();
+const stillness = matchMedia("(prefers-reduced-motion: reduce)");
+const buttonAt = (square) => [...$("board").children].find((_, i) => squareAt(i) === square);
+
+function glide(from, to, captured) {
+  if (stillness.matches) return;
+  const start = buttonAt(from), end = buttonAt(to), piece = end.querySelector("svg");
+  if (!piece) return;
+  const dx = start.offsetLeft - end.offsetLeft, dy = start.offsetTop - end.offsetTop;
+  const time = Math.min(700, 280 + (Math.hypot(dx, dy) / end.offsetWidth) * 70);
+  let taken;
+  if (captured) {
+    // The captured piece stays until the other one lands on it
+    taken = document.createElement("i");
+    taken.className = "taken";
+    taken.innerHTML = pieceSvg(captured.color, captured.type);
+    buttonAt(captured.square).append(taken);
+  }
+  piece.classList.add("gliding");
+  const flight = piece.animate(
+    [
+      { transform: `translate(${dx}px, ${dy}px)` },
+      { transform: `translate(${dx * 0.94}px, ${dy * 0.94}px) scale(1.1)`, offset: 0.16 },
+      { transform: `translate(${dx * 0.05}px, ${dy * 0.05}px) scale(1.1)`, offset: 0.86 },
+      { transform: "none" },
+    ],
+    { duration: time, easing: "cubic-bezier(0.45, 0, 0.25, 1)" },
+  );
+  const landed = flight.finished.catch(() => {}).then(() => {
+    piece.classList.remove("gliding");
+    taken?.remove();
+  });
+  moving = Promise.all([moving, landed]);
+}
+
+const rookPath = (move) => {
+  const rank = move.from[1];
+  if (move.isKingsideCastle()) return [`h${rank}`, `f${rank}`];
+  if (move.isQueensideCastle()) return [`a${rank}`, `d${rank}`];
+};
+
+function showMove(move, carried) {
+  const rook = rookPath(move);
+  if (rook) glide(...rook);
+  if (carried) return; // you already dragged it there
+  const square = move.isEnPassant() ? move.to[0] + move.from[1] : move.to;
+  glide(move.from, move.to, move.captured && { color: move.color === "w" ? "b" : "w", type: move.captured, square });
+}
+
 function render() {
   const last = game.history({ verbose: true }).at(-1);
   const hint = hintOn && expected && game.turn() === human ? expected[0].move : null;
@@ -178,7 +230,13 @@ function render() {
     button.classList.toggle("hinted", square === hint?.from || square === hint?.to);
     if (i % 8 === 0) button.dataset.rank = square[1];
     if (i > 55) button.dataset.file = square[0];
-    button.innerHTML = (piece ? pieceSvg(piece.color, piece.type) : "") + (i > 55 ? `<small aria-hidden="true">${square[0]}</small>` : "");
+    // Leave unchanged squares alone, so a piece on its way isn't cut short
+    const holds = `${square}${piece ? piece.color + piece.type : ""}`;
+    if (button.dataset.holds !== holds) {
+      button.dataset.holds = holds;
+      button.innerHTML = (piece ? pieceSvg(piece.color, piece.type) : "") + (i > 55 ? `<small aria-hidden="true">${square[0]}</small>` : "");
+    }
+    button.querySelector("svg")?.style.removeProperty("transform");
     const name = piece ? `${piece.color === "w" ? "white" : "black"} ${PIECE_NAMES[piece.type]}` : "empty";
     button.ariaLabel = `${square}, ${name}${targets.includes(square) ? ", legal move" : ""}`;
   });
@@ -203,6 +261,7 @@ function clickSquare(square) {
   render();
 }
 
+let carried = false; // whether the last piece was dropped by dragging
 function playHuman(from, to, promotion) {
   const played = game.move({ from, to, promotion });
   if (expected) {
@@ -212,6 +271,8 @@ function playHuman(from, to, promotion) {
   expected = null;
   selected = null;
   render();
+  showMove(played, carried);
+  carried = false;
   if (!game.isGameOver()) modelMove();
 }
 
@@ -219,6 +280,7 @@ function askPromotion(from, to) {
   const box = $("promotion");
   const close = () => {
     box.hidden = true;
+    carried = false;
     selected = null;
     render();
   };
@@ -270,8 +332,10 @@ addEventListener("pointerup", (event) => {
   setTimeout(() => {
     removeEventListener("click", ignore, { capture: true });
     const square = target && squareAt([...$("board").children].indexOf(target));
+    carried = true;
     if (square && square !== selected) clickSquare(square);
     else render();
+    if ($("promotion").hidden) carried = false;
   });
 });
 addEventListener("pointercancel", () => {
@@ -282,6 +346,7 @@ addEventListener("pointercancel", () => {
 function newGame(color) {
   game = new Chess();
   human = color;
+  carried = false;
   selected = null;
   expected = null;
   reads = [];
@@ -316,13 +381,18 @@ function buildBoard() {
 $("new-white").onclick = () => newGame("w");
 $("new-black").onclick = () => newGame("b");
 $("undo").onclick = () => {
+  carried = false;
   $("promotion").hidden = true;
-  game.undo();
-  game.undo();
+  const undone = [game.undo(), game.undo()];
   reads.pop();
   selected = null;
   clearTopMoves();
   render();
+  for (const move of undone) {
+    glide(move.to, move.from);
+    const rook = rookPath(move);
+    if (rook) glide(...rook.reverse());
+  }
   guessHuman();
 };
 $("hint").onclick = () => {
