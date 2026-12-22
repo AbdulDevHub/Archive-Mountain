@@ -27,7 +27,9 @@ Websites/Bulk File Renamer/file-renamer/
 Websites/Gitmoji-Helper/gitmoji-helper/
 Websites/Midnight Passages/midnight-passages/
 Websites/Flappy Bird/www/main.js
-Designs/Animated CSS Login Form/public/build/
 
 # Vendored library, not build output
 !Effects/Ink Fluid/dist/
+
+# Private keys left on disk by deleted projects
+.insforge/
