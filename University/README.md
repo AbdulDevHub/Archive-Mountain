@@ -16,6 +16,7 @@ The repository is organized into several major projects and collections:
 - **Inventory Server** — Distributed microservice backend with load balancing, caching, and persistence
 - **Map Plotting & Search** — Phone calls over a map of Toronto, with filters and bills, in Python
 - **The Twine Interview** — Interactive narrative game exploring bias and decision-making
+- **[Papers And Slides](./Papers%20And%20Slides)** — Essays, design studies, slide decks and a podcast, readable page by page on [Inside The Mountain](https://archive-mountain.netlify.app/inside/#papers)
 - **Merged-In Projects** — Pygame arcade shooter, interactive web exhibition, Huffman compression tool, Reddit data analysis, and Tkinter task manager
 
 Each section below links directly to its folder and explains its technical focus.
