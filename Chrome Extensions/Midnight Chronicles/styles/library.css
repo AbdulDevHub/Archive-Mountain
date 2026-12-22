@@ -283,6 +283,7 @@
   color: var(--on-glass);
   text-decoration-color: currentColor;
 }
+#demoBtn,
 #reconnectBtn,
 #backToLibBtn {
   margin-top: 18px;
@@ -295,9 +296,21 @@
 .home .hint {
   margin: 20px 0 0;
   max-width: 34ch;
+  text-wrap: balance;
   font-size: 13px;
   line-height: 1.55;
   color: var(--on-glass-muted);
+}
+.home .hint-demo,
+.demo-only .home-drop,
+.demo-only .hint-own {
+  display: none;
+}
+.demo-only .hint-demo {
+  display: block;
+}
+.demo-only #demoBtn {
+  margin-top: 28px;
 }
 .home .hint code {
   background: rgb(255 255 255 / 0.12);
@@ -757,5 +770,21 @@
   }
   .tools-gap {
     display: none;
+  }
+  .home-panel {
+    padding-inline: 22px;
+  }
+  .home-drop {
+    aspect-ratio: 1.12;
+  }
+  .home-drop-body {
+    padding-top: 0;
+  }
+  .home-drop-body p {
+    max-width: 9em;
+  }
+  .home-upload {
+    width: 40px;
+    height: 40px;
   }
 }

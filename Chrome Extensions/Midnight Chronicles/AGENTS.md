@@ -7,7 +7,8 @@ After any meaningful change to this project, update this file, `context/PROGRESS
 ## Project overview
 Midnight Chronicles: a Chrome MV3 extension that turns a folder of markdown stories (or one `.md` file)
 into a library of generated book covers (2D grid or 3D bookcase with a pinned 3D preview) and a
-page-turning two-page reader over a looping ambience video. Single user, fully offline.
+page-turning two-page reader over a looping ambience video. Single user, fully offline. Also published as a web page in
+Archive Mountain's gallery (App Valley), where visitors use the demo library.
 
 ## Tech stack
 - Vanilla HTML/CSS/JS, native ES modules in `src/`, no runtime dependencies, no bundler, no build step.
@@ -22,6 +23,7 @@ page-turning two-page reader over a looping ambience video. Single user, fully o
 - Test: `npm test` (generates fixtures into `tests/fixtures/`, then Playwright; ~15 s)
 - Verify: npm test
 - Screenshots: `node tools/make-shots.mjs <outDir>` (needs `npm run serve`); speed check: `node tools/perf.mjs`
+- Demo library: `node tools/make-demo.mjs` rewrites `demo/` (nine public-domain books and `library.json`, their precomputed details). Rerun it after changing `storyMeta` in `src/story.js`; a test checks they match.
 - Icons: `npm run icons` (GPU marbled paper + gold frame + a gold full moon straight on the paper, no plate; each size drawn at its own size); fonts: `npm run fonts` (see `tools/copy-fonts.mjs`)
 - Scratch dev scripts (gitignored) go in `tools/scratch/` so `@playwright/test` resolves, e.g. a marbling contact sheet.
 - Load in Chrome: chrome://extensions → Developer mode → Load unpacked → this folder. Shortcut Alt+M.
@@ -36,6 +38,8 @@ page-turning two-page reader over a looping ambience video. Single user, fully o
 - Reading position is stored as `{ block, frac }`, never a page number, so text size / window size changes keep the place.
 - Covers are one blueprint (owner's choice): gold-veined marbled paper + gold Cinzel title centred on a calm "title pool" (two plain, rimless drops of one ink laid last in every recipe; the second centre must sit inside the first or a sliver shows), a third on a framed plate. Papers are images, words are HTML on top; never bake text into a paper. Interface headings use Inter, never a serif display face (owner dislikes it).
 - Navigation: the logo is Home (`views.showHome`), even with a library open; there are no open buttons in the navbar (owner's choice), only the Home drop zone.
+- Spines (`spineHTML`): titles over 18 characters take two lines on books at least 44 px thick; author names over 11 characters become initials and a surname.
+- Home without `showDirectoryPicker` (`#empty.demo-only`) hides the drop zone and makes the demo button gold.
 - Bookcase hover: a book turns fully (rotateY -90deg) to face the room and slides back when the pointer leaves its shelf; the preview keeps the last hovered book.
 - Reader text: paragraphs are spaced (margin), never first-line indented (owner's choice). A new book opens shut on its cover and waits; a started book opens at its saved place.
 - Reader pages: 1 = front cover, 2 = inside cover, 3 = title page, 4.. = text, then inside back cover and back cover (see `src/reader.js` header). The first and last pages must stay the covers.
@@ -50,6 +54,7 @@ page-turning two-page reader over a looping ambience video. Single user, fully o
 - Commits: gitmoji + conventional type (user's `gitmoji-commit` skill).
 
 ## Boundaries
+- `demo/` is generated and public. Read any book you add for slurs and dated wording first, and keep Project Gutenberg's name and header out of it.
 - `tests/fixtures/` is generated (`tools/make-fixtures.mjs`); don't hand-edit.
 - `fonts/` and `icons/*.png` are vendored/generated binaries.
 - The user's real stories are private; never copy them into the repo or screenshots. The two included scenes in `ambience/` were added by the owner and are fine to commit; screenshots still use a generated video.

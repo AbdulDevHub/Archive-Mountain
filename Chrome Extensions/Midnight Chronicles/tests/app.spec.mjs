@@ -36,18 +36,20 @@ test("parser: frontmatter, chapters, taglines and fallbacks", async ({ page }) =
 test("covers are stable per story and pick a series by word count", async ({ page }) => {
   await openApp(page)
   const r = await page.evaluate(async () => {
-    const { design, coverHTML } = await import("/src/covers.js")
+    const { design, coverHTML, spineAuthor } = await import("/src/covers.js")
     const mk = (title, wordCount) => ({ title, author: "A", wordCount })
     const a = coverHTML(mk("Same", 5000)).replace(/id="g\d+"|url\(#g\d+\)/g, "")
     const b = coverHTML(mk("Same", 5000)).replace(/id="g\d+"|url\(#g\d+\)/g, "")
     return {
       same: a === b,
       series: [1000, 7500, 20000, 80000].map((w) => design(mk("T" + w, w)).series.name),
+      authors: ["Ada Marlowe", "Arthur Conan Doyle", "J.R.R. Tolkien", "Martin Luther King Jr.", "Unknown author"].map(spineAuthor),
       thin: design(mk("x", 1000)).thickness,
       thick: design(mk("y", 80000)).thickness,
     }
   })
   expect(r.same).toBe(true)
+  expect(r.authors).toEqual(["Ada Marlowe", "A. C. Doyle", "J.R.R. Tolkien", "M. L. King Jr.", "Unknown author"])
   expect(r.series).toEqual(["Short Story", "Novelette", "Novella", "Novel"])
   expect(r.thick).toBeGreaterThan(r.thin + 30)
 })
@@ -87,6 +89,50 @@ test("library loads stories at the root and matches author pictures", async ({ p
   await expect(page.locator(".card")).toHaveCount(5)
   await page.keyboard.press("v")
   await expect(page.locator(".sb")).toHaveCount(5)
+  expect(errors).toEqual([])
+})
+
+test("the demo library shows every cover series and leaves your own folder remembered", async ({ page }) => {
+  const errors = await openApp(page)
+  await openFixtureLibrary(page)
+  await page.click("#homeBtn")
+  await page.click("#demoBtn")
+  await expect(page.locator(".sb")).toHaveCount(9)
+  const r = await page.evaluate(async () => {
+    const { lib, readStoryText } = window.mc.library
+    const { storyMeta } = await import("/src/story.js")
+    const { design } = await import("/src/covers.js")
+    const { db } = await import("/src/db.js")
+    const stale = []
+    for (const s of lib.stories) {
+      const meta = storyMeta(await readStoryText(s), s.fileName)
+      if (JSON.stringify(meta) !== JSON.stringify(Object.fromEntries(Object.keys(meta).map((k) => [k, s[k]])))) stale.push(s.fileName)
+    }
+    return { stale, series: [...new Set(lib.stories.map((s) => design(s).series.name))].sort(), remembered: (await db.get("kv", "libraryRoot")).name }
+  })
+  expect(r).toEqual({ stale: [], series: ["Novel", "Novelette", "Novella", "Short Story"], remembered: "Stories" })
+
+  await page.locator(".sb", { hasText: "The Open Window" }).click()
+  await page.waitForFunction(() => window.mc.reader.state.laidOut && !window.mc.reader.state.flip)
+  await page.keyboard.press("ArrowRight")
+  await page.waitForFunction(() => !window.mc.reader.state.flip)
+  await expect(page.locator(".pg-r .titlepage h1")).toHaveText("The Open Window")
+  await page.keyboard.press("Escape")
+  await page.click("#homeBtn")
+  await expect(page.locator("#backToLibBtn")).toHaveText("Back To Demo Library (9)")
+  expect(errors).toEqual([])
+})
+
+test("a browser that can't open folders says so and still offers the demo", async ({ page }) => {
+  await page.addInitScript(() => {
+    delete window.showDirectoryPicker
+    delete window.showOpenFilePicker
+  })
+  const errors = await openApp(page)
+  await expect(page.getByText("open this page in Chrome on a computer")).toBeVisible()
+  await expect(page.locator(".home-drop")).toBeHidden()
+  await page.click("#demoBtn")
+  await expect(page.locator(".sb")).toHaveCount(9)
   expect(errors).toEqual([])
 })
 

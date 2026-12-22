@@ -126,13 +126,25 @@ export function coverHTML(story, { large = false, bare = false } = {}) {
   )
 }
 
+/** A long author name keeps its last word and shortens the rest, as on real spines: "A. C. Doyle". */
+export function spineAuthor(author) {
+  const names = author.split(/\s+/)
+  const suffix = names.length > 2 && /^(jr|sr|[ivx]+)\.?$/i.test(names.at(-1)) ? names.splice(-1) : []
+  if (author.length <= 11 || names.length < 2 || author === "Unknown author") return author
+  const initials = names.slice(0, -1).map((n) => (n.includes(".") ? n : `${[...n][0]}.`))
+  return [...initials, names.at(-1), ...suffix].join(" ")
+}
+
 /** Spine markup: the marbled paper wraps round; title and author sit on dark gilt-edged labels. */
 export function spineHTML(story) {
   const d = design(story)
+  // A long title takes two lines when the book is thick enough for them
+  const twoLines = story.title.length > 18 && d.thickness >= 44
+  const line = twoLines ? Math.ceil(story.title.length / 2) + 3 : Math.max(4, story.title.length)
   return (
-    `<div class="spine spine--marble spine--${d.series.id}" data-art="${d.artKey}" style="${coverStyle(story)};--tl:${Math.max(4, story.title.length)};--sx:${d.spineX}%">` +
+    `<div class="spine spine--marble spine--${d.series.id}${twoLines ? " spine--two" : ""}" data-art="${d.artKey}" style="${coverStyle(story)};--tl:${line};--sx:${d.spineX}%">` +
     `<span class="spine-label"><span class="spine-title">${escapeHtml(story.title)}</span></span>` +
-    `<span class="spine-author">${escapeHtml(story.author)}</span>` +
+    `<span class="spine-author">${escapeHtml(spineAuthor(story.author))}</span>` +
     `</div>`
   )
 }

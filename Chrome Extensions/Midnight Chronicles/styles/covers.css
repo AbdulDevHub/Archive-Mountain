@@ -154,7 +154,7 @@
   background-size: auto 100%;
   background-position: var(--sx, 50%) 50%;
   /* Long titles shrink to fit before they are cut off. */
-  font-size: clamp(7.5px, min(calc(var(--t, 30px) * 0.4), calc(var(--avail) / (var(--tl, 12) * 0.72))), 14px);
+  font-size: clamp(7.5px, min(calc(var(--t, 30px) * 0.4), calc(var(--avail) / (var(--tl, 12) * 0.88))), 14px);
 }
 .spine::after {
   /* a rounded spine: dark at both edges, a highlight just left of centre */
@@ -181,8 +181,8 @@
 }
 .spine-author {
   margin-top: auto;
-  flex: 0 1 auto;
-  max-height: 26%;
+  flex: none;
+  max-height: 34%;
   padding: 6px 0;
 }
 .spine-title,
@@ -202,9 +202,16 @@
 }
 .spine-author {
   font: 600 max(6.5px, 0.6em)/1 var(--font-book);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   opacity: 0.9;
+}
+
+.spine--two .spine-title {
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.25;
 }
 
 /* --- 3D book ------------------------------------------------------------- */

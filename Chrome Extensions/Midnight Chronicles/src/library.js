@@ -108,20 +108,48 @@ export async function openDirectory(handle, { remember = true } = {}) {
     }
   })
   if (seq !== openSeq) return false
-  const progress = await db.all("progress")
-  lib.name = handle.name
-  lib.handle = handle
-  for (const url of profileUrls.values()) URL.revokeObjectURL(url)
-  profileUrls.clear()
-  lib.profiles = new Map()
-  // Profile files resolve lazily; keep handles and look them up per author.
-  for (const [k, v] of profiles) lib.profiles.set(k, v)
-  for (const s of stories) s.profile = profileFor(s.author)
-  lib.stories = stories
-  lib.progress = new Map(progress.map((p) => [p.id, p]))
+  await showStories({ name: handle.name, handle, stories, profiles })
   if (remember) await db.put("kv", handle, "libraryRoot")
   changed()
   return true
+}
+
+/**
+ * Opens the public-domain books in demo/ (built by tools/make-demo.mjs). Their details come from
+ * library.json; a book's text is only fetched when it is opened. Never remembered as the last folder.
+ */
+export async function openDemo() {
+  const seq = ++openSeq
+  const response = await fetch("demo/library.json")
+  if (!response.ok) throw new Error(`demo/library.json: ${response.status}`)
+  const stories = (await response.json()).map((story) => ({
+    ...story,
+    id: `demo/${story.fileName}`, // kept apart from a story of yours with the same file name
+    file: { text: () => fetchText(`demo/${story.fileName}`) },
+  }))
+  if (seq !== openSeq) return false
+  await showStories({ name: "Demo Library", handle: null, stories, profiles: new Map() })
+  changed()
+  return true
+}
+
+async function fetchText(path) {
+  const response = await fetch(path)
+  if (!response.ok) throw new Error(`${path}: ${response.status}`)
+  return response.text()
+}
+
+/** Makes a set of stories the open library. Profile files resolve lazily, per author. */
+async function showStories({ name, handle, stories, profiles }) {
+  const progress = await db.all("progress")
+  lib.name = name
+  lib.handle = handle
+  for (const url of profileUrls.values()) URL.revokeObjectURL(url)
+  profileUrls.clear()
+  lib.profiles = profiles
+  for (const s of stories) s.profile = profileFor(s.author)
+  lib.stories = stories
+  lib.progress = new Map(progress.map((p) => [p.id, p]))
 }
 
 function profileFor(author) {
@@ -150,9 +178,11 @@ export async function readStoryText(story) {
 
 /** Last folder from a previous visit: "none", "needs-permission" (needs a click) or "loaded". */
 export async function restoreLastFolder() {
+  const seq = openSeq
   const handle = await db.get("kv", "libraryRoot")
   if (!handle) return { state: "none" }
   if (!(await ensurePermission(handle, { request: false }))) return { state: "needs-permission", name: handle.name, handle }
+  if (seq !== openSeq) return { state: "none" } // something else was opened in the meantime
   return { state: (await openDirectory(handle, { remember: false })) ? "loaded" : "none", name: handle.name }
 }
 

@@ -1,0 +1,573 @@
+[
+  {
+    "fileName": "the-last-leaf.md",
+    "title": "The Last Leaf",
+    "author": "O. Henry",
+    "description": "Johnsy has decided to go when the last ivy leaf falls outside her window.",
+    "wordCount": 2360,
+    "chapters": []
+  },
+  {
+    "fileName": "the-open-window.md",
+    "title": "The Open Window",
+    "author": "Saki",
+    "description": "A nervous visitor hears why the French window is always left open.",
+    "wordCount": 1209,
+    "chapters": []
+  },
+  {
+    "fileName": "rikki-tikki-tavi.md",
+    "title": "Rikki-Tikki-Tavi",
+    "author": "Rudyard Kipling",
+    "description": "A young mongoose goes to war with the cobras in the garden.",
+    "wordCount": 5797,
+    "chapters": []
+  },
+  {
+    "fileName": "the-red-headed-league.md",
+    "title": "The Red-Headed League",
+    "author": "Arthur Conan Doyle",
+    "description": "Sherlock Holmes looks into a very well-paid job that is only open to men with red hair.",
+    "wordCount": 9117,
+    "chapters": []
+  },
+  {
+    "fileName": "the-blue-carbuncle.md",
+    "title": "The Blue Carbuncle",
+    "author": "Arthur Conan Doyle",
+    "description": "A lost hat and a goose lead Sherlock Holmes to a stolen jewel.",
+    "wordCount": 7825,
+    "chapters": []
+  },
+  {
+    "fileName": "the-wonderful-wizard-of-oz.md",
+    "title": "The Wonderful Wizard of Oz",
+    "author": "L. Frank Baum",
+    "description": "A cyclone drops Dorothy and her dog in a strange land, and the way home starts on a yellow brick road.",
+    "wordCount": 39302,
+    "chapters": [
+      {
+        "label": "Chapter 1",
+        "name": "The Cyclone",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 2",
+        "name": "The Council with the Munchkins",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 3",
+        "name": "How Dorothy Saved the Scarecrow",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 4",
+        "name": "The Road Through the Forest",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 5",
+        "name": "The Rescue of the Tin Woodman",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 6",
+        "name": "The Cowardly Lion",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 7",
+        "name": "The Journey to the Great Oz",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 8",
+        "name": "The Deadly Poppy Field",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 9",
+        "name": "The Queen of the Field Mice",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 10",
+        "name": "The Guardian of the Gate",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 11",
+        "name": "The Wonderful City of Oz",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 12",
+        "name": "The Search for the Wicked Witch",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 13",
+        "name": "The Rescue",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 14",
+        "name": "The Winged Monkeys",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 15",
+        "name": "The Discovery of Oz, the Terrible",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 16",
+        "name": "The Magic Art of the Great Humbug",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 17",
+        "name": "How the Balloon Was Launched",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 18",
+        "name": "Away to the South",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 19",
+        "name": "Attacked by the Fighting Trees",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 20",
+        "name": "The Dainty China Country",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 21",
+        "name": "The Lion Becomes the King of Beasts",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 22",
+        "name": "The Country of the Quadlings",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 23",
+        "name": "Glinda the Good Witch Grants Dorothy’s Wish",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 24",
+        "name": "Home Again",
+        "tagline": ""
+      }
+    ]
+  },
+  {
+    "fileName": "alice-s-adventures-in-wonderland.md",
+    "title": "Alice's Adventures in Wonderland",
+    "author": "Lewis Carroll",
+    "description": "Alice follows a rabbit in a waistcoat down a hole, and nothing makes sense after that.",
+    "wordCount": 26452,
+    "chapters": [
+      {
+        "label": "Chapter 1",
+        "name": "Down the Rabbit-Hole",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 2",
+        "name": "The Pool of Tears",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 3",
+        "name": "A Caucus-Race and a Long Tale",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 4",
+        "name": "The Rabbit Sends in a Little Bill",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 5",
+        "name": "Advice from a Caterpillar",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 6",
+        "name": "Pig and Pepper",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 7",
+        "name": "A Mad Tea-Party",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 8",
+        "name": "The Queen’s Croquet-Ground",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 9",
+        "name": "The Mock Turtle’s Story",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 10",
+        "name": "The Lobster Quadrille",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 11",
+        "name": "Who Stole the Tarts?",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 12",
+        "name": "Alice’s Evidence",
+        "tagline": ""
+      }
+    ]
+  },
+  {
+    "fileName": "the-railway-children.md",
+    "title": "The Railway Children",
+    "author": "E. Nesbit",
+    "description": "Three children move to a cottage by the railway line and wait for their father to come home.",
+    "wordCount": 59781,
+    "chapters": [
+      {
+        "label": "Chapter 1",
+        "name": "The Beginning of Things",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 2",
+        "name": "Peter's Coal-mine",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 3",
+        "name": "The Old Gentleman",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 4",
+        "name": "The Engine-burglar",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 5",
+        "name": "Prisoners and Captives",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 6",
+        "name": "Saviours of the Train",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 7",
+        "name": "For Valour",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 8",
+        "name": "The Amateur Firemen",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 9",
+        "name": "The Pride of Perks",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 10",
+        "name": "The Terrible Secret",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 11",
+        "name": "The Hound in the Red Jersey",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 12",
+        "name": "What Bobbie Brought Home",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 13",
+        "name": "The Hound's Grandfather",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 14",
+        "name": "The End",
+        "tagline": ""
+      }
+    ]
+  },
+  {
+    "fileName": "black-beauty.md",
+    "title": "Black Beauty",
+    "author": "Anna Sewell",
+    "description": "A horse tells the story of his life, from a quiet meadow to the streets of London.",
+    "wordCount": 59811,
+    "chapters": [
+      {
+        "label": "Chapter 1",
+        "name": "My Early Home",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 2",
+        "name": "The Hunt",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 3",
+        "name": "My Breaking In",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 4",
+        "name": "Birtwick Park",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 5",
+        "name": "A Fair Start",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 6",
+        "name": "Liberty",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 7",
+        "name": "Ginger",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 8",
+        "name": "Ginger's Story Continued",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 9",
+        "name": "Merrylegs",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 10",
+        "name": "A Talk in the Orchard",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 11",
+        "name": "Plain Speaking",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 12",
+        "name": "A Stormy Day",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 13",
+        "name": "The Devil's Trade Mark",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 14",
+        "name": "James Howard",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 15",
+        "name": "The Old Hostler",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 16",
+        "name": "The Fire",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 17",
+        "name": "John Manly's Talk",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 18",
+        "name": "Going for the Doctor",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 19",
+        "name": "Only Ignorance",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 20",
+        "name": "Joe Green",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 21",
+        "name": "The Parting",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 22",
+        "name": "Earlshall",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 23",
+        "name": "A Strike for Liberty",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 24",
+        "name": "The Lady Anne, or a Runaway Horse",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 25",
+        "name": "Reuben Smith",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 26",
+        "name": "How It Ended",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 27",
+        "name": "Ruined and Going Downhill",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 28",
+        "name": "A Job Horse and His Drivers",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 29",
+        "name": "Cockneys",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 30",
+        "name": "A Thief",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 31",
+        "name": "A Humbug",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 32",
+        "name": "A Horse Fair",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 33",
+        "name": "A London Cab Horse",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 34",
+        "name": "An Old War Horse",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 35",
+        "name": "Jerry Barker",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 36",
+        "name": "The Sunday Cab",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 37",
+        "name": "The Golden Rule",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 38",
+        "name": "Dolly and a Real Gentleman",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 39",
+        "name": "Seedy Sam",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 40",
+        "name": "Poor Ginger",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 41",
+        "name": "The Butcher",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 42",
+        "name": "The Election",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 43",
+        "name": "A Friend in Need",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 44",
+        "name": "Old Captain and His Successor",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 45",
+        "name": "Jerry's New Year",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 46",
+        "name": "Jakes and the Lady",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 47",
+        "name": "Hard Times",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 48",
+        "name": "Farmer Thoroughgood and His Grandson Willie",
+        "tagline": ""
+      },
+      {
+        "label": "Chapter 49",
+        "name": "My Last Home",
+        "tagline": ""
+      }
+    ]
+  }
+]

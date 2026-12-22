@@ -4,10 +4,11 @@ Where the project stands, so a new session can pick up without rediscovering it.
 "In progress" and "Next steps" after meaningful work, and add a dated line to the session log (newest
 first). Collapse stale log entries into "Earlier history" instead of deleting them.
 
-## Current state (2026-12-10)
-v1.3 committed on `main` (`npm test`: 19 Playwright tests incl. an unpacked-extension load, ~25 s). No remote yet.
+## Current state (2026-12-22)
+v1.3 committed on `main` (`npm test`: 21 Playwright tests incl. an unpacked-extension load, ~25 s). Lives in the Archive Mountain repo and is published as a page in its gallery.
 - Folder library (root `.md` stories + `profile/` author pictures), single-file open, drag-and-drop, last folder restored.
 - Home: cozy-cottage scene video behind a glass panel (open-book drop zone with an "or Browse Folders" chip and an "open a single story" link, Back To Library button when one is open) and three bare sample covers. Navbar: logo (goes Home), search, then sort, view and sounds on the right (library is dark only; the light library was removed); no open buttons. The cottage keeps playing, lightly blurred, behind the library.
+- Demo library: nine public-domain books behind a Home button (`demo/`, built by `tools/make-demo.mjs`). Browsers without folder access show only the demo.
 - Icon: sapphire marbling, thin gold frame and a gold full moon straight on the paper, drawn by `tools/make-icons.mjs` for tab, toolbar and navbar.
 - Styled gold scrollbars and Chrome customizable-select drop-downs (`appearance: base-select`). Sideways wheel scrolls the library vertically (as in Lumen Gallery) and turns pages in the reader.
 - Covers: one blueprint from the owner's chosen reference: gold-veined jewel marbling (GPU, 4 patterns by word count, 12 palettes, `MARBLE_VERSION` 7, colour family by series) with a gold Cinzel title (small linking words on their own line) on a calm ink pool (smaller in the gallery), a third on a framed plate. Spines wrap the same paper with gilt-edged labels.
@@ -28,6 +29,7 @@ v1.3 committed on `main` (`npm test`: 19 Playwright tests incl. an unpacked-exte
 - Ideas: bookmarks/highlights, custom cover images, reading stats, compact phone preview.
 
 ## Session log
+- 2026-12-22: Demo library and Home button; demo-only Home for browsers without folder access; phone layout of the drop zone fixed; spine titles wrap or shrink and author names shorten instead of being cut off; screenshots refreshed.
 - 2026-12-10: Round 5: home sample books back to bare and overlapping (bare papers skip the title pool, art size "b"); scooped plate corners (corner-shape) on front and back covers; grid hover now swings the cover open over a page block instead of lifting.
 - 2026-12-10: Owner feedback round 4: full-moon icon; colour family by series (green/blue/red/purple, variant by hash); ink streak texture and gold flecks; fewer, bolder veins; lighter title type with small linking-word lines; title pool smaller in the gallery; grid cards drop title/author, page block on the right only, hover no longer clipped; home sample books titled like the chosen design.
 - 2026-12-10: Owner feedback round: bending page turn (strips at fold lines, edge leads then trails, per-strip light, cast shadow, flat covers, slower easing); icon is marble + gold book with no plate; covers get a calm title pool (`MARBLE_VERSION` 3); button ripple; light library removed (reader light/dark pages kept). Screenshots refreshed.

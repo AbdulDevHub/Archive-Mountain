@@ -16,6 +16,14 @@ await page.waitForFunction(() => document.body.classList.contains("ready"))
 await page.waitForTimeout(1500) // home covers and the scene
 await page.screenshot({ path: `${out}/empty.png` })
 
+await page.click("#demoBtn")
+await page.waitForSelector(".sb")
+await page.waitForTimeout(1500)
+await page.locator(".sb").nth(7).hover()
+await page.waitForTimeout(1800)
+await page.screenshot({ path: `${out}/demo.png` })
+await page.click("#homeBtn")
+
 // A generated "ambience" video: a slow warm gradient, recorded in the page.
 await page.evaluate(async () => {
   const canvas = Object.assign(document.createElement("canvas"), { width: 640, height: 360 })

@@ -41,6 +41,15 @@ async function openFolder() {
   toast(`Opened “${library.lib.name}”: ${library.lib.stories.length} ${library.lib.stories.length === 1 ? "story" : "stories"}`)
 }
 
+async function openDemo() {
+  try {
+    await library.openDemo()
+  } catch (error) {
+    console.warn(error)
+    toast("Couldn't load the demo library.")
+  }
+}
+
 async function openSingleFile() {
   const story = await library.pickFile()
   if (story) openStory(story)
@@ -49,6 +58,10 @@ async function openSingleFile() {
 function wireLibrary() {
   $("emptyFolderBtn").addEventListener("click", openFolder)
   $("emptyFileBtn").addEventListener("click", openSingleFile)
+  $("demoBtn").addEventListener("click", openDemo)
+  // Firefox, Safari and most phones can't open folders: Home offers only the demo there.
+  $("empty").classList.toggle("demo-only", !window.showDirectoryPicker)
+  $("demoBtn").classList.toggle("pill-gold", !window.showDirectoryPicker)
   $("homeBtn").addEventListener("click", () => views.showHome(true))
   $("backToLibBtn").addEventListener("click", () => views.showHome(false))
   $("sfxBtn").addEventListener("click", toggleSounds)
