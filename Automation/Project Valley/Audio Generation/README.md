@@ -1,4 +1,4 @@
-# Fiery Passages: Batch Text-to-Speech With Kokoro-82M
+# Midnight Passages: Batch Text-to-Speech With Kokoro-82M
 
 Turns a folder of plain `.txt` files into narrated `.wav` audio using [Kokoro-82M](https://huggingface.co/onnx-community/Kokoro-82M-ONNX) through `kokoro-js`. It runs locally on ONNX (q8) and needs no API key. The model downloads on first run.
 

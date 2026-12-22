@@ -53,7 +53,7 @@ async function main() {
   const { targetDir, outputDir, voice, force, limit } = parseCliArgs()
 
   console.log("==================================================")
-  console.log(" Fiery Passages - Batch Audio Generator")
+  console.log(" Midnight Passages - Batch Audio Generator")
   console.log("==================================================")
 
   if (!targetDir || !existsSync(targetDir)) {
