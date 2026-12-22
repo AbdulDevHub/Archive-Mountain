@@ -15,82 +15,13 @@ This repository is intended as:
 
 ## 📱 Projects Included
 
-### 1. **Happy Birthday**
+### 1. **[Android Codelabs](./Android%20Codelabs)**
 
-A simple introductory app that displays a birthday message with an image.
-
-**Concepts learned:**
-
-* Basic composables
-* Layouts and resources
-* Images and text styling
+Six small Kotlin and Jetpack Compose apps from Google's beginner course: Happy Birthday, Greeting Card, Dice Roller, Lemonade, Affirmations and Tip Calculator.
 
 ---
 
-### 2. **Greeting Card**
-
-An extension of basic UI concepts with improved layout structure and styling.
-
-**Concepts learned:**
-
-* Compose layouts
-* Reusable composables
-* Theming basics
-
----
-
-### 3. **Dice Roller**
-
-An interactive app that simulates rolling a dice.
-
-**Concepts learned:**
-
-* State management in Compose
-* Button click handling
-* Conditional UI updates
-* Drawable resources
-
----
-
-### 4. **Lemonade**
-
-A small state-driven app that walks through making lemonade step by step.
-
-**Concepts learned:**
-
-* App state machines
-* Click-based state transitions
-* Resource management
-
----
-
-### 5. **Affirmations**
-
-An app that displays a scrolling list of affirmations with images.
-
-**Concepts learned:**
-
-* Recycler-style lists (LazyColumn)
-* Data models and data sources
-* Separation of concerns
-* Image and text lists
-
----
-
-### 6. **Tip Calculator**
-
-A utility app that calculates tip amounts based on user input.
-
-**Concepts learned:**
-
-* User input handling
-* Formatting numbers
-* Basic app logic
-* UI feedback
-
----
-
-### 7. **Recurrly**
+### 2. **[Recurrly](./Recurrly)**
 
 <img src="./Recurrly/Screenshot.jpg" alt="Recurrly Banner" width="300" style="border-radius: 20px" />
 
@@ -151,7 +82,7 @@ A full-stack subscription management app built with React Native and Expo. Recur
 
 2. **For native Android projects:**
    * Open **Android Studio**
-   * Select **Open** and choose the project folder (e.g., `DiceRoller`)
+   * Select **Open** and choose the project folder (e.g., `Android Codelabs/Dice Roller`)
    * Let Gradle sync
    * Run on an emulator or physical device
 
