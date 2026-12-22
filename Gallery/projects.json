@@ -208,6 +208,18 @@
     "image": "Websites/Pokedex/Screenshot.png"
   },
   {
+    "name": "Midnight Chronicles",
+    "category": "apps",
+    "description": "Turns a folder of stories into a bookcase of marbled books with pages that turn, as a web page or a Chrome extension",
+    "tags": [
+      "JavaScript",
+      "WebGL",
+      "Chrome Extension"
+    ],
+    "href": "Chrome Extensions/Midnight Chronicles/index.html",
+    "image": "Chrome Extensions/Midnight Chronicles/docs/screenshots/demo.png"
+  },
+  {
     "name": "Chess Whisperer",
     "category": "games",
     "description": "Play chess against a small neural network that guesses what a strong human would do, and tries to guess you too",
@@ -218,6 +230,18 @@
     ],
     "href": "AI/Chess Whisperer/demo/index.html",
     "image": "AI/Chess Whisperer/demo/Screenshot.png"
+  },
+  {
+    "name": "Shadow In The Dark",
+    "category": "games",
+    "description": "Horror game written in RISC-V assembly, running on a small processor built into the page",
+    "tags": [
+      "RISC-V",
+      "Assembly",
+      "JavaScript"
+    ],
+    "href": "University/Shadow In The Dark/index.html",
+    "image": "University/Shadow In The Dark/Screenshot.png"
   },
   {
     "name": "UNO",

@@ -5,13 +5,6 @@
     "tagline": "Bigger builds from my degree at the University of Toronto Mississauga.",
     "items": [
       {
-        "name": "Shadow In The Dark",
-        "description": "A turn-based horror game written in RISC-V assembly. Find a match and light the candle before your fear reaches 100.",
-        "tags": ["RISC-V Assembly"],
-        "folder": "University/Shadow In The Dark",
-        "lead": true
-      },
-      {
         "name": "Inventory Server",
         "description": "A store backend split into services, with nginx load balancing, Redis caching and PostgreSQL storage.",
         "tags": ["Python", "FastAPI", "Redis", "Docker"],
@@ -305,13 +298,6 @@
     "label": "Tools You Install",
     "tagline": "Extensions, desktop and phone apps, and scripts that run on your own machine.",
     "items": [
-      {
-        "name": "Midnight Chronicles",
-        "description": "A Chrome extension that turns a folder of stories into a bookcase with page-turning books.",
-        "tags": ["JavaScript", "Chrome Extension"],
-        "folder": "Chrome Extensions/Midnight Chronicles",
-        "lead": true
-      },
       {
         "name": "Recurrly",
         "description": "A phone app for keeping track of subscriptions. Built from a tutorial.",

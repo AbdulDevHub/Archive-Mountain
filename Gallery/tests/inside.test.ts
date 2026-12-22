@@ -42,6 +42,6 @@ describe("inside page", () => {
     const html = renderInsideHtml(INSIDE)
     expect(html.match(/class="(card|paper)[ "]/g)).toHaveLength(INSIDE_COUNT)
     for (const url of html.matchAll(/href="([^"]+)"/g)) expect(url[1]).not.toMatch(/\s/)
-    expect(folderUrl(items[0])).toBe("https://github.com/AbdulDevHub/Archive-Mountain/tree/main/University/Shadow%20In%20The%20Dark")
+    expect(folderUrl(items[0])).toBe("https://github.com/AbdulDevHub/Archive-Mountain/tree/main/University/Inventory-Server")
   })
 })

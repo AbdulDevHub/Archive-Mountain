@@ -32,7 +32,6 @@ LABS = "University/CS Labs/"
 # slug -> (file, crop box as fractions of the picture: left, top, right, bottom)
 FULL = (0, 0, 1, 1)
 PHOTOS = {
-    "shadow-in-the-dark": ("University/Shadow In The Dark/Banner.png", FULL),
     "inventory-server": ("University/Inventory-Server/instructions/inventory_system_architecture.png", FULL),
     "space-invaders": ("University/Space-Invaders/Screenshot.png", FULL),
     "map-plotting-search": ("University/Map-Plotting-Search/Screenshot.png", FULL),
@@ -51,7 +50,6 @@ PHOTOS = {
     "n8n-workflows": ("Experiments/N8N Workflows/Screenshot.png", (0.17, 0.28, 0.98, 0.86)),
     "github-actions-reference": ("Experiments/Github-Actions-Reference/Screenshot.png", FULL),
     "vitest-testing": ("Experiments/VitestTesting/Screenshot.png", FULL),
-    "midnight-chronicles": ("Chrome Extensions/Midnight Chronicles/docs/screenshots/grid.png", FULL),
     "recurrly": ("Mobile/Recurrly/Screenshot.jpg", FULL),
     "screen-recorder": ("Desktop Apps/Screen Recorder/Screenshot.png", FULL),
     # Cropped above the line that shows a folder path
@@ -302,7 +300,7 @@ def ascii_frame() -> Image.Image:
 
 def script_valley() -> Image.Image:
     """What the Images Combine script does: many pictures in, one sheet out."""
-    names = ["space-invaders", "recurrly", "midnight-chronicles", "boggle-game", "web-scrapers", "huffman-zip", "todoist", "reddit-housing-research", "shadow-in-the-dark"]
+    names = ["space-invaders", "recurrly", "vercel-ai-chat", "boggle-game", "web-scrapers", "huffman-zip", "todoist", "reddit-housing-research", "hono-practice"]
     sheet = Image.new("RGB", (1200, 750), "white")
     for i, name in enumerate(names):
         sheet.paste(ImageOps.fit(photo(name), (400, 250)), (i % 3 * 400, i // 3 * 250))

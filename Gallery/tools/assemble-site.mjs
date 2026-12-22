@@ -21,7 +21,7 @@ if (!root || !out) {
   process.exit(1)
 }
 
-const SKIP = new Set(["node_modules", ".git", ".next", ".svelte-kit", ".angular", ".env", ".env.local"])
+const SKIP = new Set(["node_modules", ".git", ".next", ".svelte-kit", ".angular", ".env", ".env.local", "tests", "test-results", "design-references"])
 const copy = (rel) => {
   const from = join(root, rel)
   if (!existsSync(from)) throw new Error(`assemble-site: "${rel}" does not exist (was it built?)`)
