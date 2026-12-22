@@ -35,7 +35,6 @@ PHOTOS = {
     "inventory-server": ("University/Inventory-Server/instructions/inventory_system_architecture.png", FULL),
     "space-invaders": ("University/Space-Invaders/Screenshot.png", FULL),
     "map-plotting-search": ("University/Map-Plotting-Search/Screenshot.png", FULL),
-    "huffman-zip": ("University/Huffman-Zip/TestFiles/huffman.png", FULL),
     "reddit-housing-research": ("University/Reddit-Housing-Research/Banner.png", FULL),
     "todoist": ("University/Todoist/Screenshots/Example View 1.PNG", (0, 0.05, 1, 1)),
     "databases": (LABS + "CSC343 - Database/Lab 1/Lab1.jpg", FULL),
@@ -299,7 +298,7 @@ def ascii_frame() -> Image.Image:
 
 def script_valley() -> Image.Image:
     """What the Images Combine script does: many pictures in, one sheet out."""
-    names = ["space-invaders", "recurrly", "vercel-ai-chat", "map-plotting-search", "web-scrapers", "huffman-zip", "todoist", "reddit-housing-research", "hono-practice"]
+    names = ["space-invaders", "recurrly", "vercel-ai-chat", "map-plotting-search", "web-scrapers", "databases", "todoist", "reddit-housing-research", "hono-practice"]
     sheet = Image.new("RGB", (1200, 750), "white")
     for i, name in enumerate(names):
         sheet.paste(ImageOps.fit(photo(name), (400, 250)), (i % 3 * 400, i // 3 * 250))

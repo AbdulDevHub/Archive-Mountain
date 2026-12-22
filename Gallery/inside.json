@@ -20,15 +20,9 @@
       },
       {
         "name": "Map Plotting Search",
-        "description": "Draws made-up customers' phone calls on a map of Toronto and filters them.",
+        "description": "Draws made-up phone calls over Toronto as glowing arcs, with filters and monthly bills.",
         "tags": ["Python", "Pygame"],
         "folder": "University/Map-Plotting-Search"
-      },
-      {
-        "name": "Huffman Zip",
-        "description": "Compresses any file with a Huffman tree, then restores it exactly.",
-        "tags": ["Python"],
-        "folder": "University/Huffman-Zip"
       },
       {
         "name": "Reddit Housing Research",

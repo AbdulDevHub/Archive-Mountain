@@ -109,6 +109,18 @@
     "image": "Websites/Pastel/Screenshot.png"
   },
   {
+    "name": "Huffman Zip",
+    "category": "tools",
+    "description": "Makes files smaller with a Huffman tree, drawn as a hanging mobile that moves as you type",
+    "tags": [
+      "JavaScript",
+      "SVG",
+      "Python"
+    ],
+    "href": "University/Huffman-Zip/index.html",
+    "image": "University/Huffman-Zip/Screenshot.png"
+  },
+  {
     "name": "Effects Playground",
     "category": "design",
     "description": "Try 26 cursor, WebGL fluid, loader and hover effects live in one place, each kept as its own reusable folder",
