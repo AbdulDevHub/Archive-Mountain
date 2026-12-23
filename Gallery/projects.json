@@ -246,7 +246,7 @@
   {
     "name": "Chess Whisperer",
     "category": "games",
-    "description": "Play a neural network on a misty 3D lake, and watch the moves it imagines before it picks one",
+    "description": "Play a neural network on a mountain hillside, watch it sketch its ideas, and see the pieces do battle",
     "tags": [
       "PyTorch",
       "ONNX",
