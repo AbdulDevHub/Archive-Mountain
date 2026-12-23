@@ -31,6 +31,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-22 (Chess Whisperer battle sketch)**: Made a playable sketch of the Summit look with two battles, sound and a pencilled score sheet (`AI/Chess Whisperer/demo/tests/summit/`). The owner likes it; at their request the board moved from above the clouds to a grassy hillside. Next: the real build.
 - **2026-12-22 (Chess Whisperer on the lake)**: The demo is now a 3D porcelain board on a misty lake (on branch `chess-3d`, not published: the owner then chose the Summit look instead). The model's three likeliest moves appear as ghost pieces, taken pieces dissolve into mist, landings ripple the water, and the violet dawn brightens as the game goes on. The flat board stays as the fallback.
 - **2026-12-22 (UNO by the fire)**: Rebuilt from scratch around a low-poly 3D campfire; the owner chose this look. The colour in play sweeps from the fire over the ground, mountains and sky. New: up to three computer players, calling and catching UNO, card movement, sounds, keyboard play and a version without 3D. The old single-file React game is in git history.
 - **2026-12-22 (Chess Whisperer papers)**: Added the final report (built from its LaTeX source) and the proposal. The team's names stay, as in the project's README; email addresses were removed.
