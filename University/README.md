@@ -80,6 +80,12 @@ A comprehensive collection of labs across **core computer science courses**, cov
 
 ---
 
+### 📁 CCT111 - Python
+
+First Python programs: Hangman, avocado sales charts and an earthquake converter.
+
+---
+
 ### 📁 CSC148 - Python
 
 Python labs covering core computer science concepts and data structures.
