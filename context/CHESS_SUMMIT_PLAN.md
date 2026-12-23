@@ -1,6 +1,6 @@
 # Chess Whisperer: Summit Version
 
-Status on 2026-12-23: **built on the local branch `chess-3d`, not merged or pushed.** `main` and the live site still have the old flat demo. Ask the owner before merging and pushing, because that updates the live site.
+Status on 2026-12-23: **finished and live.** The owner tried it and approved it.
 
 ## What the owner asked for
 > "go with the summit design better since I think we can make it a cinematic experience where those pieces do battle and sfx and maybe some idea that incorporates the paper or something."
