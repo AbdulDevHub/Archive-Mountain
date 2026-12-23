@@ -50,6 +50,7 @@ One monorepo holding every project, merged from seven repos with full history (W
 - Don't commit `.env` files; several sub-projects have local ones.
 - Never publish student numbers or UTORids (the owner's or a teammate's). Check text and PDFs when adding coursework.
 - Cleared by the owner (don't ask again): files of deleted projects may stay in git history (reviewed 2026-12-21).
+- Cleared by the owner to publish (don't ask again): the four authors' names in the Chess Whisperer report and proposal (also in its README). Never their emails.
 - Cleared by the owner to publish (don't ask again): the Windows account name in the screenshots of `First Python Labs.pdf`.
 - Cleared by the owner to publish (don't ask again): the reason given for abstract human figures in the `Websites/Xianxia Ascension` notes.
 - `.github/workflows/sync-labels.yml` runs `Automation/GitHub Valley/update-all-labels.sh` daily and needs the `LABELS_TOKEN` repo secret.

@@ -6,7 +6,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 
 ## Current state
 - One repo for everything: Web Mountain, University Mountain, Automation Mountain, Mobile Mountain, Case-Cobra and Modern-AliExpress were merged into Archive Mountain with full history (every commit keeps its author and date; 33 duplicate commits from an earlier Archive→Web move were dropped so nothing counts twice on the contribution graph).
-- Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 28 approved projects in four valleys: Tools, Design, Apps, Games. A cave door leads to Inside The Mountain (`/inside/`): 41 projects and labs that can't be deployed, plus 42 papers and slide decks in two layers (Papers And Slides, Essays And Coursework).
+- Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 28 approved projects in four valleys: Tools, Design, Apps, Games. A cave door leads to Inside The Mountain (`/inside/`): 41 projects and labs that can't be deployed, plus 44 papers and slide decks in two layers (Papers And Slides, Essays And Coursework).
 - Combined sites: the Effects Playground (`Effects/Playground/`, 26 effects) and the Apple Homepage (`Designs/Apple Homepage/`, Mac + iPhone pages, the iPhone page ported from WebGi to React Three Fiber).
 - Deploy: `build.sh` builds everything, then `Gallery/tools/assemble-site.mjs` copies only gallery projects into `_site/` (Netlify's publish dir).
 - Xianxia Ascension (`Websites/Xianxia Ascension/`, a 3D Xianxia touch-typing trainer, React Three Fiber + pnpm) joined via `git subtree add` with its full history; built by `build.sh` as `/projects/xianxia-ascension/` and shown in the Games valley. Its own rules live in its `AGENTS.md`.
@@ -32,6 +32,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-22 (Chess Whisperer papers)**: Added the final report (built from its LaTeX source) and the proposal. The team's names stay, as in the project's README; email addresses were removed.
 - **2026-12-22 (Many Hands)**: New page where 1 to 8 Web Workers paint a ray-marched mountain lake, with a slow replay of the real timings and a speed-up chart. Written from scratch, in App Valley.
 - **2026-12-22 (Essays And Coursework)**: Added 28 more of the owner's papers, most of them in a new `essays` layer that shows five across, and the first Python programs (`University/CS Labs/CCT111 - Python/`). Private details were removed from every copy.
 - **2026-12-22 (More papers inside the mountain)**: Added eight papers and slide decks from the owner's course folder, and a podcast that plays in the reader. The copies in `University/Papers And Slides/` have private details removed.
