@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Midnight Chronicles</title>
-    <meta name="description" content="A private bookcase and page-turning reader for your markdown stories." />
+    <meta name="description" content="A private bookcase and page-turning reader for your stories, which can also be read aloud." />
     <link rel="icon" href="icons/icon-32.png" sizes="32x32" />
     <link rel="icon" href="icons/icon-16.png" sizes="16x16" />
     <link rel="stylesheet" href="styles/base.css" />
@@ -34,6 +34,12 @@
         <symbol id="i-volume" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4Z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></g></symbol>
         <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4Z" /><path d="m16 9.5 5 5M21 9.5l-5 5" /></g></symbol>
         <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+        <symbol id="i-listen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-2.5a8 8 0 0 1 16 0V15" /><rect x="3.5" y="14" width="4.5" height="6.5" rx="2" /><rect x="16" y="14" width="4.5" height="6.5" rx="2" /></g></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" /></symbol>
+        <symbol id="i-step-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6v12l-9-6Z" /><path d="M6 6v12" /></g></symbol>
+        <symbol id="i-step-on" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6v12l9-6Z" /><path d="M18 6v12" /></g></symbol>
+        <symbol id="i-voice" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.6" /><circle cx="8" cy="17" r="2.6" /></g></symbol>
         <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></symbol>
         <symbol id="i-upload" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5" /><path d="M12 20v-8M8.8 14.8 12 11.6l3.2 3.2" /></g></symbol>
         <symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z" /><path d="M12 6.5v13" /></g></symbol>
@@ -94,7 +100,7 @@
             <button class="pill pill-btn" id="demoBtn"><svg class="icon" aria-hidden="true"><use href="#i-book" /></svg><span>Try The Demo Library</span></button>
             <button class="pill pill-btn pill-gold" id="backToLibBtn" hidden><svg class="icon" aria-hidden="true"><use href="#i-shelf" /></svg><span></span></button>
             <button class="pill pill-btn pill-gold" id="reconnectBtn" hidden></button>
-            <p class="hint hint-own">Markdown stories, one per file. Author pictures go in a <code>profile</code> folder beside them.</p>
+            <p class="hint hint-own">Markdown or text stories, one per file. Author pictures go in a <code>profile</code> folder beside them.</p>
             <p class="hint hint-demo">Nine classic books to try. To shelve your own stories, open this page in Chrome on a computer.</p>
           </div>
           <div class="home-books" id="homeBooks" aria-hidden="true"></div>
@@ -121,6 +127,7 @@
         <button class="ibtn" id="rBack" title="Back To Library (Esc)" aria-label="Back to library"><svg class="icon" aria-hidden="true"><use href="#i-back" /></svg></button>
         <div class="rtitle"><strong id="rTitle"></strong><span id="rAuthor"></span></div>
         <div class="rtools">
+          <button class="ibtn" id="rListen" title="Listen (L)" aria-label="Listen" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-listen" /></svg></button>
           <button class="ibtn" id="rToc" title="Contents (C)" aria-label="Contents"><svg class="icon" aria-hidden="true"><use href="#i-list" /></svg></button>
           <button class="ibtn" id="rFontDown" title="Smaller Text (−)" aria-label="Smaller text"><svg class="icon" aria-hidden="true"><use href="#i-text-down" /></svg></button>
           <button class="ibtn" id="rFontUp" title="Larger Text (+)" aria-label="Larger text"><svg class="icon" aria-hidden="true"><use href="#i-text-up" /></svg></button>
@@ -142,6 +149,17 @@
         </div>
       </header>
 
+      <div class="popover voice-panel" id="voicePanel" hidden>
+        <h3>Listen</h3>
+        <label class="field"><span>Voice</span><select id="voiceName" aria-label="Voice"></select></label>
+        <label class="field"><span>Speed</span><select id="voiceSpeed" aria-label="Reading speed"></select></label>
+        <label class="field"><span>Voice Volume</span><input id="voiceVolume" type="range" min="0.1" max="1" step="0.01" /></label>
+        <label class="field"><span>Runs On</span><select id="voiceEngine" aria-label="Where the voice runs"></select></label>
+        <button class="btn btn-primary btn-block" id="voiceStart"><svg class="icon" aria-hidden="true"><use href="#i-listen" /></svg><span>Listen</span></button>
+        <p class="pop-note" id="voiceNote"></p>
+        <div class="voice-saved" id="voiceSaved" hidden><span></span><button class="btn btn-ghost" id="voiceClear">Clear</button></div>
+      </div>
+
       <div class="stage" id="stage" tabindex="-1">
         <div class="flow measure" id="measure" aria-hidden="true"></div>
         <div class="book" id="book"></div>
@@ -150,6 +168,16 @@
       </div>
 
       <footer class="rfoot" id="rfoot">
+        <div class="lbar" id="lBar" role="group" aria-label="Listening" hidden>
+          <button class="ibtn" id="lBack" title="Back A Sentence (,)" aria-label="Back a sentence"><svg class="icon" aria-hidden="true"><use href="#i-step-back" /></svg></button>
+          <button class="ibtn" id="lPlay"></button>
+          <button class="ibtn" id="lNext" title="On A Sentence (.)" aria-label="On a sentence"><svg class="icon" aria-hidden="true"><use href="#i-step-on" /></svg></button>
+          <button class="ibtn lspeed" id="lSpeed" title="Reading Speed" aria-label="Reading speed"></button>
+          <button class="ibtn" id="lVoice" title="Voice" aria-label="Voice settings" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-voice" /></svg></button>
+          <button class="ibtn" id="lStop" title="Stop Listening" aria-label="Stop listening"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></button>
+          <button class="btn lfind" id="lFind" hidden>Back To The Voice</button>
+          <span class="lstatus" id="lStatus" role="status"></span>
+        </div>
         <span class="rchapter" id="rChapter"></span>
         <div class="rprog" id="rProg" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="rprog-ticks" id="rTicks"></div><i></i></div>
         <span class="rpage" id="rPage"></span>

@@ -1,6 +1,9 @@
 // Story parsing: frontmatter, chapters/taglines, a small markdown renderer for prose, word counts.
+// Plain .txt stories are turned into markdown first (plainText.js).
 // Output blocks are what the reader lays out; each block carries its word count so progress can be
 // stored as a block index (layout-independent) and shown as a percentage.
+
+import { fromPlainText } from "./plainText.js"
 
 const WORD = /[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu
 
@@ -95,7 +98,7 @@ function headingLevels(lines) {
  * ([{ label, name, tagline, block }]). `fileName` provides the title fallback.
  */
 export function parseStory(text, fileName = "Untitled.md") {
-  const { meta, body } = parseFrontmatter(text)
+  const { meta, body } = /\.txt$/i.test(fileName) ? fromPlainText(text) : parseFrontmatter(text)
   let lines = body.split("\n")
 
   // A lone leading "# Title" is the book title, not a chapter.

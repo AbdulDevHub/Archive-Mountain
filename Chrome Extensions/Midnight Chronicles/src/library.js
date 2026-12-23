@@ -4,8 +4,10 @@
 import { db } from "./db.js"
 import { storyMeta } from "./story.js"
 import { pool } from "./ui.js"
+import { readText } from "./plainText.js"
 
-const STORY_EXT = /\.(md|markdown)$/i
+export const STORY_EXT = /\.(md|markdown|txt)$/i
+const NOT_A_STORY = /^(readme|licen[cs]e|copying|changelog|credits|notes?|todo)\.txt$/i
 const IMAGE_EXT = /\.(jpe?g|png|webp|avif|gif|bmp|svg)$/i
 const PROFILE_DIR = /^(profiles?|authors?)$/i
 
@@ -57,7 +59,7 @@ export async function pickFile() {
   try {
     const [handle] = await window.showOpenFilePicker({
       id: "mc-story",
-      types: [{ description: "Markdown stories", accept: { "text/markdown": [".md", ".markdown"] } }],
+      types: [{ description: "Stories", accept: { "text/markdown": [".md", ".markdown"], "text/plain": [".txt"] } }],
     })
     return storyFromFile(handle)
   } catch (error) {
@@ -69,8 +71,7 @@ export async function pickFile() {
 /** Builds a story object from a file handle or File (used for single files and dropped files). */
 export async function storyFromFile(handleOrFile) {
   const file = handleOrFile.getFile ? await handleOrFile.getFile() : handleOrFile
-  const text = await file.text()
-  const meta = storyMeta(text, file.name)
+  const meta = storyMeta(await readText(file), file.name)
   const existing = lib.stories.find((s) => s.id === file.name)
   return { id: file.name, fileName: file.name, file, ...meta, profile: existing?.profile || profileFor(meta.author) }
 }
@@ -91,15 +92,19 @@ export async function openDirectory(handle, { remember = true } = {}) {
       }
     }
   }
+  // A .txt beside a markdown story of the same name is an older copy of it.
+  const stem = (name) => name.replace(/\.[^.]+$/, "").toLowerCase()
+  const marked = new Set(storyHandles.filter((h) => !/\.txt$/i.test(h.name)).map((h) => stem(h.name)))
+  const wanted = storyHandles.filter((h) => !/\.txt$/i.test(h.name) || (!NOT_A_STORY.test(h.name) && !marked.has(stem(h.name))))
   const cached = new Map((await db.all("meta")).map((m) => [m.id, m]))
   const stories = []
-  await pool(storyHandles, 8, async (fh) => {
+  await pool(wanted, 8, async (fh) => {
     try {
       const file = await fh.getFile()
       const key = `${file.size}|${file.lastModified}`
       let meta = cached.get(file.name)?.key === key ? cached.get(file.name).meta : null
       if (!meta) {
-        meta = storyMeta(await file.text(), file.name)
+        meta = storyMeta(await readText(file), file.name)
         db.put("meta", { id: file.name, key, meta })
       }
       stories.push({ id: file.name, fileName: file.name, handle: fh, ...meta })
@@ -173,7 +178,7 @@ export async function profileUrl(story) {
 
 export async function readStoryText(story) {
   const file = story.file || (await story.handle.getFile())
-  return file.text()
+  return readText(file)
 }
 
 /** Last folder from a previous visit: "none", "needs-permission" (needs a click) or "loaded". */

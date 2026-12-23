@@ -5,6 +5,8 @@ import * as views from "./libraryView.js"
 import * as reader from "./reader.js"
 import * as ambience from "./ambience.js"
 import * as sfx from "./sfx.js"
+import * as listen from "./listen.js"
+import * as tts from "./tts.js"
 import { watchArt } from "./covers.js"
 import { settings, save } from "./settings.js"
 import { $, icon, toast, initRipple } from "./ui.js"
@@ -125,6 +127,7 @@ function wireReader() {
     if (e.target === $("stage")) {
       reader.toggleToc(false)
       ambience.togglePanel(false)
+      listen.toggleVoicePanel(false)
     }
   })
   new ResizeObserver(() => reader.onResize()).observe($("stage"))
@@ -187,10 +190,10 @@ function wireDrop() {
       if (await library.openDirectory(dir)) toast(`Opened “${dir.name}”`)
       return
     }
-    const fileHandle = handles.find((h) => h?.kind === "file" && /\.(md|markdown)$/i.test(h.name))
-    const file = fileHandle || [...(e.dataTransfer?.files || [])].find((f) => /\.(md|markdown)$/i.test(f.name))
+    const fileHandle = handles.find((h) => h?.kind === "file" && library.STORY_EXT.test(h.name))
+    const file = fileHandle || [...(e.dataTransfer?.files || [])].find((f) => library.STORY_EXT.test(f.name))
     if (file) openStory(await library.storyFromFile(file))
-    else toast("Drop a folder of stories or a .md file.")
+    else toast("Drop a folder of stories, or a .md or .txt file.")
   })
 }
 
@@ -225,7 +228,8 @@ wireReader()
 wireKeys()
 wireDrop()
 ambience.initAmbience()
+listen.initListening()
 restore().finally(() => document.body.classList.add("ready"))
 
 // For tests and debugging.
-window.mc = { library, views, reader, ambience, settings, sfx }
+window.mc = { library, views, reader, ambience, settings, sfx, listen, tts }

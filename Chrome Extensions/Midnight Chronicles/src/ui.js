@@ -11,6 +11,12 @@ export function h(html) {
   return t.content.firstElementChild
 }
 
+/** Shuts the voice settings, wherever that is asked for. */
+export function closeVoicePanel() {
+  $("voicePanel").hidden = true
+  $("lVoice").setAttribute("aria-expanded", "false")
+}
+
 let toastTimer = 0
 export function toast(message, { timeout = 3200 } = {}) {
   const el = $("toast")

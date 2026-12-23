@@ -22,6 +22,18 @@ await page.waitForTimeout(1500)
 await page.locator(".sb").nth(7).hover()
 await page.waitForTimeout(1800)
 await page.screenshot({ path: `${out}/demo.png` })
+// Listening, with the tests' stand-in voice.
+await page.evaluate(() => {
+  window.mc.tts.config.worker = "/tests/fake-voice-worker.js"
+  window.mc.tts.config.fake = { downloaded: true }
+  Object.assign(window.mc.settings, { engine: "wasm", listenTip: true })
+  return window.mc.reader.openReader(window.mc.library.lib.stories.find((s) => s.title === "The Open Window"))
+})
+await page.evaluate(() => window.mc.reader.goToPage(6))
+await page.keyboard.press("l")
+await page.waitForTimeout(1500)
+await page.screenshot({ path: `${out}/reader-listen.png` })
+await page.keyboard.press("Escape")
 await page.click("#homeBtn")
 
 // A generated "ambience" video: a slow warm gradient, recorded in the page.

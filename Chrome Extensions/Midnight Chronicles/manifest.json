@@ -2,10 +2,24 @@
   "manifest_version": 3,
   "name": "Midnight Chronicles",
   "short_name": "Midnight",
-  "description": "Turn a folder of markdown stories into a designed bookcase, then read them page by page over ambient video.",
-  "version": "1.0.0",
+  "description": "Turn a folder of stories into a designed bookcase, then read them page by page over ambient video, or listen to them.",
+  "version": "1.4.0",
   "minimum_chrome_version": "122",
   "offline_enabled": true,
+  "host_permissions": [
+    "https://huggingface.co/*",
+    "https://*.huggingface.co/*",
+    "https://*.hf.co/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "cross_origin_embedder_policy": {
+    "value": "require-corp"
+  },
+  "cross_origin_opener_policy": {
+    "value": "same-origin"
+  },
   "background": {
     "service_worker": "background.js"
   },

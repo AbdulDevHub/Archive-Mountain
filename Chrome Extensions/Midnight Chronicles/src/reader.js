@@ -16,9 +16,10 @@ import { coverHTML, coverStyle, design } from "./covers.js"
 import { readStoryText, profileUrl, saveProgress } from "./library.js"
 import { db } from "./db.js"
 import { settings, save } from "./settings.js"
-import { $, h, icon, prefersReducedMotion, toast } from "./ui.js"
+import { $, closeVoicePanel, h, icon, prefersReducedMotion, toast } from "./ui.js"
 import * as ambience from "./ambience.js"
 import * as sfx from "./sfx.js"
+import { rangeIn } from "./speech.js"
 
 const GAP = 48
 const TEXT0 = 4 // index of the first text page
@@ -39,6 +40,8 @@ const R = {
   total: 3,
   endAt: Infinity, // inside back cover; the back cover follows it
   page: 0,
+  going: null, // page a running turn will land on
+  heading: null, // page the book is turning towards for the voice, which may take a few turns
   colInfo: [],
   blockFrags: [],
   blockHeights: [],
@@ -54,6 +57,9 @@ const R = {
 
 let onClose = () => {}
 export const setOnClose = (fn) => (onClose = fn)
+/** Listening (listen.js) hooks in here, so the reader works without it. */
+let voice = { rendered() {}, relaid: () => null, clicked: () => false, key: () => false, closed() {} }
+export const setVoice = (hooks) => (voice = hooks)
 export const isOpen = () => R.open
 export const state = R
 
@@ -142,6 +148,8 @@ export async function openReader(story) {
 export function closeReader() {
   openSeq++ // abandon an open that is still loading
   if (!R.open) return ambience.deactivate()
+  voice.closed()
+  R.heading = null
   endDrag()
   settleFlip()
   sfx.play("close")
@@ -150,6 +158,7 @@ export function closeReader() {
   R.open = false
   $("toc").hidden = true
   $("ambPanel").hidden = true
+  closeVoicePanel()
   $("rAmbBtn").setAttribute("aria-expanded", "false")
   $("reader").hidden = true
   $("library").inert = false
@@ -471,6 +480,8 @@ function closedMotion(fromPage, toPage, timing) {
 
 function render() {
   const { L, R: Rp } = R.pages
+  R.going = null
+  if (R.heading === R.page) R.heading = null
   unfoldLeaf() // drop the turn's cloned strips
   setClosed(closedAt(R.page))
   if (R.spread) {
@@ -482,6 +493,8 @@ function render() {
   }
   updateChrome()
   scheduleSave()
+  voice.rendered()
+  if (R.heading !== null) queueMicrotask(headOn)
 }
 
 function updateChrome() {
@@ -525,8 +538,9 @@ const FLIP_MS = 820
 // A page lifts gently, sweeps over and floats down onto the other side.
 const TURN_EASE = "cubic-bezier(.45,.05,.25,1)"
 
-export function turn(dir) {
+export function turn(dir, { forVoice = false } = {}) {
   if (!R.open || !R.laidOut) return
+  if (!forVoice) R.heading = null
   settleFlip()
   const target = norm(R.page + dir * (R.spread ? 2 : 1))
   if (target === R.page) {
@@ -541,6 +555,8 @@ export function turn(dir) {
   }
   if (R.spread) flipSpread(dir, target)
   else flipSingle(dir, target)
+  R.going = target
+  voice.rendered()
   sfx.play(closedAt(R.page) || closedAt(target) ? "open" : "turn")
 }
 
@@ -830,6 +846,7 @@ export function onDragMove(e) {
     const hinge = R.spread ? box.left + box.width / 2 + slide : box.left
     const reach = Math.max(R.pw * 0.6, Math.abs(drag.x0 - hinge))
     Object.assign(drag, { dir, target, hinge, reach })
+    R.heading = null // the hand decides now
     if (R.spread) flipSpread(dir, target, { manual: true })
     else flipSingle(dir, target, { manual: true })
     drag.flip = R.flip
@@ -902,6 +919,7 @@ function endDrag() {
   book.classList.remove("dragging")
   if (book.hasPointerCapture?.(drag.id)) book.releasePointerCapture(drag.id)
   drag = null
+  setTimeout(headOn, 0) // a press that turned nothing held up the voice's page turn; any click goes first
 }
 
 /** Pointer capture lost (window blur, the book removed): drop the drag, falling back if a turn was started. */
@@ -925,9 +943,56 @@ function openingAnimation() {
 }
 
 export function goToPage(page) {
+  R.heading = null
   settleFlip()
   R.page = norm(page)
   render()
+}
+
+// ---------------------------------------------------------------------------
+// For the voice (listen.js)
+// ---------------------------------------------------------------------------
+
+/** The page (left page of a spread) being shown, or turned to. */
+export const facing = () => R.heading ?? R.going ?? R.page
+
+/** The block at the top of that page, or -1 on the covers. */
+export function topBlock() {
+  const page = facing()
+  return page < TEXT0 || page > lastTextPage() ? -1 : blockAtCol(page - TEXT0)
+}
+
+/**
+ * Where a passage of block `b` is printed (start..end as in speech.js): its `page`, and if it runs
+ * over onto pages you have to turn to, the page it goes on to (`then`) and how much of it comes first.
+ */
+export function spotOf(b, start, end) {
+  const el = $("measure").children[b]
+  const left = $("measure").getBoundingClientRect().left
+  const widths = new Map() // page → width of the passage's lines on it
+  for (const r of (el && rangeIn(el, start, end)?.getClientRects()) || []) {
+    const page = norm(Math.max(0, Math.floor((r.left - left + 2) / R.stride)) + TEXT0)
+    widths.set(page, (widths.get(page) || 0) + r.width)
+  }
+  const [first, second] = [...widths].sort((x, y) => x[0] - y[0])
+  if (!first) return { page: pageForBlock(b) }
+  return second ? { page: first[0], then: second[0], share: first[1] / (first[1] + second[1]) } : { page: first[0] }
+}
+
+/** Shows a page for the voice: turns to it when it is close, else jumps. */
+export function showPageOf(page) {
+  if (drag || facing() === page) return
+  const steps = Math.abs(page - R.page) / (R.spread ? 2 : 1)
+  if (document.hidden || steps > (R.page < TEXT0 ? 3 : 1)) return goToPage(page)
+  settleFlip()
+  R.heading = page
+  headOn()
+}
+
+function headOn() {
+  if (R.heading === null || R.flip || drag || !R.open) return
+  if (R.heading === R.page) R.heading = null
+  else turn(Math.sign(R.heading - R.page), { forVoice: true })
 }
 
 // ---------------------------------------------------------------------------
@@ -942,6 +1007,8 @@ function relayout() {
   layout()
   measure()
   R.page = shut === "front" ? norm(1) : shut === "back" ? lastPage() : pageForBlock(at.block, at.frac)
+  R.heading = null
+  R.page = voice.relaid() ?? R.page
   render()
   buildToc()
 }
@@ -1059,7 +1126,7 @@ export function wakeBars() {
   reader.classList.remove("idle")
   clearTimeout(idleTimer)
   idleTimer = setTimeout(() => {
-    if (!$("toc").hidden || !$("ambPanel").hidden || reader.querySelector(".rbar:hover, .rfoot:hover")) return wakeBars()
+    if (!$("toc").hidden || !$("ambPanel").hidden || !$("voicePanel").hidden || $("lStatus").textContent || reader.querySelector(".rbar:hover, .rfoot:hover")) return wakeBars()
     reader.classList.add("idle")
   }, 2800)
 }
@@ -1088,6 +1155,7 @@ export function onWheel(e) {
 
 export function onBookClick(e) {
   if (!R.open || suppressClick || String(getSelection()).trim()) return
+  if (voice.clicked(e)) return
   const r = $("book").getBoundingClientRect()
   const x = e.clientX - r.left
   if (R.spread) turn(x < r.width / 2 ? -1 : 1)
@@ -1103,6 +1171,7 @@ export function readerKey(e) {
   if (k === "Escape") {
     if (!$("toc").hidden) toggleToc(false)
     else if (!$("ambPanel").hidden) ambience.togglePanel(false)
+    else if (!$("voicePanel").hidden) closeVoicePanel()
     else closeReader()
   } else if (k === "ArrowRight" || k === "PageDown" || (k === " " && !e.shiftKey)) turn(1)
   else if (k === "ArrowLeft" || k === "PageUp" || (k === " " && e.shiftKey)) turn(-1)
@@ -1115,7 +1184,7 @@ export function readerKey(e) {
   else if (k === "f" || k === "F") toggleFullscreen()
   else if (k === "m" || k === "M") ambience.toggleMute()
   else if (k === "a" || k === "A") ambience.togglePanel()
-  else return
+  else if (!voice.key(k)) return
   e.preventDefault()
   wakeBars()
 }

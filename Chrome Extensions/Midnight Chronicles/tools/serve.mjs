@@ -23,6 +23,7 @@ const TYPES = {
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml",
   ".ico": "image/x-icon",
+  ".wasm": "application/wasm",
 }
 
 createServer(async (req, res) => {

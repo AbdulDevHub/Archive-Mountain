@@ -15,6 +15,11 @@ const DEFAULTS = {
   ambienceTimes: {}, // scene id → seconds, so a long video resumes where it was
   sfx: true, // book sounds (shelf, cover, pages)
   sfxVolume: 0.8,
+  voice: "", // reading voice ("" = the default)
+  engine: "", // where the voice runs: "webgpu" | "wasm" ("" = the graphics chip if there is one)
+  speed: 1,
+  voiceVolume: 1,
+  listenTip: false, // the "click any sentence" tip has been shown
 }
 
 function load() {

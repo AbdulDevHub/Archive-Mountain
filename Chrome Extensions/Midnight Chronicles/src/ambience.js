@@ -7,7 +7,7 @@
 import { db } from "./db.js"
 import { ensurePermission } from "./library.js"
 import { settings, save } from "./settings.js"
-import { $, icon } from "./ui.js"
+import { $, closeVoicePanel, icon } from "./ui.js"
 
 const MEDIA = /\.(webm|mp4|m4v|mkv|mov|ogv|mp3|m4a|ogg|opus|wav|flac)$/i
 
@@ -17,7 +17,8 @@ export const BUILT_IN = [
 ]
 const DEFAULT_SCENE = BUILT_IN[0].id
 
-const A = { handle: null, files: [], url: "", current: "", active: false }
+const DUCKED = 0.4 // share of the ambience volume left while the voice reads
+const A = { handle: null, files: [], url: "", current: "", active: false, ducked: false, level: 1 }
 
 export function initAmbience() {
   const video = $("ambVideo")
@@ -41,6 +42,7 @@ export function initAmbience() {
   })
   document.addEventListener("visibilitychange", () => {
     if (!A.active || !A.current) return
+    if (document.hidden && A.ducked) return // still listening: the room keeps its sound
     if (document.hidden) pause()
     else video.play().catch(() => {})
   })
@@ -209,11 +211,25 @@ function rememberTime() {
 
 function applyAudio() {
   const video = $("ambVideo")
-  video.volume = settings.volume
+  video.volume = settings.volume * A.level
   video.muted = settings.muted
   $("ambMute").innerHTML = icon(settings.muted || settings.volume === 0 ? "mute" : "volume")
   $("ambMute").setAttribute("aria-pressed", String(settings.muted))
   $("ambVolume").value = settings.muted ? 0 : settings.volume
+}
+
+let fade = 0
+/** Softens the ambience under the reading voice, and brings it back afterwards. */
+export function duck(on) {
+  A.ducked = on
+  clearInterval(fade)
+  fade = setInterval(() => {
+    const target = A.ducked ? DUCKED : 1
+    A.level = Math.abs(target - A.level) < 0.03 ? target : A.level + Math.sign(target - A.level) * 0.03
+    $("ambVideo").volume = settings.volume * A.level
+    if (A.level === target) clearInterval(fade)
+  }, 30)
+  if (!on && document.hidden) pause()
 }
 
 function applyDim() {
@@ -231,6 +247,7 @@ export function togglePanel(force) {
   const panel = $("ambPanel")
   panel.hidden = force === undefined ? !panel.hidden : !force
   $("rAmbBtn").setAttribute("aria-expanded", String(!panel.hidden))
+  if (!panel.hidden) closeVoicePanel()
 }
 
 function note(text) {
