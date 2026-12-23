@@ -1,4 +1,4 @@
-/* Plain directory: the page for crawlers, no-JS and no-WebGL visitors, and the "All projects" panel view */
+/* Plain directory: the page for crawlers, no-JS and no-WebGL visitors */
 .directory {
   max-width: 1280px;
   margin: 0 auto;
@@ -53,12 +53,6 @@
 
 main.directory .directory__section + .directory__section {
   margin-top: 28px;
-}
-
-.panel .directory__section {
-  padding: 0;
-  background: none;
-  border: 0;
 }
 
 .directory__title {

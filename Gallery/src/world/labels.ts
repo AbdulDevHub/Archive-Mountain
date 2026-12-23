@@ -1,5 +1,5 @@
 /**
- * Floating name tags above each valley, the summit and the cave door. They are real DOM
+ * Floating name tags above each valley and the cave door. They are real DOM
  * buttons (via CSS2DRenderer), so text stays crisp and they are clickable. `arrange` hides
  * the ones that are behind the mountain or on top of another tag.
  */
@@ -8,7 +8,7 @@ import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js"
 import type { Section } from "../data/sections.ts"
 import { intersectTerrain, type IslandPart } from "./picking.ts"
 import { SPOTS } from "./projects/spots.ts"
-import { CAVE_ANGLE, CAVE_T, heightAt, valleyPoint } from "./terrain.ts"
+import { CAVE_ANGLE, CAVE_T, valleyPoint } from "./terrain.ts"
 
 export interface LabelHandlers {
   select(part: IslandPart): void
@@ -41,7 +41,7 @@ function labelElement(text: string, count: number, accent: string, handlers: Lab
   return el
 }
 
-export function createLabels(sections: readonly Section[], counts: Map<string, number>, total: number, insideCount: number, handlers: LabelHandlers) {
+export function createLabels(sections: readonly Section[], counts: Map<string, number>, insideCount: number, handlers: LabelHandlers) {
   const labels = new Map<string, Label>()
   const add = (key: string, element: HTMLElement, x: number, y: number, z: number) => {
     const object = new CSS2DObject(element)
@@ -49,8 +49,6 @@ export function createLabels(sections: readonly Section[], counts: Map<string, n
     labels.set(key, { object, buried: false, width: 0, height: 0 })
   }
 
-  add("summit", labelElement("All Projects", total, "#38bdf8", handlers, { kind: "summit" }), 0, heightAt(0, 0) + 6.5, 0)
-  labels.get("summit")!.object.element.classList.add("valley-label--summit")
   for (const s of sections) {
     const p = valleyPoint(s.angle, 0.5)
     add(s.id, labelElement(s.label, counts.get(s.id) ?? 0, s.accent, handlers, { kind: "valley", id: s.id }), p.x, p.y + 8, p.z)
@@ -103,10 +101,10 @@ export function createLabels(sections: readonly Section[], counts: Map<string, n
       const hit = intersectTerrain(camera.position, ray.divideScalar(distance), distance)
       checking.buried = !!hit && Math.hypot(hit.x - camera.position.x, hit.y - camera.position.y, hit.z - camera.position.z) < distance - 1
 
-      const inValley = active !== null && active !== "summit"
+      const inValley = active !== null
       const placed: { x: number; y: number; w: number; h: number }[] = []
       // The open and hovered labels win, then the nearest ones
-      const rank = (key: string) => (key === active ? -2e6 : key === hovered ? -1e6 : key === "summit" ? 0 : labels.get(key)!.object.position.distanceTo(camera.position))
+      const rank = (key: string) => (key === active ? -2e6 : key === hovered ? -1e6 : labels.get(key)!.object.position.distanceTo(camera.position))
       for (const key of keys.sort((a, b) => rank(a) - rank(b))) {
         const label = labels.get(key)!
         const el = label.object.element

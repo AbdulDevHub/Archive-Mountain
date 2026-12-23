@@ -30,7 +30,7 @@ export function renderCardGridHtml(projects: readonly Project[], section: Sectio
   return `<div class="card-grid">${projects.map((p) => renderCardHtml(p, section)).join("")}</div>`
 }
 
-/** Every section with its cards: the no-WebGL page and the summit's "All projects" view */
+/** Every section with its cards: the no-WebGL page */
 export function renderDirectoryHtml(projects: readonly Project[]): string {
   return SECTIONS.map((section) => {
     const items = projects.filter((p) => p.section === section.id)

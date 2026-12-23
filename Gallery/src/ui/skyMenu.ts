@@ -57,8 +57,7 @@ export function createSkyMenu(onChange: (hour: number, season: Season) => void) 
       .join("")}</div></fieldset>`
   popover.innerHTML =
     group("time", "Time Of Day", "Right Now", TIMES) +
-    group("season", "Season", "This Season", SEASONS) +
-    `<a class="sky-menu__source" href="https://github.com/AbdulDevHub/Archive-Mountain" target="_blank" rel="noopener">View The Source On GitHub</a>`
+    group("season", "Season", "This Season", SEASONS)
 
   const apply = () => {
     const { hour, season } = resolveMoment(moment, new Date())

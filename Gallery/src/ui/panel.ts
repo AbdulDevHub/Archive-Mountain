@@ -4,8 +4,8 @@
  */
 import type { PanelLayout } from "../camera/CameraRig.ts"
 import type { Project } from "../data/projects.ts"
-import { SECTIONS, type Section } from "../data/sections.ts"
-import { renderCardGridHtml, renderDirectoryHtml } from "./directory.ts"
+import type { Section } from "../data/sections.ts"
+import { renderCardGridHtml } from "./directory.ts"
 import { byId, prefersReducedMotion } from "./dom.ts"
 
 const SHEET_QUERY = matchMedia("(max-width: 860px)")
@@ -55,11 +55,6 @@ export class Panel {
   showSection(section: Section, projects: readonly Project[]) {
     this.open(section.accent, `${projects.length} projects`, section.label, section.tagline)
     this.content.innerHTML = renderCardGridHtml(projects, section)
-  }
-
-  showAll(projects: readonly Project[]) {
-    this.open("#38bdf8", `The summit · ${SECTIONS.length} valleys`, "All Projects", `Every one of the ${projects.length} projects on the mountain`)
-    this.content.innerHTML = renderDirectoryHtml(projects)
   }
 
   hide() {

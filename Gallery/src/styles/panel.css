@@ -75,11 +75,6 @@
   scrollbar-color: color-mix(in srgb, var(--accent) 50%, transparent) transparent;
 }
 
-/* "All projects" reuses the directory markup inside the panel */
-.panel .directory__section + .directory__section {
-  margin-top: 28px;
-}
-
 @media (max-width: 860px) {
   .panel {
     top: auto;

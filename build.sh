@@ -33,9 +33,7 @@ install_and_build() {
 # slug|folder|output dir|extra build args
 APPS=(
   "anime-vault|Web Apps/Anime Vault|out|"
-  "apple-homepage|Designs/Apple Homepage|dist|"
-  "gsap-drinks|Designs/GSAP Drinks|dist|"
-  "pay-card|Designs/Pay Card Component|build|"
+  "pay-card|Effects/Pay Card|build|"
   "careerflow|Web Apps/CareerFlow/demo-site|dist|"
   "sky-diving-parallax-cat|Effects/Sky Diving Parallax Cat|dist|"
   "xianxia-ascension|Websites/Xianxia Ascension|dist|"

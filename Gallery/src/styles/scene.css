@@ -96,10 +96,6 @@
   white-space: nowrap;
 }
 
-.valley-label--summit {
-  font-size: 0.8rem;
-}
-
 /* ---------- Top bar ---------- */
 .topbar {
   position: absolute;
@@ -115,6 +111,19 @@
 
 .topbar > * {
   pointer-events: auto;
+}
+
+/* The summit flag is the visible link to the source; keyboard users get this one */
+.source-link {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 8px;
+}
+
+.source-link:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .brand {
@@ -304,17 +313,6 @@
 .sky-menu__choices input:focus-visible + span {
   outline: 3px solid var(--summit);
   outline-offset: 2px;
-}
-
-.sky-menu__source {
-  display: none;
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: #0b6a96;
-  text-decoration: none;
 }
 
 /* ---------- Dock ---------- */
@@ -578,8 +576,7 @@
   }
 
   .search-trigger__label,
-  .search-trigger kbd,
-  .icon-btn__label {
+  .search-trigger kbd {
     display: none;
   }
 
@@ -598,15 +595,6 @@
   .brand {
     padding: 8px 12px 8px 8px;
     gap: 7px;
-  }
-
-  /* The link to the source moves into the time and season menu */
-  .source-link {
-    display: none;
-  }
-
-  .sky-menu__source {
-    display: block;
   }
 
   .sky-menu__popover {

@@ -1,6 +1,6 @@
 /**
- * Hover preview for a valley (name, count, tagline and three screenshots) or
- * for one project's object (screenshot, name and description).
+ * Hover preview for a valley (name, count, tagline and three screenshots),
+ * one project's object (screenshot, name and description) or the summit flag.
  * It appears where the pointer entered the valley and then stays put, and it
  * is clickable itself, so moving onto it to click "Explore" works.
  */
@@ -58,17 +58,24 @@ export function createTooltip(handlers: TooltipHandlers) {
   }
 
   return {
-    show(key: string, title: string, accent: string, tagline: string, projects: readonly Project[], point: { x: number; y: number }) {
+    showSection({ id, label, accent, tagline }: Section, projects: readonly Project[], point: { x: number; y: number }) {
       const thumbs = projects
         .slice(0, 3)
         .map((p) => `<img src="${p.image}" alt="" width="96" height="60" />`)
         .join("")
       const html = `
-        <p class="tooltip__title"><span class="dot" aria-hidden="true"></span>${escapeHtml(title)}<span class="tooltip__count">${projects.length}</span></p>
+        <p class="tooltip__title"><span class="dot" aria-hidden="true"></span>${escapeHtml(label)}<span class="tooltip__count">${projects.length}</span></p>
         <p class="tooltip__tagline">${escapeHtml(tagline)}</p>
         <div class="tooltip__thumbs">${thumbs}</div>
-        <p class="tooltip__cta">Explore ${escapeHtml(title)} <span aria-hidden="true">→</span></p>`
-      open(key, accent, html, point)
+        <p class="tooltip__cta">Explore ${escapeHtml(label)} <span aria-hidden="true">→</span></p>`
+      open(id, accent, html, point)
+    },
+    showFlag(point: { x: number; y: number }) {
+      const html = `
+        <p class="tooltip__title"><span class="dot" aria-hidden="true"></span>The Source Code</p>
+        <p class="tooltip__tagline">Everything on this island, and the island itself, is on GitHub</p>
+        <p class="tooltip__cta">Open GitHub <span aria-hidden="true">↗</span></p>`
+      open("flag", "#38bdf8", html, point)
     },
     showProject(project: Project, section: Section, point: { x: number; y: number }) {
       const html = `
@@ -77,9 +84,6 @@ export function createTooltip(handlers: TooltipHandlers) {
         <p class="tooltip__tagline">${escapeHtml(project.description)}</p>
         <p class="tooltip__cta">Open ${escapeHtml(project.name)} <span aria-hidden="true">↗</span></p>`
       open(`project:${project.slug}`, section.accent, html, point)
-    },
-    showSection(section: Section, projects: readonly Project[], point: { x: number; y: number }) {
-      this.show(section.id, section.label, section.accent, section.tagline, projects, point)
     },
     /** Hide after a short delay, unless the pointer moves onto the card first */
     hideSoon() {

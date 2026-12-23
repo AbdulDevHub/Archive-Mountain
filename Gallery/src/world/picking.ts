@@ -6,21 +6,19 @@
 import { SECTIONS, type SectionId } from "../data/sections.ts"
 import { angleDiff } from "../utils/math.ts"
 import { SPOTS, type Spot } from "./projects/spots.ts"
-import { CAVE_ANGLE, CAVE_RADIUS, CAVE_T, coastRadius, heightAt, SUMMIT_RADIUS, valleyPoint } from "./terrain.ts"
+import { CAVE_ANGLE, CAVE_RADIUS, CAVE_T, coastRadius, heightAt, valleyPoint } from "./terrain.ts"
 
-export type IslandPart = { kind: "summit" } | { kind: "valley"; id: SectionId } | { kind: "project"; slug: string } | { kind: "cave" } | { kind: "sea" }
+export type IslandPart = { kind: "flag" } | { kind: "valley"; id: SectionId } | { kind: "project"; slug: string } | { kind: "cave" } | { kind: "sea" }
 
 type Vec3 = { x: number; y: number; z: number }
 
 const CAVE = valleyPoint(CAVE_ANGLE, CAVE_T)
 
-/** Which section's wedge a ground position falls in */
+/** Which section's wedge a ground position falls in (the summit flag is an object, so World.ts checks it) */
 export function partAt(x: number, z: number): IslandPart {
-  const r = Math.hypot(x, z)
-  if (r < SUMMIT_RADIUS) return { kind: "summit" }
   if (Math.hypot(x - CAVE.x, z - CAVE.z) < CAVE_RADIUS) return { kind: "cave" }
   const theta = Math.atan2(z, x)
-  if (r > coastRadius(theta) * 1.12) return { kind: "sea" }
+  if (Math.hypot(x, z) > coastRadius(theta) * 1.12) return { kind: "sea" }
   let nearest = SECTIONS[0]
   for (const s of SECTIONS) {
     if (Math.abs(angleDiff(theta, s.angle)) < Math.abs(angleDiff(theta, nearest.angle))) nearest = s

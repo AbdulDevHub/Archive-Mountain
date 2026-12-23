@@ -6,8 +6,8 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 
 ## Current state
 - One repo for everything: Web Mountain, University Mountain, Automation Mountain, Mobile Mountain, Case-Cobra and Modern-AliExpress were merged into Archive Mountain with full history (every commit keeps its author and date; 33 duplicate commits from an earlier Archive→Web move were dropped so nothing counts twice on the contribution graph).
-- Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 27 approved projects in four valleys: Tools, Design, Apps, Games. A cave door leads to Inside The Mountain (`/inside/`): 41 projects and labs that can't be deployed, plus 66 papers and slide decks in two layers (Papers And Slides, Essays And Coursework).
-- Combined sites: the Effects Playground (`Effects/Playground/`, 27 effects) and the Apple Homepage (`Designs/Apple Homepage/`, Mac + iPhone pages, the iPhone page ported from WebGi to React Three Fiber).
+- Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 24 approved projects in four valleys: Tools, Design, Apps, Games. A cave door leads to Inside The Mountain (`/inside/`): 41 projects and labs that can't be deployed, plus 66 papers and slide decks in two layers (Papers And Slides, Essays And Coursework).
+- Combined sites: the Effects Playground (`Effects/Playground/`, 28 effects, Pay Card included).
 - Deploy: `build.sh` builds everything, then `Gallery/tools/assemble-site.mjs` copies only gallery projects into `_site/` (Netlify's publish dir).
 - Xianxia Ascension (`Websites/Xianxia Ascension/`, a 3D Xianxia touch-typing trainer, React Three Fiber + pnpm) joined via `git subtree add` with its full history; built by `build.sh` as `/projects/xianxia-ascension/` and shown in the Games valley. Its own rules live in its `AGENTS.md`.
 
@@ -17,18 +17,18 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - All 39 issues from the merged repos are transferred here (#33–#71, labels re-applied since transfers drop them). The owner deletes the 6 old repos by hand.
 
 ## Next steps
+- **First**: the owner's first two lists of changes are done; they will review everything again and send more.
 - **Dev Mountain**: the owner is thinking of moving the tooling experiments there as guides, and wants an Angular guide.
 - **Later, the owner's idea**: once the effects are sorted, use the favourites (Fluid Flame first) as design references for the AI on future websites.
 - **Pay Card**: its look may be reused for a checkout page in another project.
-- **Job-Pilot leftovers**: the gitignored `.insforge/` is still on the owner's disk. Never commit it.
 - Other points to settle:
-  - Two `University/` folder names have typos (`Course Assests`, `CS Documentaion`); `.gitignore` depends on the first one.
+  - The folder name `University/CS Documentaion` has a typo.
   - Goals from the owner's task list: every remaining project cleaned and polished, repo and site SEO. The 3D island polish was done on 2026-12-23.
-- Owner: ask GitHub Support to purge the old unreachable commits (history rewritten 2026-12-21). The gitignored course files were sorted on 2026-12-23; only what still waits for an answer is left in `University/Course Assests/`.
+- Owner: ask GitHub Support to purge the old unreachable commits (history rewritten 2026-12-21). The gitignored course files were all sorted on 2026-12-23, and `University/Course Assests/` is gone.
 - CareerFlow (full app): deploy on Vercel once the owner provides env vars (`DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth).
-- Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-23 (First review round)**: The island lost its "All Projects" label, and the summit flag now opens GitHub. Anime Vault was rebuilt (round 3D wall, week of episodes, search, saved list, AniList data). The QR Code Generator was rebuilt (draws as you type, Wi-Fi codes, six colours, three shapes; scans tested). War is now two lands with a front line that moves with the score. Gitmoji Helper uses both sides of the screen and is light unless dark is picked. Pay Card moved to `Effects/` and the Playground. Apple Homepage and GSAP Drinks were deleted; their ideas are in `Designs/Inspiration/`. Console Wars' picture now shows its opening page.
 - **2026-12-23 (Many Hands, seven experiments)**: Below the lake, Many Hands now covers races and locks, caches and false sharing, busy waiting and read-write locks, barriers, joins, message passing, and the graphics card. Everything runs for real in the browser except two parts marked as drawings. Written from scratch, with no course code. `netlify.toml` sends the two headers that shared memory needs.
 - **2026-12-23 (The last course files)**: Added 22 more papers to Essays And Coursework (hacker culture, the ADLV and health app designs, the Boggle design document, four parallel programming reports, AI written answers and others), with student numbers, teammates' names and private links removed. Chess Whisperer now keeps the small game file and `rebuild.py`, so the model can be trained again. Then added the CSC373 paper (How Do You Add) and the March 15 lab, whose heart readings the owner cleared to publish. The CSC367 notes became three Dev Mountain pages (Parallel Programming, OpenMP and MPI, GPU Programming).
 - **2026-12-23 (The island comes alive)**: Every project has its own clickable object in its valley. The island follows the visitor's clock (dawn, day, sunset, night) and calendar (blossom, fireflies, falling leaves and pumpkins, settling snow), with a menu to pick others. Valleys are now lit from the side you look at, snow and sand have natural edges, the sea melts into the sky, hidden labels fade, and the dock fits every valley on phones and beside the panel.

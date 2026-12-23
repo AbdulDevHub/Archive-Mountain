@@ -8,7 +8,7 @@ The source of truth is `Gallery/src/styles/theme.css` (`:root`) and `Gallery/src
 - Glass surfaces: `--glass rgba(255,255,255,.7)`, `--glass-strong .9`, 14px backdrop blur, `--glass-border rgba(255,255,255,.75)`
 - After dark `<html>` gets `is-night`: `--glass rgba(240,245,255,.86)`, `--glass-strong .95`, darker `--ink-faint #5d6c7c`
 - Chosen option in the time and season menu: `#0b6a96` with white text
-- Summit / "All" accent: `--summit #38bdf8` (also the summit flag)
+- Sky accent: `--summit #38bdf8`. The summit flag is white with a dark GitHub mark
 - Radius: `--radius 18px`, `--radius-sm 12px`; pills use `999px`
 - Fonts: `Outfit` (display: titles, labels, dock), `Inter` (body)
 - Motion: `--ease-out cubic-bezier(.22,1,.36,1)`; all animation is disabled under `prefers-reduced-motion`

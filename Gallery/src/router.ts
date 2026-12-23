@@ -7,7 +7,6 @@ import { isSectionId, type SectionId } from "./data/sections.ts"
 
 export type Route =
   | { view: "overview" }
-  | { view: "all"; project?: string }
   | { view: "section"; id: SectionId; project?: string }
 
 export function parseHash(hash: string): Route {
@@ -19,15 +18,13 @@ export function parseHash(hash: string): Route {
   }
   const [first = "", project] = decoded.split("/")
   const slug = project || undefined
-  if (first === "all") return { view: "all", project: slug }
   if (isSectionId(first)) return { view: "section", id: first, project: slug }
   return { view: "overview" }
 }
 
 export function routeToHash(route: Route): string {
   if (route.view === "overview") return ""
-  const base = route.view === "all" ? "all" : route.id
-  return "#" + (route.project ? `${base}/${route.project}` : base)
+  return "#" + (route.project ? `${route.id}/${route.project}` : route.id)
 }
 
 export function sameRoute(a: Route, b: Route): boolean {

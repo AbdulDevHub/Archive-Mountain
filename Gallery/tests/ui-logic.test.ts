@@ -4,17 +4,17 @@ import { parseHash, routeToHash } from "../src/router.ts"
 import { searchProjects } from "../src/ui/searchIndex.ts"
 
 describe("router", () => {
-  it("parses valleys, the summit and deep links to a card", () => {
+  it("parses valleys and deep links to a card", () => {
     expect(parseHash("")).toEqual({ view: "overview" })
     expect(parseHash("#apps")).toEqual({ view: "section", id: "apps", project: undefined })
     expect(parseHash("#tools/dupehunt")).toEqual({ view: "section", id: "tools", project: "dupehunt" })
-    expect(parseHash("#all")).toEqual({ view: "all", project: undefined })
+    expect(parseHash("#all")).toEqual({ view: "overview" }) // old links to the retired list of everything
     expect(parseHash("#not-a-valley")).toEqual({ view: "overview" })
     expect(parseHash("#apps/%")).toEqual({ view: "overview" }) // malformed links must not crash
   })
 
   it("round-trips routes through the hash", () => {
-    for (const hash of ["#apps", "#all", "#games/uno"]) expect(routeToHash(parseHash(hash))).toBe(hash)
+    for (const hash of ["#apps", "#games/uno"]) expect(routeToHash(parseHash(hash))).toBe(hash)
     expect(routeToHash({ view: "overview" })).toBe("")
   })
 })

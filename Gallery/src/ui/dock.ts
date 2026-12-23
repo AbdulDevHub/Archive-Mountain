@@ -12,7 +12,7 @@ export interface DockHandlers {
   preview(id: SectionId | null): void
 }
 
-export function createDock(counts: Map<SectionId, number>, total: number, handlers: DockHandlers) {
+export function createDock(counts: Map<SectionId, number>, handlers: DockHandlers) {
   const dock = byId("dock")
   // Each label comes in two lengths, and the stylesheet shows the one that fits
   const label = (full: string, short: string) =>
@@ -23,23 +23,22 @@ export function createDock(counts: Map<SectionId, number>, total: number, handle
     </button>`
 
   dock.innerHTML =
-    button("all", "All", "All", "#38bdf8", total) + SECTIONS.map((s) => button(s.id, s.label, s.short, s.accent, counts.get(s.id) ?? 0)).join("") +
+    SECTIONS.map((s) => button(s.id, s.label, s.short, s.accent, counts.get(s.id) ?? 0)).join("") +
     `<a class="dock__item" href="/inside/" aria-label="Inside The Mountain" style="--accent:#c8553d">${label("Inside The Mountain", "Inside")}</a>`
 
   dock.addEventListener("click", (e) => {
     const key = (e.target as HTMLElement).closest<HTMLElement>(".dock__item")?.dataset.key
-    if (!key) return
-    handlers.navigate(key === "all" ? { view: "all" } : { view: "section", id: key as SectionId })
+    if (key) handlers.navigate({ view: "section", id: key as SectionId })
   })
   dock.addEventListener("pointerover", (e) => {
     const key = (e.target as HTMLElement).closest<HTMLElement>(".dock__item")?.dataset.key
-    handlers.preview(key && key !== "all" ? (key as SectionId) : null)
+    handlers.preview(key ? (key as SectionId) : null)
   })
   dock.addEventListener("pointerleave", () => handlers.preview(null))
 
   return {
     setActive(route: Route) {
-      const active = route.view === "all" ? "all" : route.view === "section" ? route.id : null
+      const active = route.view === "section" ? route.id : null
       for (const item of dock.querySelectorAll<HTMLElement>("[data-key]")) {
         const on = item.dataset.key === active
         item.classList.toggle("is-active", on)

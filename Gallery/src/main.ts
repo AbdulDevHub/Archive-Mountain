@@ -15,6 +15,7 @@ import "./styles/directory.css"
 import { Ambience } from "./audio/ambience.ts"
 import { groupBySection, PROJECTS, type Project } from "./data/projects.ts"
 import { getSection, SECTIONS, type SectionId } from "./data/sections.ts"
+import { REPO_URL } from "./data/seo.ts"
 import { createRouter, sameRoute, type Route } from "./router.ts"
 import { createDock } from "./ui/dock.ts"
 import { byId, isTyping, prefersReducedMotion } from "./ui/dom.ts"
@@ -24,7 +25,6 @@ import { createSkyMenu } from "./ui/skyMenu.ts"
 import { createTooltip } from "./ui/tooltip.ts"
 import { detectQuality, supportsWebGL } from "./world/quality.ts"
 import { World } from "./world/World.ts"
-import type { IslandPart } from "./world/picking.ts"
 import { spotFor } from "./world/projects/spots.ts"
 
 const grouped = groupBySection(PROJECTS)
@@ -40,9 +40,10 @@ function startIsland() {
   const tooltip = createTooltip({
     select: (key) => {
       if (key.startsWith("project:")) openProject(key.slice(8))
-      else router.navigate(key === "summit" ? { view: "all" } : { view: "section", id: key as SectionId })
+      else if (key === "flag") openSource()
+      else router.navigate({ view: "section", id: key as SectionId })
     },
-    preview: (key) => world.previewSection(key === "summit" ? null : key),
+    preview: (key) => world.previewSection(key),
   })
   const panel = new Panel(
     () => router.navigate({ view: "overview" }),
@@ -53,15 +54,13 @@ function startIsland() {
   /** Projects open in a new tab, like their cards, so the island keeps its place */
   const openProject = (slug: string) => window.open(spotFor(slug)!.project.href, "_blank", "noopener")
 
-  const routeFor = (part: IslandPart): Route | null =>
-    part.kind === "summit" ? { view: "all" } : part.kind === "valley" ? { view: "section", id: part.id } : null
+  const openSource = () => window.open(REPO_URL, "_blank", "noopener")
 
   const world = new World({
     container: byId("scene"),
     quality: detectQuality(),
     reducedMotion,
     counts,
-    total: PROJECTS.length,
     insideCount: Number(byId("scene").dataset.insideCount), // filled in at build time by vite.config.ts
     onSelect(part, touch) {
       if (part.kind === "project") {
@@ -74,8 +73,11 @@ function startIsland() {
       }
       // The cave door leads to a page of its own
       if (part.kind === "cave") return introDone && location.assign("/inside/")
-      const route = routeFor(part)
-      if (route && introDone) router.navigate(route)
+      if (part.kind === "flag") {
+        if (!introDone) return
+        return touch ? tooltip.showFlag(touch) : openSource()
+      }
+      if (part.kind === "valley" && introDone) router.navigate({ view: "section", id: part.id })
     },
     onHover(part, point) {
       // On phones the sheet covers the island, and there is no hover anyway
@@ -84,22 +86,21 @@ function startIsland() {
         const { project, section } = spotFor(part.slug)!
         return tooltip.showProject(project, section, point)
       }
-      const alreadyThere = part.kind === "valley" && router.current.view === "section" && router.current.id === part.id
+      if (part.kind === "flag") return tooltip.showFlag(point)
+      const alreadyThere = router.current.view === "section" && router.current.id === part.id
       if (panel.isSheet || alreadyThere) return tooltip.hideSoon()
-      if (part.kind === "summit") tooltip.show("summit", "All Projects", "#38bdf8", "The summit: every valley at once", PROJECTS, point)
-      else tooltip.showSection(getSection(part.id), grouped.get(part.id) ?? [], point)
+      tooltip.showSection(getSection(part.id), grouped.get(part.id) ?? [], point)
     },
   })
 
-  const dock = createDock(counts, PROJECTS.length, {
+  const dock = createDock(counts, {
     navigate: (route) => router.navigate(route),
     preview: (id) => world.previewSection(id),
   })
 
   /** Point the camera at a route, leaving room for the panel if it is open */
   function frameCamera(route: Route) {
-    if (route.view === "overview") world.focusOverview({ right: 0, bottom: 0 }, null)
-    else if (route.view === "all") world.focusOverview(panel.layout(), "summit")
+    if (route.view === "overview") world.focusOverview()
     else world.focusSection(getSection(route.id), panel.layout(), route.project ?? null)
   }
 
@@ -112,7 +113,6 @@ function startIsland() {
     dock.setActive(route)
     byId("hint").classList.toggle("is-hidden", route.view !== "overview")
     if (route.view === "overview") panel.hide()
-    else if (route.view === "all") panel.showAll(PROJECTS)
     else panel.showSection(getSection(route.id), grouped.get(route.id) ?? [])
     frameCamera(route)
     if (route.view !== "overview") {

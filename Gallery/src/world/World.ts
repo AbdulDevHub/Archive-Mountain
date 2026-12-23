@@ -32,7 +32,6 @@ export interface WorldOptions {
   quality: Quality
   reducedMotion: boolean
   counts: Map<string, number>
-  total: number
   /** Entries on the Inside The Mountain page, shown on the cave door's label */
   insideCount: number
   /** `touch` holds the tapped point in client pixels when a finger did the choosing */
@@ -66,6 +65,7 @@ export class World {
   private readonly water
   private readonly clouds
   private readonly weather
+  private readonly flag = createSummitFlag()
   private readonly fog = new THREE.Fog("#ffffff", 200, 720)
   /** The light right now, easing towards `daylight` */
   private readonly light = new LiveLight()
@@ -130,13 +130,12 @@ export class World {
     const birds = createBirds(quality.birds)
     const balloon = createBalloon()
     const boat = createSailboat()
-    const flag = createSummitFlag("#38bdf8")
-    this.scene.add(clouds.group, birds.group, balloon.object, boat.object, flag.object)
-    this.updaters.push(clouds.update, birds.update, balloon.update, boat.update, (_dt, t) => flag.update(t))
+    this.scene.add(clouds.group, birds.group, balloon.object, boat.object, this.flag.object)
+    this.updaters.push(clouds.update, birds.update, balloon.update, boat.update, (_dt, t) => this.flag.update(t))
     // Put everything in its starting place, which reduced motion then keeps
     for (const update of this.updaters) update(0, 0)
 
-    this.labels = createLabels(SECTIONS, options.counts, options.total, options.insideCount, {
+    this.labels = createLabels(SECTIONS, options.counts, options.insideCount, {
       select: (part) => options.onSelect(part, null),
       hover: (part) => this.setHover(part, null),
     })
@@ -184,6 +183,7 @@ export class World {
     const dt = Math.min(this.timer.getDelta(), 0.1)
     const time = this.timer.getElapsed()
     this.rig.update(dt)
+    this.flag.face(this.rig.controls.azimuthAngle)
     if (!this.options.reducedMotion) for (const update of this.updaters) update(dt, time)
     this.updateAtmosphere(dt, time)
     this.projects.settle(dt)
@@ -267,7 +267,7 @@ export class World {
       const moved = Math.hypot(e.clientX - this.pointer.downX, e.clientY - this.pointer.downY)
       if (moved > 6 || performance.now() - this.pointer.downAt > 450) return
       const part = this.partAtScreen(e.clientX, e.clientY)
-      if (e.pointerType !== "mouse" && part?.kind === "project") this.setHover(part, null)
+      if (e.pointerType !== "mouse" && (part?.kind === "project" || part?.kind === "flag")) this.setHover(part, null)
       if (part && part.kind !== "sea") this.options.onSelect(part, e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY })
     })
   }
@@ -280,8 +280,11 @@ export class World {
     this.raycaster.setFromCamera(ndc, this.camera)
     const { origin, direction } = this.raycaster.ray
     const hit = intersectTerrain(origin, direction)
-    const spot = spotOnRay(origin, direction, hit ? Math.hypot(hit.x - origin.x, hit.y - origin.y, hit.z - origin.z) : Infinity)
+    const ground = hit ? Math.hypot(hit.x - origin.x, hit.y - origin.y, hit.z - origin.z) : Infinity
+    const spot = spotOnRay(origin, direction, ground)
     if (spot) return { kind: "project", slug: spot.project.slug }
+    const [flag] = this.raycaster.intersectObject(this.flag.target)
+    if (flag && flag.distance < ground) return { kind: "flag" }
     return hit ? partAt(hit.x, hit.z) : null
   }
 
@@ -309,6 +312,7 @@ export class World {
     const pointed = this.hovered?.startsWith("project:") ? this.hovered.slice(8) : null
     const lit = pointed ?? this.preview ?? this.selected
     this.projects.setActive(lit)
+    this.flag.setActive(this.hovered === "flag")
     // The preview card already names an object under the pointer
     this.labels.setTag(pointed ? null : lit)
   }
@@ -349,9 +353,10 @@ export class World {
     return this.rig.focusValley(section, layout)
   }
 
-  focusOverview(layout: PanelLayout, active: "summit" | null) {
+  focusOverview() {
+    const layout: PanelLayout = { right: 0, bottom: 0 }
     this.moveOn(null, layout)
-    this.labels.setActive(active)
+    this.labels.setActive(null)
     this.focused = -1
     this.refreshHighlight()
     return this.rig.overview(layout)

@@ -62,11 +62,11 @@
   {
     "name": "QR Code Generator",
     "category": "tools",
-    "description": "Generates QR codes from text or links with a Tailwind-styled interface",
+    "description": "Draws a QR code as you type a link, some text or your Wi-Fi details, in six colours and three shapes",
     "tags": [
-      "Tailwind CSS",
       "JavaScript",
-      "SVG"
+      "SVG",
+      "CSS"
     ],
     "href": "Websites/QR Code Generator/index.html",
     "image": "Websites/QR Code Generator/Screenshot.png"
@@ -110,7 +110,7 @@
   {
     "name": "Effects Playground",
     "category": "design",
-    "description": "Try 27 cursor, WebGL fluid, loader and hover effects live in one place, each kept as its own reusable folder",
+    "description": "Try 28 cursor, WebGL fluid, loader and hover effects live in one place, each kept as its own reusable folder",
     "tags": [
       "WebGL",
       "CSS",
@@ -119,42 +119,6 @@
     ],
     "href": "Effects/Playground/index.html",
     "image": "Effects/Playground/Screenshot.png"
-  },
-  {
-    "name": "Apple Homepage",
-    "category": "design",
-    "description": "Apple-style product page with an interactive 3D iPhone and MacBook and scroll-driven GSAP animations",
-    "tags": [
-      "React",
-      "Three.js",
-      "GSAP",
-      "Tailwind CSS"
-    ],
-    "href": "/projects/apple-homepage/",
-    "image": "Designs/Apple Homepage/Screenshot.png"
-  },
-  {
-    "name": "GSAP Drinks",
-    "category": "design",
-    "description": "Cocktail bar landing page with scroll-triggered GSAP animations and video",
-    "tags": [
-      "React",
-      "GSAP",
-      "Tailwind CSS"
-    ],
-    "href": "/projects/gsap-drinks/",
-    "image": "Designs/GSAP Drinks/Screenshot.png"
-  },
-  {
-    "name": "Pay Card",
-    "category": "design",
-    "description": "Credit card form with a live card preview, card type detection and flip animations",
-    "tags": [
-      "React",
-      "Sass"
-    ],
-    "href": "/projects/pay-card/",
-    "image": "Designs/Pay Card Component/demo.gif"
   },
   {
     "name": "Console Wars",
@@ -184,12 +148,12 @@
   {
     "name": "Anime Vault",
     "category": "apps",
-    "description": "Infinite-scrolling anime catalogue with staggered card animations",
+    "description": "Spin a round wall of trending anime, see which episodes air this week, search everything and keep your own list",
     "tags": [
       "Next.js",
       "TypeScript",
-      "Framer Motion",
-      "Tailwind CSS"
+      "GraphQL",
+      "CSS 3D"
     ],
     "href": "/projects/anime-vault/",
     "image": "Web Apps/Anime Vault/Screenshot.png"
@@ -282,7 +246,7 @@
   {
     "name": "War",
     "category": "games",
-    "description": "Classic War card game with a Playfair-styled table and score tracking",
+    "description": "Classic War card game where the front line between two lands moves with the score",
     "tags": [
       "JavaScript",
       "CSS",

@@ -2,14 +2,14 @@
 
 ![Archive Mountain island](./Screenshot.png)
 
-The front page of [Archive Mountain](https://github.com/AbdulDevHub/Archive-Mountain). It shows the projects worth opening in a browser as an island that follows your own time of day and season. The summit means "all projects", and each of the four valleys around it is one section of the portfolio, with its own landmark. Click a valley and the camera flies in while that section's cards slide out beside it.
+The front page of [Archive Mountain](https://github.com/AbdulDevHub/Archive-Mountain). It shows the projects worth opening in a browser as an island that follows your own time of day and season. Each of the four valleys around the mountain is one section of the portfolio, with its own landmark, and the flag on the summit opens the source on GitHub. Click a valley and the camera flies in while that section's cards slide out beside it.
 
 Built with **TypeScript, Three.js, Vite and camera-controls**. There are no model or texture files: the terrain, buildings, trees, birds and even the sound are generated in code.
 
 | Valley | Landmark | Section |
 | --- | --- | --- |
 | Tools Valley | Village with smoking chimneys | Browser tools that do one job well |
-| Design Valley | Windmill over tulip fields | The Effects Playground, landing pages and components |
+| Design Valley | Windmill over tulip fields | The Effects Playground and a museum exhibit |
 | App Valley | Castle with corner towers and waving pennants | A job tracker, two catalogues, a parallel painter and a bookcase that reads aloud |
 | Game Valley | Lighthouse, pier, rope bridge | Chess, card and word games, a typing quest, a horror game and an arcade game |
 
@@ -31,7 +31,7 @@ A cave door in the hillside leads to `/inside/`, a second page for work that has
 - **An object for every project**: hover one to see what it is, click it to open the project. On a phone the first tap shows a card. Hovering a card in the panel lights up its object on the island.
 - **Your time and season**: dawn, day, sunset and a starry night follow your clock, with sunset earlier in winter and later in summer. Spring brings blossom, summer nights have fireflies, autumn turns the leaves and grows pumpkins, and winter snow settles while you watch. The sun button picks any other time or season, and `?time=night&season=winter` links straight to one.
 - **Hover previews**: hovering a valley makes it glow and shows a tooltip with its count and three screenshots.
-- **A living island**: drifting clouds, circling gulls, a hot-air balloon, a sailboat, a waving summit flag, chimney smoke and a turning windmill. After dark the windows light up and the lighthouse beam sweeps the shore.
+- **A living island**: drifting clouds, circling gulls, a hot-air balloon, a sailboat, a summit flag that opens the source on GitHub, chimney smoke and a turning windmill. After dark the windows light up and the lighthouse beam sweeps the shore.
 - **Optional soundscape**: wind, birdsong and a whoosh on each flight, all made with the Web Audio API. It's off by default and your choice is remembered.
 - **Search-friendly**: the build fills in the meta and Open Graph/Twitter tags, generates JSON-LD structured data (`WebSite` plus an `ItemList` of every project) and writes a sitemap, all from `projects.json` (`src/data/seo.ts`). Icons, the web manifest and the 1200×630 social image live in `public/brand/` (served at `/brand`).
 - **Works everywhere**: phones get a lighter quality tier. A frame-rate watchdog drops post-processing if the device struggles. The reduced-motion setting turns flights into cuts. Browsers without WebGL (or `?no3d`) get a plain, pre-rendered project directory, which is also what crawlers see.
@@ -52,7 +52,7 @@ src/data ──► src/main.ts ──► router (URL hash) ──► applyRoute(
 - **Low-poly look.** `world/island.ts` displaces a grid with `heightAt` and splits it into separate triangles. Each face gets one colour, a valley-tinted meadow or rock. An `onBeforeCompile` patch to three's standard material then paints what should not follow the triangles: the beach, the snow, the season's grass and the hover glow.
 - **Light and seasons.** `daylightAt(hour)` (`world/lighting.ts`) and `LOOKS` (`world/seasons.ts`) are plain data. `World` eases every light, colour and snow level towards them, and swings the sun round with the camera so the side you look at is the lit one. `world/shared.ts` holds the values many materials share: snow on roofs, and lamps that brighten at night.
 - **Project objects.** `world/projects/models.ts` describes each object as a list of coloured shapes, and `merge` bakes each list into one mesh. `spots.ts` gives each landmark a list of places, which a section's projects fill in the order of `projects.json`.
-- **Picking without raycasting 100k triangles.** `world/picking.ts` marches the pointer ray against `heightAt` and refines the hit by bisection. `partAt()` then turns the hit point into summit, valley, cave door or sea using its angle around the island. Project objects are checked first, as balls the ray may pass through (`spotOnRay`).
+- **Picking without raycasting 100k triangles.** `world/picking.ts` marches the pointer ray against `heightAt` and refines the hit by bisection. `partAt()` then turns the hit point into valley, cave door or sea using its angle around the island. Project objects are checked first, as balls the ray may pass through (`spotOnRay`), and the flag has a larger invisible target.
 - **Camera.** `camera/CameraRig.ts` wraps camera-controls. It handles the intro descent through the clouds, overview, fly-to-valley, idle auto-rotate, and a focal offset that keeps the subject centred in the part of the screen the panel leaves free.
 - **One card renderer, two outputs.** `ui/directory.ts` renders cards to HTML strings. The browser uses it for the panel, and a Vite plugin uses it at build time to pre-render the full directory into `index.html`.
 
@@ -62,14 +62,14 @@ src/data ──► src/main.ts ──► router (URL hash) ──► applyRoute(
 src/
   inside/              the Inside The Mountain page (index.html, paper reader)
   main.ts              wiring: WebGL check, routes, shortcuts, sound toggle
-  router.ts            hash routes (#apps, #tools/dupehunt, #all)
+  router.ts            hash routes (#apps, #tools/dupehunt)
   data/                sections.ts (valley config), projects.ts and inside.ts (typed, validated JSON)
   camera/CameraRig.ts  every camera move
   world/
     World.ts           renderer, scene, render loop, pointer input, post-processing
     terrain.ts         pure height/valley maths
     island.ts          terrain mesh, face colours, hover glow shader patch
-    picking.ts         pointer ray -> summit / valley / sea
+    picking.ts         pointer ray -> flag / valley / cave / sea
     lighting.ts sky.ts water.ts weather.ts seasons.ts shared.ts quality.ts labels.ts
     projects/          one object per project: models.ts, spots.ts (where they stand), parts.ts (shapes)
     landmarks/         village, castle, windmill, lighthouse, cave (+ kit.ts helpers)

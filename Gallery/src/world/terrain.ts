@@ -15,7 +15,7 @@ import { angleDiff, clamp, lerp, mulberry32, smoothstep } from "../utils/math.ts
 
 export const ISLAND_RADIUS = 64
 export const PEAK_HEIGHT = 31
-/** Inside this radius a click means "the summit" (All projects) */
+/** The bare peak: no trees inside this radius */
 export const SUMMIT_RADIUS = 9
 export const SNOW_LINE = 26
 /** Angular half-width of a valley, in radians */

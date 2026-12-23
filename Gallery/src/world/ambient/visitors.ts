@@ -1,5 +1,6 @@
 /** The island's visitors: a hot-air balloon, a sailboat and the summit flag */
 import * as THREE from "three"
+import { onNight } from "../shared.ts"
 import { heightAt } from "../terrain.ts"
 
 const flat = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) =>
@@ -77,35 +78,84 @@ export function createSailboat() {
   }
 }
 
-/** A flag on the summit that waves by bending its vertices each frame */
-export function createSummitFlag(color: string) {
-  const group = new THREE.Group()
-  const top = heightAt(0, 0)
-  group.position.set(0, top - 0.3, 0)
+const FLAG = { width: 3.8, height: 2.4, pole: 5.6 }
+const GITHUB_MARK =
+  "M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"
 
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 4.2, 5), flat("#8d7b70"))
-  pole.position.y = 2.1
-  const cloth = new THREE.PlaneGeometry(2.2, 1.3, 10, 4)
-  cloth.translate(1.1, 0, 0)
+/** White cloth with the GitHub mark (a 24-unit icon) in the middle */
+function clothTexture() {
+  const canvas = document.createElement("canvas")
+  canvas.width = 608
+  canvas.height = 384
+  const ctx = canvas.getContext("2d")!
+  ctx.fillStyle = "#f3f6fa"
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  const scale = 12.5
+  ctx.translate(canvas.width / 2 - 12 * scale, canvas.height / 2 - 12 * scale)
+  ctx.scale(scale, scale)
+  ctx.fillStyle = "#1b2a3d"
+  ctx.fill(new Path2D(GITHUB_MARK))
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 8
+  return texture
+}
+
+/** The flag on the summit, which links to the source on GitHub. It waves by bending its vertices each frame. */
+export function createSummitFlag() {
+  const group = new THREE.Group()
+  group.position.set(0, heightAt(0, 0) - 0.3, 0)
+
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, FLAG.pole, 6), flat("#8d7b70"))
+  pole.position.y = FLAG.pole / 2
+  const cloth = new THREE.PlaneGeometry(FLAG.width, FLAG.height, 14, 4)
+  cloth.translate(FLAG.width / 2, 0, 0)
   const base = Float32Array.from(cloth.attributes.position.array)
-  const flag = new THREE.Mesh(cloth, flat(color, { side: THREE.DoubleSide, emissive: color, emissiveIntensity: 0.15 }))
-  flag.position.y = 3.5
-  const cairn = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7, 0), flat("#9b8f86"))
+  const map = clothTexture()
+  const material = new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: "#ffffff", roughness: 0.9, side: THREE.DoubleSide })
+  let night = 0
+  let active = false
+  const glow = () => (material.emissiveIntensity = 0.1 + night * 0.45 + (active ? 0.2 : 0))
+  onNight((amount) => {
+    night = amount
+    glow()
+  })
+  glow()
+  const flag = new THREE.Mesh(cloth, material)
+  flag.position.y = FLAG.pole - FLAG.height / 2 - 0.1
+  const cairn = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8, 0), flat("#9b8f86"))
   cairn.position.y = 0.2
   group.add(pole, flag, cairn)
   shadowed(group)
 
+  // Never drawn: a forgiving shape for the pointer, a little larger than the flag
+  const target = new THREE.Mesh(new THREE.BoxGeometry(FLAG.width + 1.4, FLAG.pole + 0.6, 0.6))
+  target.position.set(FLAG.width / 2 - 0.1, FLAG.pole / 2 + 0.3, 0)
+  target.visible = false
+  group.add(target)
+
   const pos = cloth.attributes.position as THREE.BufferAttribute
   return {
     object: group,
+    target,
     update(time: number) {
       for (let i = 0; i < pos.count; i++) {
         const x = base[i * 3]
         // Waves grow towards the free edge of the flag
-        pos.setZ(i, Math.sin(x * 2.6 - time * 5) * 0.16 * x)
+        pos.setZ(i, Math.sin(x * 1.7 - time * 4) * 0.09 * x)
       }
       pos.needsUpdate = true
-      flag.geometry.computeVertexNormals()
+      cloth.computeVertexNormals()
+    },
+    /** Swing round the pole so the mark always faces the camera */
+    face(azimuth: number) {
+      group.rotation.y = azimuth
+    },
+    setActive(on: boolean) {
+      if (on === active) return
+      active = on
+      flag.scale.setScalar(on ? 1.12 : 1)
+      glow()
     },
   }
 }
