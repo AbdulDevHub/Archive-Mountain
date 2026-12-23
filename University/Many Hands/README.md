@@ -36,7 +36,7 @@ Every pixel sends a ray into the scene. Sky is quick, mountains take many small 
 | `src/crew.js` | Starts the workers and hands out pieces |
 | `src/main.js`, `src/chart.js` | The page, the replay and the chart |
 
-Each worker measures the ground and warms up before the clock starts, so the times cover only painting and asking for pieces. The race times everything twice and keeps the better result.
+Each worker measures the ground and warms up before the clock starts, so the times cover only painting and asking for pieces. The race times everything twice and keeps the better result. Its one-worker time is the least painting any run needed in total, because a lone worker can land on a slow core and make the others look too good.
 
 ---
 

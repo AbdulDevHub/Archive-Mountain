@@ -308,16 +308,18 @@ $("race").addEventListener("click", async () => {
   const up = [1, 2, 3, 4, 5, 6, 7, 8];
   // Up, then back down, keeping the better time: other programs only ever slow a run.
   const rounds = [...up, ...up.toReversed()].flatMap((workers) => ["strips", "next"].map((split) => ({ workers, split })));
+  let alone = Infinity;
   try {
     $("race").textContent = "Getting Ready";
     await paint({ ...small, workers: 8, split: "next" });
     for (const [i, { workers, split }] of rounds.entries()) {
       $("race").textContent = `Timing ${i + 1} Of ${rounds.length}`;
-      const { total } = await paint({ ...small, workers, split });
+      const { total, busy: work } = await paint({ ...small, workers, split });
+      // One worker can land on a slow core, which would flatter everyone else. All the painting
+      // in a run, added up, is also what one worker would need, so use the quickest sum.
+      alone = Math.min(alone, work);
       times[split][workers - 1] = Math.min(times[split][workers - 1], total);
     }
-    // One worker has nobody to share with, so both ways start from the same time.
-    const alone = Math.min(times.strips[0], times.next[0]);
     const series = ["strips", "next"].map((key) => ({
       name: SPLITS[key].name,
       times: times[key].map((t, i) => (i ? t : alone)),
@@ -328,7 +330,7 @@ $("race").addEventListener("click", async () => {
     const at = series[1].faster.indexOf(best) + 1;
     const cores = navigator.hardwareConcurrency;
     $("race-note").textContent =
-      `The best result was ${best.toFixed(1)} times faster, with ${at} workers taking the next piece. ` +
+      `The best result was ${best.toFixed(1)} times faster, with ${at} ${at === 1 ? "worker" : "workers"} taking the next piece. ` +
       `It falls short of the dashed line mostly because workers share one processor's power and memory, and many processors mix fast and slow cores.` +
       (cores ? ` Your browser reports ${cores} cores.` : "");
   } catch {
