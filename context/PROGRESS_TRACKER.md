@@ -6,7 +6,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 
 ## Current state
 - One repo for everything: Web Mountain, University Mountain, Automation Mountain, Mobile Mountain, Case-Cobra and Modern-AliExpress were merged into Archive Mountain with full history (every commit keeps its author and date; 33 duplicate commits from an earlier Archive→Web move were dropped so nothing counts twice on the contribution graph).
-- Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 27 approved projects in four valleys: Tools, Design, Apps, Games. A cave door leads to Inside The Mountain (`/inside/`): 40 projects and labs that can't be deployed, plus 14 papers and slide decks.
+- Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 27 approved projects in four valleys: Tools, Design, Apps, Games. A cave door leads to Inside The Mountain (`/inside/`): 41 projects and labs that can't be deployed, plus 42 papers and slide decks in two layers (Papers And Slides, Essays And Coursework).
 - Combined sites: the Effects Playground (`Effects/Playground/`, 26 effects) and the Apple Homepage (`Designs/Apple Homepage/`, Mac + iPhone pages, the iPhone page ported from WebGi to React Three Fiber).
 - Deploy: `build.sh` builds everything, then `Gallery/tools/assemble-site.mjs` copies only gallery projects into `_site/` (Netlify's publish dir).
 - Xianxia Ascension (`Websites/Xianxia Ascension/`, a 3D Xianxia touch-typing trainer, React Three Fiber + pnpm) joined via `git subtree add` with its full history; built by `build.sh` as `/projects/xianxia-ascension/` and shown in the Games valley. Its own rules live in its `AGENTS.md`.
@@ -17,7 +17,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - All 39 issues from the merged repos are transferred here (#33–#71, labels re-applied since transfers drop them). The owner deletes the 6 old repos by hand.
 
 ## Next steps
-- **Start here**: sort the last gitignored files with the owner before the local folder goes (their answers are on the review page, round six).
+- **Start here**: build a new parallel computing project from scratch (a page where you watch work split across processor cores).
 - **Dev Mountain**: the owner is thinking of moving the tooling experiments there as guides, and wants an Angular guide.
 - **UNO**: the owner wants to come back to it and take the design to the next level.
 - **Midnight Passages**: merge its best parts into Midnight Chronicles (noted in that extension's tracker).
@@ -33,6 +33,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-22 (Essays And Coursework)**: Added 28 more of the owner's papers, most of them in a new `essays` layer that shows five across, and the first Python programs (`University/CS Labs/CCT111 - Python/`). Private details were removed from every copy.
 - **2026-12-22 (More papers inside the mountain)**: Added eight papers and slide decks from the owner's course folder, and a podcast that plays in the reader. The copies in `University/Papers And Slides/` have private details removed.
 - **2026-12-22 (Huffman Zip and Map Plotting Search, from scratch)**: Huffman Zip is now a page that draws the tree as a hanging mobile, plus a Python tool that writes identical files; it moved from Inside The Mountain to Tools Valley. Map Plotting Search is a new Pygame window with its own made-up calls and a map from Toronto's open data.
 - **2026-12-22 (Boggle in the browser)**: Rebuilt the Java console game as a page with 3D dice you drag across, a sand timer, turns for up to four players and a search that finds every word. The Java version moved to `University/Boggle Game/java/`. It left Inside The Mountain for Game Valley.
