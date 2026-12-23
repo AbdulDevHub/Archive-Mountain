@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UNO By The Fire</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.js" } }</script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body data-mood="none" class="menu">
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <nav id="tools" aria-label="Game">
+    <button id="leave" type="button">Leave Table</button>
+    <button id="sound" type="button" aria-pressed="true">Sound On</button>
+  </nav>
+
+  <main>
+    <h1 class="sr">UNO By The Fire</h1>
+    <div id="seats"></div>
+    <button id="deck" type="button" aria-label="Draw a card"><span>Draw</span></button>
+    <div id="top" aria-hidden="true"></div>
+    <p id="status" role="status"></p>
+    <div id="hand" role="group" aria-label="Your cards"></div>
+    <div id="banner" aria-hidden="true" hidden></div>
+    <div id="calls">
+      <button id="keep" type="button" hidden>Keep It</button>
+      <button id="uno" type="button" hidden>UNO!</button>
+      <button id="catch" type="button" hidden></button>
+    </div>
+  </main>
+
+  <form id="menu" class="panel">
+    <p class="title" aria-hidden="true">UNO</p>
+    <fieldset>
+      <legend>Who Is Playing?</legend>
+      <label><input type="radio" name="who" value="1"><span>1 Computer</span></label>
+      <label><input type="radio" name="who" value="2"><span>2 Computers</span></label>
+      <label><input type="radio" name="who" value="3" checked><span>3 Computers</span></label>
+      <label><input type="radio" name="who" value="friend"><span>A Friend Here</span></label>
+    </fieldset>
+    <label class="check"><input type="checkbox" id="wilds"> Twice as many wild cards</label>
+    <button class="main" type="submit" disabled>Deal The Cards</button>
+    <details>
+      <summary>How To Play</summary>
+      <ul>
+        <li>Play a card with the same colour or the same sign as the top card. Wild cards go on anything.</li>
+        <li>No match? Draw one. If it fits, you can play it at once or keep it.</li>
+        <li>Press UNO! when you play your second-last card. If you forget and someone notices, you draw two.</li>
+        <li>A computer can forget too. Press Catch before the next player moves.</li>
+        <li>First to run out of cards wins.</li>
+      </ul>
+      <p>Keys: arrows choose a card, Enter plays it, D draws, K keeps a drawn card, U calls UNO, C catches.</p>
+    </details>
+  </form>
+
+  <dialog id="pick" class="panel" aria-labelledby="pickTitle">
+    <h2 id="pickTitle">Choose A Colour</h2>
+    <div id="colors"></div>
+    <button type="button" id="back">Pick Another Card</button>
+  </dialog>
+  <dialog id="pass" class="panel" aria-labelledby="passTitle">
+    <h2 id="passTitle"></h2>
+    <p>Hand over the screen, then press the button.</p>
+    <button class="main" type="button" id="ready">Show My Cards</button>
+  </dialog>
+  <dialog id="end" class="panel" aria-labelledby="endTitle">
+    <h2 id="endTitle"></h2>
+    <p id="score"></p>
+    <button class="main" type="button" id="again">Play Again</button>
+    <button type="button" id="change">Change Table</button>
+  </dialog>
+</body>
+</html>
