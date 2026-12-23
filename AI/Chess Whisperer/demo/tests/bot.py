@@ -6,7 +6,7 @@ HOLD="[...document.querySelectorAll('#board button')].map(b=>b.dataset.holds).fi
 with P() as p:
     b=p.chromium.launch(channel="chrome",args=["--use-angle=d3d11"]); g=b.new_page(viewport={"width":1000,"height":640}); L=[]
     g.on("pageerror",lambda e:L.append(str(e)[:300])); g.on("console",lambda m:m.type=="error" and L.append(m.text[:300]))
-    g.goto("http://127.0.0.1:4192/index.html?speed=8"+extra); g.wait_for_function("!document.getElementById('new-white').disabled && (window.lake||location.search.includes('flat'))",timeout=25000)
+    g.goto("http://127.0.0.1:4197/index.html?speed=8"+extra); g.wait_for_function("!document.getElementById('new-white').disabled && (window.hill||location.search.includes('flat'))",timeout=25000)
     if color=="b": g.click("#new-black")
     t0=time.time(); st=dict(moves=0,bad=0,undo=0,promo=0,castle=0,hint=0); shot=0
     while time.time()-t0<secs:
@@ -15,9 +15,9 @@ with P() as p:
         if not s.startswith("Your move"): g.wait_for_timeout(60); continue
         g.wait_for_timeout(180)
         if not extra:
-            a,c=g.evaluate("[lake.layout(),"+HOLD+"]")
+            a,c=g.evaluate("[hill.layout(),"+HOLD+"]")
             if a!=c:
-                g.wait_for_timeout(500); a,c=g.evaluate("[lake.layout(),"+HOLD+"]")
+                g.wait_for_timeout(500); a,c=g.evaluate("[hill.layout(),"+HOLD+"]")
                 if a!=c: st["bad"]+=1; print("MISMATCH",set(a.split(","))^set(c.split(",")))
         r=random.random()
         if r<.05 and g.locator("#undo:enabled").count(): g.click("#undo"); st["undo"]+=1; g.wait_for_timeout(250); continue
@@ -28,5 +28,5 @@ with P() as p:
         if g.locator("#promotion:not([hidden])").count(): g.click("#promotion button >> nth=%d"%random.randrange(4)); st["promo"]+=1
         st["moves"]+=1; g.wait_for_timeout(80)
     h=g.inner_text("#history"); st["castle"]=h.count("O-O"); g.wait_for_timeout(900)
-    if not extra: st["same"]=g.evaluate("lake.layout()==="+HOLD); g.screenshot(path=f"{S}/bot_{color}.png")
+    if not extra: st["same"]=g.evaluate("hill.layout()==="+HOLD); g.screenshot(path=f"{S}/bot_{color}.png")
     print(color,extra,st,g.inner_text("#status"),L[:4]); b.close()

@@ -1,4 +1,5 @@
 import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
+import * as sound from "./sound.js";
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs";
 
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
@@ -15,13 +16,13 @@ let session, vocab;
 let expected = null; // the model's ranking of your possible moves, worked out while you think
 let hintOn = false;
 let drag = null;
-let view = null; // the 3D lake, when the browser can show it
+let view = null; // the 3D board, when the browser can show it
 let reads = []; // for each of your moves: 0 = its first guess, 1–2 = its second or third, 3 = a surprise
 
 // ---------- Model ----------
 
 // Same steps as src/evaluate.py: score every move, then keep only the legal ones.
-// The model blocks the page while it computes, so let the last move appear first.
+// The model blocks the page while it computes, so let the last move or battle finish first, but never wait for it forever.
 // The timeout covers background tabs, where nothing is painted.
 const painted = () => new Promise((resolve) => {
   requestAnimationFrame(() => setTimeout(resolve));
@@ -29,10 +30,10 @@ const painted = () => new Promise((resolve) => {
 });
 
 // One question at a time: the model can't answer two at once
-const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms)); // animations stop in background tabs
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let queue = Promise.resolve();
 function rankLegalMoves(position) {
-  const answer = queue.then(() => Promise.race([moving, pause(900)])).then(painted).then(() => rankNow(position));
+  const answer = queue.then(() => Promise.race([moving, pause(view ? 9000 : 900)])).then(painted).then(() => rankNow(position));
   queue = answer.catch(() => {});
   return answer;
 }
@@ -107,6 +108,7 @@ function showTopMoves(title, ranked) {
 
 function clearTopMoves() {
   $("moves-title").textContent = "What It Considered";
+  view?.paper.clear();
   $("top-moves").innerHTML = '<li class="empty">Its three likeliest moves show up here after it plays.</li>';
 }
 
@@ -150,6 +152,7 @@ function showHistory() {
     row.innerHTML = `<span>${moves[i]}</span><span>${moves[i + 1] ?? ""}</span>`;
     rows.push(row);
   }
+  view?.paper.write(moves);
   $("history").replaceChildren(...rows);
   $("history").scrollTop = $("history").scrollHeight;
 }
@@ -226,7 +229,7 @@ function settle(landing) {
 
 function showMove(move, carried) {
   if (view) {
-    settle(view.play(move, { carried, ply: game.history().length }));
+    settle(view.play(move, { carried, mate: game.isCheckmate() }));
     return;
   }
   const rook = rookPath(move);
@@ -286,6 +289,7 @@ function clickSquare(square) {
     return;
   }
   selected = square !== selected && game.get(square)?.color === human ? square : null;
+  if (selected && view) sound.tap(0.5);
   render();
 }
 
@@ -426,7 +430,7 @@ $("undo").onclick = () => {
   render();
   if (view) {
     view.clearGhosts();
-    const back = undone.map((move) => view.unplay(move, game.history().length));
+    const back = undone.map((move) => view.unplay(move));
     settle(Promise.all(back));
   } else for (const move of undone) {
     glide(move.to, move.from);
@@ -472,7 +476,7 @@ async function loadModel() {
 const wide = matchMedia("(min-width: 801px)");
 const movable = (square) => Boolean(session) && game.turn() === human && !game.isGameOver() && $("promotion").hidden && game.get(square)?.color === human && game.moves({ square }).length > 0;
 
-/** Shows the 3D lake instead of the flat board. If the browser can't, the flat board simply stays. */
+/** Shows the 3D hill instead of the flat board. If the browser can't, the flat board simply stays. */
 async function startScene() {
   if (options.has("flat")) return;
   const probe = document.createElement("canvas").getContext("webgl2");
@@ -482,12 +486,14 @@ async function startScene() {
   try {
     const { createScene } = await import("./scene.js");
     canvas.hidden = false;
-    document.body.classList.add("lake");
+    document.body.classList.add("hill");
     view = createScene({
       canvas,
       tags: $("tags"),
+      sheet: $("sheet"),
       speed: Number(options.get("speed")) || 1,
-      room: () => (wide.matches ? { width: innerWidth - 388, bottom: 26 } : { width: canvas.clientWidth, bottom: 40 }),
+      room: () => ({ bottom: getComputedStyle($("panel")).position === "absolute" ? $("panel").offsetHeight + 26 : 12 }),
+      onBattle: (on) => document.body.classList.toggle("fight", on),
       press: movable,
       tap: (square, dragging) => {
         if (!$("promotion").hidden) return closePromotion();
@@ -506,10 +512,12 @@ async function startScene() {
       },
     });
     view.targets((square) => Boolean(selected) && game.moves({ square: selected, verbose: true }).some((m) => m.to === square));
+    view.battles($("battles").value);
     view.reset(game, human);
-    if (session) render();
+    $("history").tabIndex = -1; // the moves are on the score sheet; this list is for screen readers
+    render();
     canvas.addEventListener("gone", leaveScene);
-    if (options.has("speed")) window.lake = view; // for tests
+    if (options.has("speed")) window.hill = view; // for tests
   } catch (error) {
     console.error(error);
     leaveScene();
@@ -517,12 +525,36 @@ async function startScene() {
 }
 function leaveScene() {
   view = null;
+  sound.sleep();
   moving = Promise.resolve();
-  document.body.classList.remove("lake");
+  document.body.classList.remove("hill", "fight");
+  $("history").tabIndex = 0;
   $("scene").hidden = true;
   $("tags").replaceChildren();
   render();
 }
+
+// ---------- Battles and sound ----------
+
+// Browsers only allow sound after a click or a key, and phones only once the finger lifts
+for (const type of ["pointerdown", "pointerup", "click", "keydown"]) addEventListener(type, () => view && sound.wake(), { capture: true });
+$("skip").onclick = () => view?.skip();
+addEventListener("keydown", (event) => {
+  if (!view?.fighting() || ![" ", "Enter", "Escape"].includes(event.key)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (!event.repeat) view.skip();
+}, { capture: true });
+
+try { $("battles").value = localStorage.getItem("chess-battles") ?? "auto"; } catch {}
+if (!$("battles").value) $("battles").value = "auto";
+$("battles").onchange = () => {
+  view?.battles($("battles").value);
+  try { localStorage.setItem("chess-battles", $("battles").value); } catch {}
+};
+const showSound = () => { $("sound").textContent = sound.isOn() ? "Sound On" : "Sound Off"; };
+$("sound").onclick = () => { sound.toggle(); showSound(); };
+showSound();
 
 buildBoard();
 render();

@@ -10,43 +10,61 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <canvas id="scene" aria-hidden="true" hidden></canvas>
-  <div id="tags" aria-hidden="true"></div>
   <main>
-    <div class="table">
-      <p class="captured" id="captured-top" role="group" aria-label="Pieces the model has taken"></p>
-      <div class="frame">
-        <div id="board" role="group" aria-label="Chess board"></div>
-        <div id="promotion" role="dialog" aria-label="Choose a piece for your pawn" hidden></div>
+    <div class="stage">
+      <canvas id="scene" aria-hidden="true" hidden></canvas>
+      <div id="tags" aria-hidden="true"></div>
+      <div class="table">
+        <p class="captured" id="captured-top" role="group" aria-label="Pieces the model has taken"></p>
+        <div class="frame">
+          <div id="board" role="group" aria-label="Chess board"></div>
+          <div id="promotion" role="dialog" aria-label="Choose a piece for your pawn" hidden></div>
+        </div>
+        <p class="captured" id="captured-bottom" role="group" aria-label="Pieces you have taken"></p>
       </div>
-      <p class="captured" id="captured-bottom" role="group" aria-label="Pieces you have taken"></p>
+      <button id="skip" tabindex="-1">Skip</button>
     </div>
 
-    <section class="panel">
+    <section class="panel" id="panel">
       <h1>Chess Whisperer</h1>
-      <p>A small neural network that learned from 27,000 online games. It doesn't calculate: it plays what it thinks a strong human would.</p>
-
-      <p id="status" role="status">Loading the model…</p>
-      <progress id="loading" max="100" value="0" aria-label="Loading the model"></progress>
+      <div class="talk">
+        <p id="status" role="status">Loading the model…</p>
+        <progress id="loading" max="100" value="0" aria-label="Loading the model"></progress>
+        <p id="read">Make a move and it will tell you if it saw it coming.</p>
+      </div>
 
       <div class="controls">
         <button id="new-white" disabled>Play White</button>
         <button id="new-black" disabled>Play Black</button>
         <button id="undo">Undo</button>
         <button id="hint" aria-pressed="false">Hint</button>
+        <label class="only-3d">Battles
+          <select id="battles">
+            <option value="auto">Big Ones</option>
+            <option value="full">All</option>
+            <option value="quick">Quick</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
+        <button id="sound" class="only-3d">Sound On</button>
       </div>
 
-      <h2 id="moves-title">What It Considered</h2>
-      <ol id="top-moves"></ol>
+      <div class="lists">
+        <h2 id="moves-title">What It Considered</h2>
+        <ol id="top-moves"></ol>
+        <h2>Moves</h2>
+        <ol id="history" tabindex="0" aria-label="Moves so far"></ol>
+      </div>
 
-      <h2>Can It Read You?</h2>
-      <p id="read">Make a move and it will tell you if it saw it coming.</p>
-
-      <h2>Moves</h2>
-      <ol id="history" tabindex="0" aria-label="Moves so far"></ol>
-
-      <p class="note">Piece artwork by <a href="https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard">Cburnett and Rfc1394</a>, modified by shaack, CC BY-SA 3.0.</p>
+      <details class="about">
+        <summary>About</summary>
+        <div>
+          <p>A small neural network that learned from 27,000 online games. It doesn't calculate: it plays what it thinks a strong human would.</p>
+          <p class="note">Piece artwork by <a href="https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard">Cburnett and Rfc1394</a>, modified by shaack, CC BY-SA 3.0.</p>
+        </div>
+      </details>
     </section>
+    <canvas id="sheet" aria-hidden="true"></canvas>
   </main>
 </body>
 </html>

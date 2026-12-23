@@ -49,6 +49,8 @@ function wind() {
   src.start(); slow.start();
   breeze = vol;
 }
+/** Silences everything when the 3D view, and the sound button with it, is gone */
+export const sleep = () => { ctx?.suspend().catch(() => {}); };
 /** The wind drops while two pieces fight */
 export const hush = (quiet) => breeze?.gain.setTargetAtTime(quiet ? 0.008 : 0.035, ctx.currentTime, 0.25);
 
@@ -90,3 +92,10 @@ export function smash(power = 1) {
   for (let i = 0; i < 13 * power; i++) rattle(0.16 + Math.random() ** 1.6 * 1.3, 0.5);
 }
 export const rattle = (at = 0, hard = 1) => noise({ at, time: 0.035 + Math.random() * 0.04, freq: 900 + Math.random() * 2600, q: 5, gain: (0.05 + Math.random() * 0.14) * hard });
+export const rumble = (time) => { noise({ time, freq: 90, to: 260, q: 0.6, gain: 0.7, attack: time * 0.8, type: "lowpass" }); tone({ time, freq: 48, to: 74, gain: 0.35, attack: time * 0.7 }); };
+export const sweep = (time) => { noise({ time, freq: 700, to: 3600, q: 2.2, gain: 0.14, attack: time * 0.6 }); [392, 494, 587, 784, 988].forEach((f, i) => tone({ at: i * time * 0.17, time: 0.5, freq: f, gain: 0.05, type: "triangle", far: true })); };
+export const spin = (time) => { tone({ time, freq: 90, to: 520, gain: 0.09, attack: time * 0.7, type: "sawtooth" }); noise({ time, freq: 700, to: 4200, q: 3.5, gain: 0.16, attack: time * 0.85 }); };
+export const dread = (time) => { for (let i = 0; i < 3; i++) tone({ at: i * time * 0.36, time: 0.28, freq: 62, to: 44, gain: 0.5, attack: 0.01 }); tone({ time, freq: 98, to: 92, gain: 0.1, attack: time * 0.8, type: "sawtooth" }); };
+export const mate = () => [196, 294, 392, 494].forEach((f, i) => tone({ at: 0.5 + i * 0.05, time: 2.2, freq: f, gain: 0.07, attack: 0.03, type: "triangle", far: true }));
+/** One bright note when the model guessed your move, a dull one when it didn't */
+export const guess = (right) => (right ? [659, 988].forEach((f, i) => tone({ at: i * 0.09, time: 0.4, freq: f, gain: 0.05, type: "triangle" })) : tone({ time: 0.25, freq: 262, to: 233, gain: 0.05, type: "triangle" }));

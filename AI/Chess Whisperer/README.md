@@ -32,7 +32,7 @@ pip install -r requirements.txt
 
 ## Playable Demo
 
-`demo/` is a web page where you play against the LSTM model on a 3D lake. Before each reply, its three likeliest moves appear on the board as see-through pieces. It runs in your browser, with no server code, and shows a flat board when 3D isn't available (or with `?flat`). From this folder, run the command below, then open http://localhost:8123.
+`demo/` is a web page where you play against the LSTM model on a 3D mountain hillside. Before each reply it pencils its three likeliest moves on a score sheet, and they rise off the paper as see-through pieces. When a piece is taken, the two do battle, with sound; the Battles menu makes that shorter or turns it off. It runs in your browser, with no server code, and shows a flat board when 3D isn't available (or with `?flat`). From this folder, run the command below, then open http://localhost:8123.
 
 ```bash
 uv run --no-project -m http.server 8123 -d demo
