@@ -39,6 +39,7 @@ PHOTOS = {
     "reddit-housing-research": ("University/Reddit-Housing-Research/Banner.png", FULL),
     "todoist": ("University/Todoist/Screenshots/Example View 1.PNG", (0, 0.05, 1, 1)),
     "databases": (LABS + "CSC343 - Database/Lab 1/Lab1.jpg", FULL),
+    "first-python-programs": (LABS + "CCT111 - Python/Screenshot.png", FULL),
     "my-mcp-server": ("AI/My MCP Server/Screenshot.png", FULL),
     "vercel-ai-chat": ("AI/Vercel-AI-Chat/Screenshot.png", FULL),
     "langchain-practice": ("AI/LangChain-Practice/Youtube Assistant/YouTube-Assistant.png", (0, 0.04, 1, 1)),

@@ -11,6 +11,7 @@ import { facetsSvg } from "./strata.ts"
 const ROCK: Record<string, { base: string; light: string; dark: string; accent: string }> = {
   "course-projects": { base: "#edf4fa", light: "#ffffff", dark: "#c3d8ea", accent: "#2f6fe0" },
   papers: { base: "#d5ccc3", light: "#e6dfd8", dark: "#a99c90", accent: "#8a5f3c" },
+  essays: { base: "#c9beb4", light: "#dbd2ca", dark: "#9c8f84", accent: "#7a5233" },
   labs: { base: "#bcb1a7", light: "#d0c6bd", dark: "#8f8379", accent: "#5b4bb5" },
   ai: { base: "#a9c795", light: "#c0d9ab", dark: "#7fa56e", accent: "#23724a" },
   backend: { base: "#c9e0a0", light: "#dcecb9", dark: "#9cc06f", accent: "#3a7220" },
@@ -43,7 +44,7 @@ function renderPaper(paper: InsidePaper): string {
         <span class="paper__pile">${sheets}</span>
         <span class="paper__name">${escapeHtml(paper.name)}</span>
         <span class="paper__description">${escapeHtml(paper.description)}</span>
-        <span class="paper__meta">${escapeHtml(paper.tags[0])}, ${paper.pages} ${paper.wide ? "slides" : "pages"}</span>
+        <span class="paper__meta">${escapeHtml(paper.tags[0])}, ${paper.pages} ${paper.wide ? "slide" : "page"}${paper.pages === 1 ? "" : "s"}</span>
       </a>`
 }
 
@@ -66,7 +67,7 @@ function renderLayer(layer: InsideLayer): string {
       <div class="layer__inner">
         <h2 class="layer__title" id="${layer.id}-title">${escapeHtml(layer.label)}</h2>
         <p class="layer__tagline">${escapeHtml(layer.tagline)}</p>
-        ${papers.length ? `<div class="layer__papers">${papers.map(renderPaper).join("")}</div>` : ""}
+        ${papers.length ? `<div class="layer__papers${papers.length > 20 ? " layer__papers--many" : ""}">${papers.map(renderPaper).join("")}</div>` : ""}
         ${grid(leads, leads.length, "leads")}
         ${grid(rest, columnsFor(rest.length), "cards")}
       </div>

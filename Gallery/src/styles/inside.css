@@ -277,12 +277,41 @@ html:has(dialog[open]) {
 }
 
 @media (min-width: 821px) {
-  .layer__papers > :nth-child(3n + 1):nth-last-child(2) {
+  .layer__papers:not(.layer__papers--many) > :nth-child(3n + 1):nth-last-child(2) {
     grid-column: 2 / span 2;
   }
 
-  .layer__papers > :nth-child(3n + 1):last-child {
+  .layer__papers:not(.layer__papers--many) > :nth-child(3n + 1):last-child {
     grid-column: 3 / span 2;
+  }
+}
+
+/* A long shelf: smaller piles, five across */
+@media (min-width: 821px) {
+  .layer__papers--many {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 40px 24px;
+  }
+
+  .layer .layer__papers--many > * {
+    grid-column: auto;
+  }
+
+  .layer__papers--many .paper__pile {
+    height: 226px;
+    margin-bottom: 14px;
+  }
+
+  .layer__papers--many .paper__pile img {
+    height: 204px;
+  }
+
+  .layer__papers--many .paper--wide .paper__pile img {
+    height: auto;
+  }
+
+  .layer__papers--many .paper__name {
+    font-size: 1.02rem;
   }
 }
 

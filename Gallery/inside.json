@@ -52,6 +52,14 @@
         "pages": 15
       },
       {
+        "name": "UofT Bookstore Redesign",
+        "description": "Interviews, personas and a new design for the campus store",
+        "tags": ["CCT477"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/UofT Bookstore Redesign.pdf",
+        "pages": 23
+      },
+      {
         "name": "Public Sentiment And Canadian Housing",
         "description": "Slides for the same research",
         "tags": ["CCT416"],
@@ -164,9 +172,233 @@
     ]
   },
   {
+    "id": "essays",
+    "label": "Essays And Coursework",
+    "tagline": "The rest of my written work, from first year to last. Open one to read it here.",
+    "items": [
+      {
+        "name": "Cybernetics Zine",
+        "description": "A designed zine on the art of steering the future",
+        "tags": ["CCT205"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Cybernetics Zine.pdf",
+        "pages": 12,
+        "wide": true
+      },
+      {
+        "name": "Cybernetics Zine Write-Up",
+        "description": "The thinking behind the zine",
+        "tags": ["CCT205"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Cybernetics Zine Write-Up.pdf",
+        "pages": 5
+      },
+      {
+        "name": "Srnicek And Simondon",
+        "description": "Two views of how culture and money shape technology",
+        "tags": ["CCT205"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Srnicek And Simondon.pdf",
+        "pages": 6
+      },
+      {
+        "name": "Technical Cybernetics",
+        "description": "Reading notes and a reflection on Yuk Hui",
+        "tags": ["CCT205"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Technical Cybernetics.pdf",
+        "pages": 10
+      },
+      {
+        "name": "Cosmotechnics And Cybernetics",
+        "description": "Final essay on Yuk Hui's answer to cybernetics",
+        "tags": ["CCT205"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Cosmotechnics And Cybernetics.pdf",
+        "pages": 6
+      },
+      {
+        "name": "Ethics And Code Diary",
+        "description": "Five cases on the ethics of new technology",
+        "tags": ["CCT432"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Ethics And Code Diary.pdf",
+        "pages": 16
+      },
+      {
+        "name": "Coded Bias",
+        "description": "Power and accountability in the 2020 documentary",
+        "tags": ["CCT432"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Coded Bias.pdf",
+        "pages": 6
+      },
+      {
+        "name": "Algorithms And Race",
+        "description": "A literature review on bias and activism",
+        "tags": ["CCT320"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Algorithms And Race.pdf",
+        "pages": 8
+      },
+      {
+        "name": "Student Portal Proposal",
+        "description": "Plan for a better student portal, by a team of five",
+        "tags": ["CCT286"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Student Portal Proposal.pdf",
+        "pages": 10
+      },
+      {
+        "name": "Student Portal Usability Test",
+        "description": "What seven people struggled with, by a team of five",
+        "tags": ["CCT286"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Student Portal Usability Test.pdf",
+        "pages": 10
+      },
+      {
+        "name": "Student Portal Final Report",
+        "description": "The finished portal, by a team of five",
+        "tags": ["CCT286"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Student Portal Final Report.pdf",
+        "pages": 6
+      },
+      {
+        "name": "UTM Merch Store Study",
+        "description": "The first stage of the bookstore redesign",
+        "tags": ["CCT477"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/UTM Merch Store Study.pdf",
+        "pages": 13
+      },
+      {
+        "name": "ADLV Website Problems",
+        "description": "A close look at a clothing site, by a team of four",
+        "tags": ["CCT380"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/ADLV Website Problems.pdf",
+        "pages": 17
+      },
+      {
+        "name": "Worldbuilding In The Matrix",
+        "description": "How the film makes its world believable",
+        "tags": ["CCT285"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Worldbuilding In The Matrix.pdf",
+        "pages": 4
+      },
+      {
+        "name": "Beat Saber And Immersion",
+        "description": "Why the VR rhythm game pulls players in",
+        "tags": ["CCT285"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Beat Saber And Immersion.pdf",
+        "pages": 7
+      },
+      {
+        "name": "Learning In Virtual Worlds",
+        "description": "What immersive spaces can teach",
+        "tags": ["CCT285"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Learning In Virtual Worlds.pdf",
+        "pages": 5
+      },
+      {
+        "name": "The Interview Game Analysis",
+        "description": "The design choices behind the game, by a team of four",
+        "tags": ["CCT270"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/The Interview Game Analysis.pdf",
+        "pages": 9
+      },
+      {
+        "name": "Corporate Control And Algorithmic Power",
+        "description": "How big platforms profit from their algorithms",
+        "tags": ["CCT109"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Corporate Control And Algorithmic Power.pdf",
+        "pages": 9
+      },
+      {
+        "name": "How Algorithms Harm Users",
+        "description": "Term paper on algorithmic failures",
+        "tags": ["CCT110"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/How Algorithms Harm Users.pdf",
+        "pages": 15
+      },
+      {
+        "name": "Research Outline And Sources",
+        "description": "The groundwork for the term paper",
+        "tags": ["CCT110"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Research Outline And Sources.pdf",
+        "pages": 8
+      },
+      {
+        "name": "Short Media Answers",
+        "description": "Seven one-page answers on media ideas",
+        "tags": ["CCT109"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Short Media Answers.pdf",
+        "pages": 7
+      },
+      {
+        "name": "Education And Crime",
+        "description": "Analysis of a quantitative research paper",
+        "tags": ["CCT208"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Education And Crime.pdf",
+        "pages": 5
+      },
+      {
+        "name": "Measuring Social Enterprises",
+        "description": "Analysis of a qualitative research paper",
+        "tags": ["CCT208"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Measuring Social Enterprises.pdf",
+        "pages": 5
+      },
+      {
+        "name": "Writing Course Reflection",
+        "description": "What I took from my first writing course",
+        "tags": ["ISP100"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Writing Course Reflection.pdf",
+        "pages": 4
+      },
+      {
+        "name": "Three Writing Modules",
+        "description": "How I write, who I write for and how genres work",
+        "tags": ["ISP100"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Three Writing Modules.pdf",
+        "pages": 19
+      },
+      {
+        "name": "First Python Labs",
+        "description": "Nine lab write-ups from my first Python course",
+        "tags": ["CCT111"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/First Python Labs.pdf",
+        "pages": 28
+      },
+      {
+        "name": "To-Do App Proposal",
+        "description": "The one-page plan that became Todoist",
+        "tags": ["CCT211"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/To-Do App Proposal.pdf",
+        "pages": 1
+      }
+    ]
+  },
+  {
     "id": "labs",
     "label": "Labs And Assignments",
-    "tagline": "Seven courses of weekly work, from first Python classes to AI solvers.",
+    "tagline": "Eight courses of weekly work, from first Python classes to AI solvers.",
     "items": [
       {
         "name": "Artificial Intelligence",
@@ -179,7 +411,8 @@
         "name": "Machine Learning",
         "description": "Regression, decision trees, ensembles and clustering on real data.",
         "tags": ["CSC311", "Jupyter"],
-        "folder": "University/CS Labs/CSC311 - Machine Learning"
+        "folder": "University/CS Labs/CSC311 - Machine Learning",
+        "lead": true
       },
       {
         "name": "Databases",
@@ -210,6 +443,12 @@
         "description": "Trees, linked lists, recursion and sorting.",
         "tags": ["CSC148", "Python"],
         "folder": "University/CS Labs/CSC148 - Python"
+      },
+      {
+        "name": "First Python Programs",
+        "description": "Hangman, avocado sales charts and an earthquake converter.",
+        "tags": ["CCT111", "Python"],
+        "folder": "University/CS Labs/CCT111 - Python"
       }
     ]
   },
