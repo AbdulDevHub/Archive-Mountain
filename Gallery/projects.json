@@ -234,7 +234,7 @@
   {
     "name": "Midnight Chronicles",
     "category": "apps",
-    "description": "Turns a folder of stories into a bookcase of marbled books with pages that turn, as a web page or a Chrome extension",
+    "description": "Turns a folder of stories into a bookcase of marbled books that turn their own pages as a voice reads them aloud",
     "tags": [
       "JavaScript",
       "WebGL",

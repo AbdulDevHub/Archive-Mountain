@@ -18,7 +18,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 
 ## Next steps
 - **Dev Mountain**: the owner is thinking of moving the tooling experiments there as guides, and wants an Angular guide.
-- **Midnight Passages**: merge its best parts into Midnight Chronicles (noted in that extension's tracker).
+- **Midnight Passages**: its voices now read books aloud in Midnight Chronicles, on the local branch `chronicles-listen`. Next: the owner tries it; then delete `Websites/Midnight Passages` and take it off the island (agreed 2026-12-23), and ask before merging and pushing.
 - **Later, the owner's idea**: once the effects are sorted, use the favourites (Fluid Flame first) as design references for the AI on future websites.
 - **Pay Card**: its look may be reused for a checkout page in another project.
 - **Job-Pilot leftovers**: the gitignored `.insforge/` is still on the owner's disk. Never commit it.
