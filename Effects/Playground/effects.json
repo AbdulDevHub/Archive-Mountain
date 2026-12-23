@@ -307,5 +307,18 @@
       "SVG"
     ],
     "folder": "Effects/Burst Pile Effect"
+  },
+  {
+    "name": "Pay Card",
+    "slug": "pay-card",
+    "group": "Layout & Media",
+    "description": "Card payment form with a live card that fills in as you type, spots the card type and flips over for the security code",
+    "tags": [
+      "React",
+      "Sass",
+      "CSS 3D"
+    ],
+    "src": "/projects/pay-card/",
+    "source": "Effects/Pay Card"
   }
 ]
