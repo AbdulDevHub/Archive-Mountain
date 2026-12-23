@@ -14,6 +14,37 @@ function sentenceCase(text: string): string {
   return [isName ? first : first.charAt(0).toUpperCase() + first.slice(1), ...rest].join(" ");
 }
 
+const THEME_KEY = "gitmoji-helper:theme";
+
+/** The page opens in light colours; index.html applies a remembered choice before the first paint */
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+
+  function toggle() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.dataset.theme = next ? "dark" : "light";
+    try {
+      localStorage.setItem(THEME_KEY, next ? "dark" : "light");
+    } catch {
+      // Not remembered, but it still works for this visit
+    }
+  }
+
+  return (
+    <button type="button" className="theme" onClick={toggle}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {dark ? (
+          <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+        ) : (
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.500 8.500 0 1 0 10.500 10.500Z" />
+        )}
+      </svg>
+      {dark ? "Light Mode" : "Dark Mode"}
+    </button>
+  );
+}
+
 export default function App() {
   const [modelState, setModelState] = useState<ModelState>("loading");
   const [loadPct, setLoadPct] = useState(0);
@@ -81,53 +112,57 @@ export default function App() {
 
   return (
     <main>
-      <h1>Gitmoji Helper</h1>
-      <p className="intro">Say what you changed. Get the commit message.</p>
+      <ThemeToggle />
+      <div className="write">
+        <h1>Gitmoji Helper</h1>
+        <p className="intro">Say what you changed. Get the commit message.</p>
 
-      <div className="fields">
-        <label className="change">
-          What Changed?
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder="Fix the menu closing on scroll"
-            autoComplete="off"
-            autoFocus
-          />
-        </label>
-        <label className="scope">
-          Scope
-          <input
-            type="text"
-            value={scope}
-            onChange={(e) => setScope(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder="Optional"
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-          />
-        </label>
+        <div className="fields">
+          <label className="change">
+            What Changed?
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={onKeyDown}
+              placeholder="Fix the menu closing on scroll"
+              autoComplete="off"
+              autoFocus
+            />
+          </label>
+          <label className="scope">
+            Scope
+            <input
+              type="text"
+              value={scope}
+              onChange={(e) => setScope(e.target.value)}
+              onKeyDown={onKeyDown}
+              placeholder="Optional"
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+            />
+          </label>
+        </div>
+
+        <section className={`message ${commitMessage ? "has-message" : ""}`} aria-label="Commit message">
+          <output>
+            {commitMessage ||
+              (modelState === "loading"
+                ? `Getting ready… ${loadPct}%`
+                : modelState === "error"
+                  ? "The matcher didn't load. Check your connection and reload the page."
+                  : "Your commit message will appear here.")}
+          </output>
+          <button type="button" onClick={copy} disabled={!commitMessage}>
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </section>
+        <p className="note">The matching runs in your browser, so your text isn't sent anywhere.</p>
       </div>
 
-      <section className={`message ${commitMessage ? "has-message" : ""}`} aria-label="Commit message">
-        <output>
-          {commitMessage ||
-            (modelState === "loading"
-              ? `Getting ready… ${loadPct}%`
-              : modelState === "error"
-                ? "The matcher didn't load. Check your connection and reload the page."
-                : "Your commit message will appear here.")}
-        </output>
-        <button type="button" onClick={copy} disabled={!commitMessage}>
-          {copied ? "Copied" : "Copy"}
-        </button>
-      </section>
-
       {matches.length > 0 && input.trim() ? (
-        <section aria-labelledby="matches-title">
+        <section className="pick" aria-labelledby="matches-title">
           <h2 id="matches-title">{unsure ? "Not Sure About These" : "Best Matches"}</h2>
           {unsure && <p className="hint">Try naming the thing you changed, such as a button, a test or a file.</p>}
           <ul>
@@ -148,7 +183,7 @@ export default function App() {
           </p>
         </section>
       ) : (
-        <section aria-labelledby="examples-title">
+        <section className="pick" aria-labelledby="examples-title">
           <h2 id="examples-title">Try One Of These</h2>
           <div className="examples">
             {EXAMPLES.map((text) => (
@@ -159,8 +194,6 @@ export default function App() {
           </div>
         </section>
       )}
-
-      <p className="note">The matching runs in your browser, so your text isn't sent anywhere.</p>
     </main>
   );
 }

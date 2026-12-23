@@ -1,7 +1,7 @@
 # Gitmoji Commit Helper
 
 Type a plain-English commit description (e.g. `fix scrolling behaviour`) and
-get the top 5 Gitmoji + Conventional Commit matches, ranked by semantic
+get the top 6 Gitmoji + Conventional Commit matches, ranked by semantic
 similarity — computed entirely in your browser. No API keys, no backend, no
 cost.
 
@@ -35,14 +35,14 @@ similarity scores stop being comparable.
 
 ### Optional scope
 
-There's an "Add scope" checkbox above the search box. Checked, it reveals a
-free-text field, and the copied commit message becomes
-`emoji type(scope): description` (e.g. `✨ feat(CarerFlow): add scripts for
-checking query plans`) instead of the default `emoji type: description`.
-This is purely a display/formatting concern in `App.tsx` — scope is never
-sent to `rankGitmojis` and has no effect on matching or ranking. If the
-checkbox is unchecked, whatever's typed in the field is ignored even if it
-wasn't cleared, so toggling it off always reverts to the plain format.
+The Scope field is optional. Fill it in and the message becomes
+`emoji type(scope): description` instead of `emoji type: description`. It only
+changes the message and never affects the matching.
+
+### Light and dark
+
+The page opens in light colours. The button at the top right switches to dark
+and remembers the choice.
 
 ## Setup
 
