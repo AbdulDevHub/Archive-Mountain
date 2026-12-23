@@ -52,6 +52,22 @@
         "pages": 15
       },
       {
+        "name": "Chess Whisperer Report",
+        "description": "Teaching a transformer to guess a player's next move, by a team of four",
+        "tags": ["CSC413"],
+        "folder": "AI/Chess Whisperer",
+        "file": "University/Papers And Slides/Chess Whisperer Report.pdf",
+        "pages": 9
+      },
+      {
+        "name": "Chess Whisperer Proposal",
+        "description": "The plan behind the chess model, by a team of four",
+        "tags": ["CSC413"],
+        "folder": "AI/Chess Whisperer",
+        "file": "University/Papers And Slides/Chess Whisperer Proposal.pdf",
+        "pages": 7
+      },
+      {
         "name": "UofT Bookstore Redesign",
         "description": "Interviews, personas and a new design for the campus store",
         "tags": ["CCT477"],
