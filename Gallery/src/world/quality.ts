@@ -9,10 +9,12 @@ export interface Quality {
   trees: number
   clouds: number
   birds: number
+  /** Snowflakes, petals, leaves or fireflies in the air */
+  flakes: number
 }
 
-const HIGH: Quality = { tier: "high", maxPixelRatio: 2, terrainSegments: 170, waterSegments: 90, shadowMapSize: 2048, postprocessing: true, trees: 380, clouds: 14, birds: 12 }
-const LOW: Quality = { tier: "low", maxPixelRatio: 1.5, terrainSegments: 110, waterSegments: 60, shadowMapSize: 1024, postprocessing: false, trees: 220, clouds: 9, birds: 8 }
+const HIGH: Quality = { tier: "high", maxPixelRatio: 2, terrainSegments: 170, waterSegments: 90, shadowMapSize: 2048, postprocessing: true, trees: 380, clouds: 15, birds: 12, flakes: 1100 }
+const LOW: Quality = { tier: "low", maxPixelRatio: 1.5, terrainSegments: 110, waterSegments: 60, shadowMapSize: 1024, postprocessing: false, trees: 220, clouds: 9, birds: 8, flakes: 420 }
 
 export function detectQuality(): Quality {
   const params = new URLSearchParams(location.search)

@@ -1,5 +1,6 @@
 /**
- * Hover preview for a valley: name, count, tagline and three screenshots.
+ * Hover preview for a valley (name, count, tagline and three screenshots) or
+ * for one project's object (screenshot, name and description).
  * It appears where the pointer entered the valley and then stays put, and it
  * is clickable itself, so moving onto it to click "Explore" works.
  */
@@ -42,27 +43,40 @@ export function createTooltip(handlers: TooltipHandlers) {
     if (key) handlers.select(key)
   })
 
+  function open(key: string, accent: string, html: string, point: { x: number; y: number }) {
+    clearTimeout(hideTimer)
+    if (shownFor === key && !el.hidden) return // already showing: don't follow the pointer
+    shownFor = key
+    el.style.setProperty("--accent", accent)
+    el.innerHTML = html
+    el.hidden = false
+    // Place it beside the pointer, flipping left/up near the screen edges
+    const { offsetWidth: w, offsetHeight: h } = el
+    const x = point.x + 24 + w > innerWidth ? point.x - w - 24 : point.x + 24
+    const y = point.y + 24 + h > innerHeight ? point.y - h - 24 : point.y + 24
+    el.style.transform = `translate(${Math.max(8, x)}px, ${Math.max(8, y)}px)`
+  }
+
   return {
     show(key: string, title: string, accent: string, tagline: string, projects: readonly Project[], point: { x: number; y: number }) {
-      clearTimeout(hideTimer)
-      if (shownFor === key && !el.hidden) return // already showing: don't follow the pointer
-      shownFor = key
-      el.style.setProperty("--accent", accent)
       const thumbs = projects
         .slice(0, 3)
         .map((p) => `<img src="${p.image}" alt="" width="96" height="60" />`)
         .join("")
-      el.innerHTML = `
+      const html = `
         <p class="tooltip__title"><span class="dot" aria-hidden="true"></span>${escapeHtml(title)}<span class="tooltip__count">${projects.length}</span></p>
         <p class="tooltip__tagline">${escapeHtml(tagline)}</p>
         <div class="tooltip__thumbs">${thumbs}</div>
         <p class="tooltip__cta">Explore ${escapeHtml(title)} <span aria-hidden="true">→</span></p>`
-      el.hidden = false
-      // Place it beside the pointer, flipping left/up near the screen edges
-      const { offsetWidth: w, offsetHeight: h } = el
-      const x = point.x + 24 + w > innerWidth ? point.x - w - 24 : point.x + 24
-      const y = point.y + 24 + h > innerHeight ? point.y - h - 24 : point.y + 24
-      el.style.transform = `translate(${Math.max(8, x)}px, ${Math.max(8, y)}px)`
+      open(key, accent, html, point)
+    },
+    showProject(project: Project, section: Section, point: { x: number; y: number }) {
+      const html = `
+        <img class="tooltip__shot" src="${project.image}" alt="" width="270" height="150" />
+        <p class="tooltip__title"><span class="dot" aria-hidden="true"></span>${escapeHtml(project.name)}</p>
+        <p class="tooltip__tagline">${escapeHtml(project.description)}</p>
+        <p class="tooltip__cta">Open ${escapeHtml(project.name)} <span aria-hidden="true">↗</span></p>`
+      open(`project:${project.slug}`, section.accent, html, point)
     },
     showSection(section: Section, projects: readonly Project[], point: { x: number; y: number }) {
       this.show(section.id, section.label, section.accent, section.tagline, projects, point)

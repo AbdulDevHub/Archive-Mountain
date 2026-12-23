@@ -3,12 +3,16 @@
  * valley floor that faces the sea) and cached flat-shaded materials.
  */
 import * as THREE from "three"
+import type { Season } from "../seasons.ts"
+import { onNight, withSnow } from "../shared.ts"
 import { heightAt, valleyPoint } from "../terrain.ts"
 
 export interface Landmark {
   group: THREE.Group
   /** Called every frame; `time` is seconds since start */
   update(dt: number, time: number): void
+  /** For landmarks that change with the seasons */
+  setSeason?(season: Season): void
 }
 
 export interface Site {
@@ -42,7 +46,7 @@ export function mat(color: string, options: THREE.MeshStandardMaterialParameters
   const key = color + JSON.stringify(options)
   let m = cache.get(key)
   if (!m) {
-    m = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.85, ...options })
+    m = withSnow(new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.85, ...options }))
     cache.set(key, m)
   }
   return m
@@ -51,6 +55,18 @@ export function mat(color: string, options: THREE.MeshStandardMaterialParameters
 /** A glowing material: bright enough to catch the bloom pass */
 export function glow(color: string, intensity = 2.2): THREE.MeshStandardMaterial {
   return mat(color, { emissive: color, emissiveIntensity: intensity, roughness: 0.4 })
+}
+
+/** Window glass: pale blue by day, lit from inside after dark */
+export function windowPane(): THREE.MeshStandardMaterial {
+  const key = "window"
+  let m = cache.get(key)
+  if (!m) {
+    const pane = new THREE.MeshStandardMaterial({ color: "#9fd8ff", emissive: "#ffbf5e", flatShading: true, roughness: 0.5 })
+    onNight((night) => (pane.emissiveIntensity = 0.12 + night * 2.6))
+    cache.set(key, (m = pane))
+  }
+  return m
 }
 
 export function mesh(geometry: THREE.BufferGeometry, material: THREE.Material, shadows = true): THREE.Mesh {

@@ -1,7 +1,8 @@
 /** Tools Valley: a little village of houses with smoking chimneys around a well */
 import * as THREE from "three"
 import { mulberry32 } from "../../utils/math.ts"
-import { createSite, mat, mesh, placeOnGround, type Landmark } from "./kit.ts"
+import { halo } from "../shared.ts"
+import { createSite, mat, mesh, placeOnGround, windowPane, type Landmark } from "./kit.ts"
 
 const WALLS = ["#fff1dc", "#ffe0c2", "#f9d6d0", "#e6f0ff", "#f1f7dd"]
 const ROOFS = ["#d0674a", "#b8543c", "#c96f3b", "#9c5a7a"]
@@ -24,9 +25,11 @@ function house(rand: () => number) {
   door.position.set(0, 0.375, d / 2 + 0.02)
   g.add(door)
 
-  const pane = mesh(new THREE.BoxGeometry(0.4, 0.4, 0.05), mat("#9fd8ff", { emissive: "#ffd98a", emissiveIntensity: 0.25 }), false)
+  const pane = mesh(new THREE.BoxGeometry(0.4, 0.4, 0.05), windowPane(), false)
   pane.position.set(w * 0.28, h * 0.62, d / 2 + 0.02)
-  g.add(pane)
+  const glow = halo("#ffb657", 2.6, 0.4)
+  glow.position.copy(pane.position).setZ(d / 2 + 0.35)
+  g.add(pane, glow)
 
   let chimneyTop: THREE.Vector3 | null = null
   if (rand() > 0.35) {

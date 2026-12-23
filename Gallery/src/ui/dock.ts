@@ -14,16 +14,17 @@ export interface DockHandlers {
 
 export function createDock(counts: Map<SectionId, number>, total: number, handlers: DockHandlers) {
   const dock = byId("dock")
-  const button = (key: string, label: string, accent: string, count: number) =>
-    `<button type="button" class="dock__item" data-key="${key}" style="--accent:${accent}">
-      <span class="dot" aria-hidden="true"></span>
-      <span class="dock__label">${escapeHtml(label)}</span>
-      <span class="dock__count" aria-label="${count} projects">${count}</span>
+  // Each label comes in two lengths, and the stylesheet shows the one that fits
+  const label = (full: string, short: string) =>
+    `<span class="dot" aria-hidden="true"></span><span class="dock__full" aria-hidden="true">${escapeHtml(full)}</span><span class="dock__short" aria-hidden="true">${escapeHtml(short)}</span>`
+  const button = (key: string, full: string, short: string, accent: string, count: number) =>
+    `<button type="button" class="dock__item" data-key="${key}" aria-label="${escapeHtml(full)}, ${count} projects" style="--accent:${accent}">
+      ${label(full, short)}<span class="dock__count" aria-hidden="true">${count}</span>
     </button>`
 
   dock.innerHTML =
-    button("all", "All", "#38bdf8", total) + SECTIONS.map((s) => button(s.id, s.label, s.accent, counts.get(s.id) ?? 0)).join("") +
-    `<a class="dock__item" href="/inside/" style="--accent:#c8553d"><span class="dot" aria-hidden="true"></span>Inside The Mountain</a>`
+    button("all", "All", "All", "#38bdf8", total) + SECTIONS.map((s) => button(s.id, s.label, s.short, s.accent, counts.get(s.id) ?? 0)).join("") +
+    `<a class="dock__item" href="/inside/" aria-label="Inside The Mountain" style="--accent:#c8553d">${label("Inside The Mountain", "Inside")}</a>`
 
   dock.addEventListener("click", (e) => {
     const key = (e.target as HTMLElement).closest<HTMLElement>(".dock__item")?.dataset.key
@@ -45,7 +46,6 @@ export function createDock(counts: Map<SectionId, number>, total: number, handle
         if (on) item.setAttribute("aria-current", "true")
         else item.removeAttribute("aria-current")
       }
-      dock.querySelector(".is-active")?.scrollIntoView({ inline: "center", block: "nearest" })
     },
   }
 }

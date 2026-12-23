@@ -20,10 +20,12 @@ import { createDock } from "./ui/dock.ts"
 import { byId, isTyping, prefersReducedMotion } from "./ui/dom.ts"
 import { Panel } from "./ui/panel.ts"
 import { createSearch } from "./ui/search.ts"
+import { createSkyMenu } from "./ui/skyMenu.ts"
 import { createTooltip } from "./ui/tooltip.ts"
 import { detectQuality, supportsWebGL } from "./world/quality.ts"
 import { World } from "./world/World.ts"
 import type { IslandPart } from "./world/picking.ts"
+import { spotFor } from "./world/projects/spots.ts"
 
 const grouped = groupBySection(PROJECTS)
 const counts = new Map<SectionId, number>([...grouped].map(([id, list]) => [id, list.length]))
@@ -36,11 +38,20 @@ function startIsland() {
   const reducedMotion = prefersReducedMotion()
   const ambience = new Ambience()
   const tooltip = createTooltip({
-    select: (key) => router.navigate(key === "summit" ? { view: "all" } : { view: "section", id: key as SectionId }),
+    select: (key) => {
+      if (key.startsWith("project:")) openProject(key.slice(8))
+      else router.navigate(key === "summit" ? { view: "all" } : { view: "section", id: key as SectionId })
+    },
     preview: (key) => world.previewSection(key === "summit" ? null : key),
   })
-  const panel = new Panel(() => router.navigate({ view: "overview" }))
+  const panel = new Panel(
+    () => router.navigate({ view: "overview" }),
+    (slug) => world.previewProject(slug),
+  )
   let introDone = false
+
+  /** Projects open in a new tab, like their cards, so the island keeps its place */
+  const openProject = (slug: string) => window.open(spotFor(slug)!.project.href, "_blank", "noopener")
 
   const routeFor = (part: IslandPart): Route | null =>
     part.kind === "summit" ? { view: "all" } : part.kind === "valley" ? { view: "section", id: part.id } : null
@@ -52,7 +63,15 @@ function startIsland() {
     counts,
     total: PROJECTS.length,
     insideCount: Number(byId("scene").dataset.insideCount), // filled in at build time by vite.config.ts
-    onSelect(part) {
+    onSelect(part, touch) {
+      if (part.kind === "project") {
+        if (!introDone) return
+        const { project, section } = spotFor(part.slug)!
+        // A finger can't hover, so the first tap shows what the object is
+        if (touch) tooltip.showProject(project, section, touch)
+        else openProject(part.slug)
+        return
+      }
       // The cave door leads to a page of its own
       if (part.kind === "cave") return introDone && location.assign("/inside/")
       const route = routeFor(part)
@@ -60,7 +79,13 @@ function startIsland() {
     },
     onHover(part, point) {
       // On phones the sheet covers the island, and there is no hover anyway
-      if (!part || !point || part.kind === "sea" || part.kind === "cave" || panel.isSheet) return tooltip.hideSoon()
+      if (!part || !point || part.kind === "sea" || part.kind === "cave") return tooltip.hideSoon()
+      if (part.kind === "project") {
+        const { project, section } = spotFor(part.slug)!
+        return tooltip.showProject(project, section, point)
+      }
+      const alreadyThere = part.kind === "valley" && router.current.view === "section" && router.current.id === part.id
+      if (panel.isSheet || alreadyThere) return tooltip.hideSoon()
       if (part.kind === "summit") tooltip.show("summit", "All Projects", "#38bdf8", "The summit: every valley at once", PROJECTS, point)
       else tooltip.showSection(getSection(part.id), grouped.get(part.id) ?? [], point)
     },
@@ -75,7 +100,7 @@ function startIsland() {
   function frameCamera(route: Route) {
     if (route.view === "overview") world.focusOverview({ right: 0, bottom: 0 }, null)
     else if (route.view === "all") world.focusOverview(panel.layout(), "summit")
-    else world.focusSection(getSection(route.id), panel.layout())
+    else world.focusSection(getSection(route.id), panel.layout(), route.project ?? null)
   }
 
   let routeApplied = false
@@ -98,6 +123,8 @@ function startIsland() {
   }
 
   const router = createRouter(applyRoute)
+  createSkyMenu((hour, season) => world.setMoment(hour, season))
+  if (matchMedia("(pointer: coarse)").matches) byId("hint").textContent = "Drag to look around · tap anything to explore"
 
   const search = createSearch(PROJECTS, (project: Project) => {
     const route: Route = { view: "section", id: project.section, project: project.slug }

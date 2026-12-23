@@ -5,9 +5,10 @@
  */
 import { SECTIONS, type SectionId } from "../data/sections.ts"
 import { angleDiff } from "../utils/math.ts"
+import { SPOTS, type Spot } from "./projects/spots.ts"
 import { CAVE_ANGLE, CAVE_RADIUS, CAVE_T, coastRadius, heightAt, SUMMIT_RADIUS, valleyPoint } from "./terrain.ts"
 
-export type IslandPart = { kind: "summit" } | { kind: "valley"; id: SectionId } | { kind: "cave" } | { kind: "sea" }
+export type IslandPart = { kind: "summit" } | { kind: "valley"; id: SectionId } | { kind: "project"; slug: string } | { kind: "cave" } | { kind: "sea" }
 
 type Vec3 = { x: number; y: number; z: number }
 
@@ -25,6 +26,30 @@ export function partAt(x: number, z: number): IslandPart {
     if (Math.abs(angleDiff(theta, s.angle)) < Math.abs(angleDiff(theta, nearest.angle))) nearest = s
   }
   return { kind: "valley", id: nearest.id }
+}
+
+/** Centre height above the ground, and radius, of the ball that stands in for a project object */
+const SPOT_HEIGHT = 2.1
+const SPOT_RADIUS = 2.3
+
+/**
+ * The nearest project object a ray passes through, unless the ground at
+ * `groundDistance` hides it. `dir` must have length 1.
+ */
+export function spotOnRay(origin: Vec3, dir: Vec3, groundDistance: number, spots: readonly Spot[] = SPOTS): Spot | null {
+  let best: Spot | null = null
+  let bestAlong = groundDistance + SPOT_RADIUS
+  for (const spot of spots) {
+    const to = { x: spot.x - origin.x, y: spot.y + SPOT_HEIGHT - origin.y, z: spot.z - origin.z }
+    const along = to.x * dir.x + to.y * dir.y + to.z * dir.z
+    if (along < 0 || along > bestAlong) continue
+    const missSquared = to.x ** 2 + to.y ** 2 + to.z ** 2 - along ** 2
+    if (missSquared < SPOT_RADIUS ** 2) {
+      best = spot
+      bestAlong = along
+    }
+  }
+  return best
 }
 
 /**

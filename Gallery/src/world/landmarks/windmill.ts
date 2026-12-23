@@ -1,9 +1,10 @@
 /** Design Valley: a windmill above striped tulip fields, like a colour palette laid on the ground */
 import * as THREE from "three"
 import { mulberry32 } from "../../utils/math.ts"
-import { createSite, mat, mesh, placeOnGround, type Landmark } from "./kit.ts"
+import { createSite, mat, mesh, placeOnGround, windowPane, type Landmark } from "./kit.ts"
 
 const TULIP_ROWS = ["#ef4444", "#facc15", "#f472b6", "#a855f7", "#fb923c", "#ffffff"]
+const PUMPKINS = ["#f08a24", "#e8761a", "#f59e3c"]
 
 export function createWindmill(angle: number, t: number): Landmark {
   const site = createSite(angle, t)
@@ -35,12 +36,14 @@ export function createWindmill(angle: number, t: number): Landmark {
     arm.add(spar, sail)
     rotor.add(arm)
   }
-  mill.add(tower, band, cap, door, rotor)
+  const pane = mesh(new THREE.BoxGeometry(0.5, 0.6, 0.1), windowPane(), false)
+  pane.position.set(0, 2.9, 1.2)
+  mill.add(tower, band, cap, door, pane, rotor)
   placeOnGround(site, mill, 0, -3)
 
   // Tulip fields: rows of little coloured blooms in front of the mill
   const bloomGeometry = new THREE.IcosahedronGeometry(0.16, 0)
-  TULIP_ROWS.forEach((color, row) => {
+  const fields = TULIP_ROWS.map((color, row) => {
     const field = new THREE.InstancedMesh(bloomGeometry, mat(color), 16)
     const m = new THREE.Matrix4()
     for (let i = 0; i < 16; i++) {
@@ -51,7 +54,22 @@ export function createWindmill(angle: number, t: number): Landmark {
     }
     field.castShadow = true
     site.group.add(field)
+    return field
   })
+  // The same fields grow pumpkins in autumn, on every other row, and rest in winter
+  const pumpkins = fields
+    .filter((_, row) => row % 2 === 0)
+    .map((field, i) => {
+      const patch = new THREE.InstancedMesh(new THREE.SphereGeometry(0.3, 7, 5).scale(1, 0.78, 1), mat(PUMPKINS[i]), 8)
+      const m = new THREE.Matrix4()
+      for (let k = 0; k < 8; k++) {
+        field.getMatrixAt(k * 2, m)
+        patch.setMatrixAt(k, m)
+      }
+      patch.castShadow = true
+      site.group.add(patch)
+      return patch
+    })
 
   // A short fence around the fields
   const postGeometry = new THREE.BoxGeometry(0.1, 0.6, 0.1)
@@ -66,6 +84,10 @@ export function createWindmill(angle: number, t: number): Landmark {
     group: site.group,
     update(dt) {
       rotor.rotation.z -= dt * 0.9
+    },
+    setSeason(season) {
+      for (const field of fields) field.visible = season === "spring" || season === "summer"
+      for (const patch of pumpkins) patch.visible = season === "autumn"
     },
   }
 }

@@ -6,8 +6,7 @@
 import CameraControls from "camera-controls"
 import * as THREE from "three"
 import type { Section } from "../data/sections.ts"
-import { landmarkT } from "../world/landmarks/index.ts"
-import { valleyPoint } from "../world/terrain.ts"
+import { FOCUS_AT, valleyPoint } from "../world/terrain.ts"
 
 CameraControls.install({ THREE })
 
@@ -21,7 +20,9 @@ export const NO_PANEL: PanelLayout = { right: 0, bottom: 0 }
 
 const OVERVIEW = { distance: 178, polar: THREE.MathUtils.degToRad(64), target: new THREE.Vector3(0, 9, 0) }
 /** How far behind (towards the sea) and above a valley's landmark the camera sits */
-const VALLEY_VIEW = { back: 46, up: 26 }
+const VALLEY_VIEW = { back: 50, up: 30 }
+/** Width, in island units, that must fit beside the panel so no project object is cut off */
+const VALLEY_SPAN = 28
 const IDLE_DELAY = 8 // seconds without input before the island starts turning
 const IDLE_SPEED = 0.05 // radians per second
 
@@ -103,9 +104,10 @@ export class CameraRig {
   /** Fly into a valley: look up it at its landmark from the sea side, with the summit behind */
   async focusValley(section: Section, layout: PanelLayout): Promise<void> {
     this.mode = "focus"
-    const target = valleyPoint(section.angle, landmarkT(section.landmark))
+    const target = valleyPoint(section.angle, FOCUS_AT[section.landmark])
     // Same framing for every valley: back out towards the sea and up, further on portrait screens
-    const zoom = this.portraitZoom()
+    const lens = 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect * (1 - layout.right)
+    const zoom = Math.max(this.portraitZoom(), VALLEY_SPAN / (lens * Math.hypot(VALLEY_VIEW.back, VALLEY_VIEW.up)))
     const out = { x: Math.cos(section.angle), z: Math.sin(section.angle) }
     const from = { x: target.x + out.x * VALLEY_VIEW.back * zoom, y: target.y + VALLEY_VIEW.up * zoom, z: target.z + out.z * VALLEY_VIEW.back * zoom }
     const distance = Math.hypot(from.x - target.x, from.y - target.y, from.z - target.z)

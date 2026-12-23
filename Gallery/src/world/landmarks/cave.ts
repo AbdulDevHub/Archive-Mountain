@@ -1,6 +1,7 @@
 /** The way into the Inside The Mountain page: a mine entrance in the hillside, with a cart on its rails */
 import * as THREE from "three"
 import { CAVE_ANGLE, CAVE_T } from "../terrain.ts"
+import { halo } from "../shared.ts"
 import { createSite, glow, mat, mesh, placeOnGround, type Landmark } from "./kit.ts"
 
 function doorway(width: number, height: number): THREE.Shape {
@@ -51,7 +52,9 @@ export function createCave(): Landmark {
     post.position.set(side * 2.3, 2.5, 1)
     const lantern = mesh(new THREE.OctahedronGeometry(0.42), glow("#ffc15e", 3), false)
     lantern.position.set(side * 2.3, 3.7, 1.6)
-    entrance.add(post, lantern)
+    const shine = halo("#ffb04a", 5, 0.5)
+    shine.position.copy(lantern.position)
+    entrance.add(post, lantern, shine)
   }
   const lintel = mesh(new THREE.BoxGeometry(6, 0.75, 0.9), wood)
   lintel.position.set(0, 5.2, 1)

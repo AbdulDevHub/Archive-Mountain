@@ -46,17 +46,21 @@ export function createBalloon() {
 
 export function createSailboat() {
   const boat = new THREE.Group()
-  const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.5, 3.6, 6, 1, false, 0, Math.PI), flat("#ffffff"))
-  hull.rotation.set(Math.PI / 2, 0, Math.PI)
-  hull.position.y = 0.4
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 3.4), flat("#2d6cdf"))
-  stripe.position.set(0, 0.6, 0)
+  // The deck's outline seen from above, pointed at the bow; the hull narrows towards the keel
+  const outline = new THREE.Shape([[0, 2.4], [0.75, 1], [0.8, -0.8], [0.6, -1.9], [-0.6, -1.9], [-0.8, -0.8], [-0.75, 1]].map(([x, z]) => new THREE.Vector2(x, z)))
+  const hullShape = new THREE.ExtrudeGeometry(outline, { depth: 0.8, bevelEnabled: false }).rotateX(Math.PI / 2)
+  const deck = hullShape.attributes.position as THREE.BufferAttribute
+  for (let i = 0; i < deck.count; i++) if (deck.getY(i) < -0.4) deck.setXYZ(i, deck.getX(i) * 0.55, deck.getY(i), deck.getZ(i) * 0.8)
+  const hull = new THREE.Mesh(hullShape, flat("#ffffff"))
+  hull.position.y = 0.75
+  const stripe = new THREE.Mesh(new THREE.ExtrudeGeometry(outline, { depth: 0.16, bevelEnabled: false }).rotateX(Math.PI / 2).scale(1.04, 1, 1.03), flat("#2d6cdf"))
+  stripe.position.y = 0.72
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4, 4), flat("#7a5a43"))
   mast.position.y = 2.4
   const sailShape = new THREE.BufferGeometry()
-  sailShape.setAttribute("position", new THREE.Float32BufferAttribute([0, 0.7, 0.1, 0, 4.2, 0.1, 0, 0.7, -1.7], 3))
+  sailShape.setAttribute("position", new THREE.Float32BufferAttribute([0, 0.9, -0.12, 0, 4.3, -0.12, 0.35, 0.9, -1.9, 0, 0.8, 0.12, 0, 4, 0.12, -0.3, 0.8, 1.9], 3))
   sailShape.computeVertexNormals()
-  const sail = new THREE.Mesh(sailShape, flat("#fff6e8", { side: THREE.DoubleSide }))
+  const sail = new THREE.Mesh(sailShape, flat("#ff8f6b", { side: THREE.DoubleSide }))
   sail.position.y = 0.2
   boat.add(hull, stripe, mast, sail)
   shadowed(boat)

@@ -1,6 +1,7 @@
 /** App Valley: a small castle with corner towers and waving pennants, the valley's full-scale builds */
 import * as THREE from "three"
-import { createSite, glow, mat, mesh, placeOnGround, type Landmark } from "./kit.ts"
+import { halo } from "../shared.ts"
+import { createSite, mat, mesh, placeOnGround, windowPane, type Landmark } from "./kit.ts"
 
 const STONE = "#d8d2c4"
 const STONE_DARK = "#b9b1a1"
@@ -59,9 +60,11 @@ export function createCastle(angle: number, t: number): Landmark {
   const keepRoof = mesh(new THREE.ConeGeometry(1.75, 1.6, 4), mat(ROOF))
   keepRoof.position.set(0, 4.4, -1)
   keepRoof.rotation.y = Math.PI / 4
-  const lamp = mesh(new THREE.BoxGeometry(0.4, 0.6, 0.05), glow("#fde68a", 1.4), false)
+  const lamp = mesh(new THREE.BoxGeometry(0.4, 0.6, 0.05), windowPane(), false)
   lamp.position.set(0, 2.6, 0.13)
-  castle.add(keep, keepRoof, lamp)
+  const lampGlow = halo("#ffb657", 5, 0.5)
+  lampGlow.position.set(0, 2.6, 0.6)
+  castle.add(keep, keepRoof, lamp, lampGlow)
 
   // Corner towers with pointed roofs and a pennant on each
   const pennants: THREE.Mesh[] = []
@@ -86,7 +89,10 @@ export function createCastle(angle: number, t: number): Landmark {
     const pennant = mesh(pennantGeometry, mat(PENNANTS[i]), false)
     pennant.position.set(x, 4.85, z)
     pennants.push(pennant)
-    castle.add(tower, roof, pole, pennant)
+    // Arrow slits, lit at night, on the towers that face the sea
+    const slit = mesh(new THREE.BoxGeometry(0.22, 0.5, 0.06), windowPane(), false)
+    slit.position.set(x, 1.9, z + 0.79)
+    castle.add(tower, roof, pole, pennant, slit)
   })
 
   // Gate and a path leading down towards the sea

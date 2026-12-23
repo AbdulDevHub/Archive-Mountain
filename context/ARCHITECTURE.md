@@ -26,9 +26,11 @@ inside.json ─► data/inside.ts (parse, validate, slug) ─► ui/insidePage.t
 projects.json ─► data/projects.ts (parse, validate, slug, toSiteUrl) ─► main.ts
 main.ts: router (hash) ─► applyRoute ─► World.focusSection / focusOverview  (camera + valley glow)
                                     └─► Panel.showSection / showAll         (cards via ui/directory.ts)
+ui/skyMenu.ts (clock, calendar or a choice) ─► World.setMoment(hour, season) ─► light, sky, sea, ground, trees, weather
+card hover ─► World.previewProject; object click ─► opens the project
 inputs ─► router.navigate: island clicks (World ► picking.ts), labels, dock, search, arrow keys, Esc
 ```
 - **Layers**: `data/` (pure config and validation), `world/` (three.js only, no DOM UI apart from CSS2D labels), `camera/` (camera-controls wrapper), `ui/` (DOM only, no three.js), `main.ts` (the only module that connects them).
-- **Pure, tested modules**: `world/terrain.ts`, `world/picking.ts`, `world/lighting.ts` (`daylightAt`), `router.ts`, `ui/searchIndex.ts`, `ui/directory.ts`, `data/*`.
+- **Pure, tested modules**: `world/terrain.ts`, `world/picking.ts`, `world/lighting.ts` (`daylightAt`), `world/seasons.ts`, `world/projects/spots.ts`, `router.ts`, `ui/searchIndex.ts`, `ui/directory.ts`, `data/*`.
 - `ui/directory.ts` runs both in the browser and in `vite.config.ts` (the build-time pre-render), so it must stay DOM-free.
-- Valley order, colours and landmarks live only in `data/sections.ts`. Landmark builders are in `world/landmarks/`, each returning `{ group, update(dt, time) }`.
+- Valley order, colours and landmarks live only in `data/sections.ts`. Landmark builders are in `world/landmarks/`, each returning `{ group, update(dt, time), setSeason? }`. Project objects are plain data in `world/projects/models.ts`.

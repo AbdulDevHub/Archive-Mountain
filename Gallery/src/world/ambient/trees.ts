@@ -4,14 +4,17 @@
  */
 import * as THREE from "three"
 import { SECTIONS } from "../../data/sections.ts"
-import { mulberry32 } from "../../utils/math.ts"
-import { landmarkT } from "../landmarks/index.ts"
-import { CAVE_ANGLE, CAVE_T, coastRadius, heightAt, ISLAND_RADIUS, slopeAt, SNOW_LINE, SUMMIT_RADIUS, valleyAt, valleyPoint } from "../terrain.ts"
+import { damp, mulberry32 } from "../../utils/math.ts"
+import { LOOKS, type Season } from "../seasons.ts"
+import { withSnow } from "../shared.ts"
+import { SPOT_CLEARINGS } from "../projects/spots.ts"
+import { CAVE_ANGLE, CAVE_T, coastRadius, heightAt, ISLAND_RADIUS, LANDMARK_AT, slopeAt, SNOW_LINE, SUMMIT_RADIUS, valleyAt, valleyPoint } from "../terrain.ts"
 
 /** Keep trees out of the landmarks' footprints, and off the path down from the cave door */
 const CLEARINGS = [
-  ...SECTIONS.map((s) => ({ ...valleyPoint(s.angle, landmarkT(s.landmark)), radius: 8.5 })),
+  ...SECTIONS.map((s) => ({ ...valleyPoint(s.angle, LANDMARK_AT[s.landmark]), radius: 8.5 })),
   { ...valleyPoint(CAVE_ANGLE, CAVE_T + 0.05), radius: 8 },
+  ...SPOT_CLEARINGS,
 ]
 
 export function treeSpots(count: number, seed = 3) {
@@ -32,44 +35,76 @@ export function treeSpots(count: number, seed = 3) {
   return spots
 }
 
-export function createTrees(count: number): THREE.Group {
+export function createTrees(count: number) {
   const group = new THREE.Group()
   const spots = treeSpots(count)
   const pines = spots.filter((s) => !s.leafy)
   const leafy = spots.filter((s) => s.leafy)
 
   const trunkMat = new THREE.MeshStandardMaterial({ color: "#7a5a43", flatShading: true, roughness: 0.9 })
-  const leafMat = new THREE.MeshStandardMaterial({ color: "#ffffff", flatShading: true, roughness: 0.85 })
+  const leafMat = withSnow(new THREE.MeshStandardMaterial({ color: "#ffffff", flatShading: true, roughness: 0.85 }))
 
   const pineTop = new THREE.ConeGeometry(1.1, 3, 6).translate(0, 2.6, 0)
   const pineTrunk = new THREE.CylinderGeometry(0.18, 0.24, 1.2, 5).translate(0, 0.6, 0)
   const roundTop = new THREE.IcosahedronGeometry(1.15, 0).translate(0, 2.2, 0)
   const roundTrunk = new THREE.CylinderGeometry(0.16, 0.22, 1.6, 5).translate(0, 0.8, 0)
 
-  const pineColors = ["#3f7d4e", "#4a8a55", "#356e45"]
-  const leafyColors = ["#6fb35a", "#86c25e", "#9bcf62", "#e6a85a"]
-
-  const build = (spotsOf: typeof spots, top: THREE.BufferGeometry, trunk: THREE.BufferGeometry, palette: string[]) => {
+  const build = (spotsOf: typeof spots, top: THREE.BufferGeometry, trunk: THREE.BufferGeometry) => {
     const tops = new THREE.InstancedMesh(top, leafMat, spotsOf.length)
     const trunks = new THREE.InstancedMesh(trunk, trunkMat, spotsOf.length)
     const m = new THREE.Matrix4()
     const q = new THREE.Quaternion()
     const color = new THREE.Color()
+    const picks: number[] = []
     const rand = mulberry32(spotsOf.length)
     spotsOf.forEach((s, i) => {
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand() * Math.PI * 2)
       m.compose(new THREE.Vector3(s.x, s.y - 0.1, s.z), q, new THREE.Vector3(s.scale, s.scale * (0.9 + rand() * 0.3), s.scale))
       tops.setMatrixAt(i, m)
       trunks.setMatrixAt(i, m)
-      tops.setColorAt(i, color.set(palette[Math.floor(rand() * palette.length)]))
+      tops.setColorAt(i, color)
+      picks.push(rand())
     })
     for (const im of [tops, trunks]) {
       im.castShadow = true
       im.receiveShadow = true
       group.add(im)
     }
+    return { tops, picks }
   }
-  build(pines, pineTop, pineTrunk, pineColors)
-  build(leafy, roundTop, roundTrunk, leafyColors)
-  return group
+  const woods = [
+    { ...build(pines, pineTop, pineTrunk), palette: "pines" as const },
+    { ...build(leafy, roundTop, roundTrunk), palette: "leafy" as const },
+  ]
+
+  const goal = new THREE.Color()
+  const now = new THREE.Color()
+  let season: Season | null = null
+  let turning = 0
+  /** Move every tree a fraction of the way to its colour for this season */
+  function recolour(k: number) {
+    for (const { tops, picks, palette } of woods) {
+      const colors = LOOKS[season!][palette]
+      picks.forEach((pick, i) => {
+        tops.getColorAt(i, now)
+        tops.setColorAt(i, now.lerp(goal.set(colors[Math.floor(pick * colors.length)]), k))
+      })
+      tops.instanceColor!.needsUpdate = true
+    }
+  }
+
+  return {
+    group,
+    setSeason(next: Season) {
+      const first = season === null
+      season = next
+      if (first) recolour(1)
+      else turning = 4 // seconds
+    },
+    update(dt: number) {
+      if (turning <= 0) return
+      turning -= dt
+      recolour(turning <= 0 ? 1 : damp(1.6, dt))
+    },
+  }
 }

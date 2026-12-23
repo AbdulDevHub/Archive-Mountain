@@ -1,6 +1,7 @@
 /** Game Valley: a lighthouse on the point, a pier reaching into the sea and a rope bridge */
 import * as THREE from "three"
-import { createSite, glow, mat, mesh, placeOnGround, type Landmark } from "./kit.ts"
+import { halo, lightShaft, onNight } from "../shared.ts"
+import { createSite, glow, mat, mesh, placeOnGround, windowPane, type Landmark } from "./kit.ts"
 
 function ropeBridge(span: number, planks: number): THREE.Group {
   const bridge = new THREE.Group()
@@ -45,16 +46,20 @@ export function createLighthouse(angle: number, t: number): Landmark {
   const roof = mesh(new THREE.ConeGeometry(0.7, 0.8, 10), mat("#e5484d"))
   roof.position.y = top + 1.4
 
-  // The rotating beam: two long transparent cones pointing opposite ways
+  // The rotating beam: two long shafts of light pointing opposite ways, faint by day
   const beam = new THREE.Group()
   beam.position.y = top + 0.6
-  const beamMaterial = new THREE.MeshBasicMaterial({ color: "#fff3c4", transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })
+  const shaft = lightShaft("#ffe9ad")
+  onNight((night) => (shaft.uniforms.uStrength.value = 0.1 + night * 0.62))
+  // Narrow at the lamp (uv.y = 0) and wide at the far end
+  const cone = new THREE.CylinderGeometry(3, 0.4, 30, 28, 1, true).translate(0, 15, 0)
   for (const dir of [1, -1]) {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.4, 16, 12, 1, true), beamMaterial)
-    cone.rotation.z = (dir * Math.PI) / 2
-    cone.position.x = -dir * 8
-    beam.add(cone)
+    const ray = new THREE.Mesh(cone, shaft.material)
+    ray.rotation.z = (dir * Math.PI) / 2
+    ray.renderOrder = 2
+    beam.add(ray)
   }
+  beam.add(halo("#ffe2a0", 9, 0.8))
   tower.add(gallery, lamp, roof, beam)
   placeOnGround(site, tower, 0, 0)
 
@@ -65,7 +70,9 @@ export function createLighthouse(angle: number, t: number): Landmark {
   const cottageRoof = mesh(new THREE.ConeGeometry(1.5, 1, 4), mat("#3b4f63"))
   cottageRoof.rotation.y = Math.PI / 4
   cottageRoof.position.y = 1.9
-  cottage.add(body, cottageRoof)
+  const pane = mesh(new THREE.BoxGeometry(0.5, 0.5, 0.06), windowPane(), false)
+  pane.position.set(0.4, 0.8, 0.81)
+  cottage.add(body, cottageRoof, pane)
   cottage.rotation.y = 0.4
   placeOnGround(site, cottage, -3.2, -1.6)
 

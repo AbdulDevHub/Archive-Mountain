@@ -4,7 +4,7 @@ out = sys.argv[1]
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome", args=["--use-gl=angle","--enable-webgl","--ignore-gpu-blocklist"])
     pg = b.new_page(viewport={"width":740,"height":630}, device_scale_factor=1)
-    pg.goto("http://localhost:5199/", wait_until="networkidle")
+    pg.goto("http://localhost:5199/?time=day&season=summer", wait_until="networkidle")
     pg.wait_for_timeout(9000)
     pg.add_style_tag(content="body *{visibility:hidden!important} canvas{visibility:visible!important}"); pg.wait_for_timeout(500)
     canvas = pg.locator("canvas").first.screenshot()

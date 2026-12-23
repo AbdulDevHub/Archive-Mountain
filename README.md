@@ -11,7 +11,7 @@
 
 This repo holds all of my projects in one place: web apps, browser tools, designs and effects, AI tools, mobile apps, automation scripts, backend experiments and university coursework. It used to be seven repos (Web Mountain, University Mountain, Automation Mountain, Mobile Mountain, Case-Cobra, Modern-AliExpress and the original Archive Mountain). They were merged with their full commit history, so every commit keeps its original author and date.
 
-The front page is a **low-poly 3D island** built with TypeScript and Three.js. It shows only the projects worth opening in a browser, across four valleys:
+The front page is a **low-poly 3D island** built with TypeScript and Three.js. It follows your own time of day and season, and every project has a small object on it that you can click. It shows only the projects worth opening in a browser, across four valleys:
 
 | Valley | What's there |
 | --- | --- |

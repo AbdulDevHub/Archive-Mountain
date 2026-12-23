@@ -23,12 +23,13 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - **Job-Pilot leftovers**: the gitignored `.insforge/` is still on the owner's disk. Never commit it.
 - Other points to settle:
   - Two `University/` folder names have typos (`Course Assests`, `CS Documentaion`); `.gitignore` depends on the first one.
-  - Goals from the owner's task list: every remaining project cleaned and polished, repo and site SEO, and the 3D island perfected.
+  - Goals from the owner's task list: every remaining project cleaned and polished, repo and site SEO. The 3D island polish was done on 2026-12-23.
 - Owner: ask GitHub Support to purge the old unreachable commits (history rewritten 2026-12-21), and back up the gitignored files: `University/Course Assests/` and the private parts of `AI/Chess Whisperer/`.
 - CareerFlow (full app): deploy on Vercel once the owner provides env vars (`DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth).
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-23 (The island comes alive)**: Every project has its own clickable object in its valley. The island follows the visitor's clock (dawn, day, sunset, night) and calendar (blossom, fireflies, falling leaves and pumpkins, settling snow), with a menu to pick others. Valleys are now lit from the side you look at, snow and sand have natural edges, the sea melts into the sky, hidden labels fade, and the dock fits every valley on phones and beside the panel.
 - **2026-12-23 (Midnight Passages retired)**: Its voices, gradient and moving waveform (now a glowing orb) live on in Midnight Chronicles, so `Websites/Midnight Passages` was deleted and taken off the island. Its code is in git history.
 - **2026-12-23 (Snow Drift)**: New effect in the Playground: snow piles up on a card, and dragging across the drift rolls a snowball that grows and can be dropped over the side. One script with no libraries (`Effects/Snow Drift/snow-pile.js`). Its colours and type are written up as Snowfall in `Designs/Inspiration/`.
 - **2026-12-23 (Chess Whisperer on the hill)**: The game now stands on a mountain hillside. Every piece type has its own battle, checkmate has a scene, sounds are made in code, and the model pencils its ideas on a score sheet before they rise as ghosts. It grew from a sketch the owner liked.

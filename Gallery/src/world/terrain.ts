@@ -10,7 +10,7 @@
  *   4. a little fractal noise for low-poly character (less on valley floors)
  */
 import { createNoise2D } from "simplex-noise"
-import { SECTIONS } from "../data/sections.ts"
+import { SECTIONS, type LandmarkKind } from "../data/sections.ts"
 import { angleDiff, clamp, lerp, mulberry32, smoothstep } from "../utils/math.ts"
 
 export const ISLAND_RADIUS = 64
@@ -20,8 +20,9 @@ export const SUMMIT_RADIUS = 9
 export const SNOW_LINE = 26
 /** Angular half-width of a valley, in radians */
 const VALLEY_WIDTH = 0.36
-/** Where along a valley (0 = summit, 1 = coast) its landmark sits */
-export const LANDMARK_T = 0.6
+/** Where along a valley (0 = summit, 1 = coast) its landmark sits, and the point the camera looks at */
+export const LANDMARK_AT: Record<LandmarkKind, number> = { village: 0.6, windmill: 0.6, castle: 0.6, lighthouse: 0.86 }
+export const FOCUS_AT: Record<LandmarkKind, number> = { village: 0.71, windmill: 0.69, castle: 0.69, lighthouse: 0.8 }
 /** The cave door (Inside The Mountain) sits in the hillside to the right of the front valley */
 export const CAVE_ANGLE = Math.PI / 2 - 0.62
 export const CAVE_T = 0.8

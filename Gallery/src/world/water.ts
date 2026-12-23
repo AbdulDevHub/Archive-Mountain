@@ -5,10 +5,14 @@
  * obvious the island sits in the sea rather than floating in the sky.
  */
 import * as THREE from "three"
+import type { LiveLight } from "./lighting.ts"
+import { withSnow } from "./shared.ts"
 import { coastRadius, heightAt, ISLAND_RADIUS } from "./terrain.ts"
 
 const SHALLOW = "#6fe0d6"
 const DEEP = "#1e6fa6"
+/** The seabed mesh ends a little past here, so the water must hide what lies under it before then */
+const CLEAR_WATER = ISLAND_RADIUS * 1.18
 
 export function createWater(segments: number) {
   const geometry = new THREE.PlaneGeometry(2000, 2000, segments, segments)
@@ -16,21 +20,40 @@ export function createWater(segments: number) {
   const pos = geometry.attributes.position as THREE.BufferAttribute
   const base = Float32Array.from(pos.array)
 
-  const material = new THREE.MeshStandardMaterial({ color: "#ffffff", flatShading: true, transparent: true, opacity: 0.9, roughness: 0.3, metalness: 0.05 })
+  const material = new THREE.MeshStandardMaterial({ color: "#ffffff", flatShading: true, transparent: true, opacity: 0.9, roughness: 0.3, metalness: 0.05, fog: false })
+  const uHaze = { value: new THREE.Color() }
+  const uDim = { value: 1 }
+  const uFade = { value: 230 }
   // Colour by distance from the island in the fragment shader, so the lagoon edge is smooth
   // even though the sea's triangles are large
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uShallow = { value: new THREE.Color(SHALLOW) }
     shader.uniforms.uDeep = { value: new THREE.Color(DEEP) }
     shader.uniforms.uRadius = { value: ISLAND_RADIUS }
+    shader.uniforms.uClear = { value: CLEAR_WATER }
+    shader.uniforms.uHaze = uHaze
+    shader.uniforms.uDim = uDim
+    shader.uniforms.uFade = uFade
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vSeaXZ;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSeaXZ = (modelMatrix * vec4(position, 1.0)).xz;")
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform vec3 uShallow;\nuniform vec3 uDeep;\nuniform float uRadius;\nvarying vec2 vSeaXZ;")
+      .replace("#include <common>", "#include <common>\nuniform vec3 uShallow;\nuniform vec3 uDeep;\nuniform float uRadius;\nuniform float uClear;\nuniform vec3 uHaze;\nuniform float uDim;\nuniform float uFade;\nvarying vec2 vSeaXZ;")
       .replace(
         "#include <color_fragment>",
-        "#include <color_fragment>\ndiffuseColor.rgb = mix(uShallow, uDeep, smoothstep(uRadius * 0.95, uRadius * 1.75, length(vSeaXZ)));",
+        `#include <color_fragment>
+        float out_ = length(vSeaXZ);
+        diffuseColor.rgb = mix(uShallow, uDeep, smoothstep(uRadius * 0.95, uRadius * 1.75, out_)) * uDim;
+        diffuseColor.a = mix(diffuseColor.a, 1.0, smoothstep(uRadius * 0.95, uClear, out_));`,
+      )
+      // Far away the sea turns hazy and then melts into the sky behind it, whatever colour the sky is
+      .replace(
+        "#include <opaque_fragment>",
+        `#include <opaque_fragment>
+        float away = length(vViewPosition);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, smoothstep(uRadius * 1.6, uRadius * 5.5, length(vSeaXZ)) * 0.8);
+        // Never above the seabed, whose edge would show through
+        gl_FragColor.a *= 1.0 - smoothstep(uFade, uFade + 350.0, away) * smoothstep(uRadius * 1.5, uRadius * 2.3, length(vSeaXZ));`,
       )
   }
 
@@ -39,18 +62,20 @@ export function createWater(segments: number) {
   mesh.receiveShadow = true
   mesh.position.y = -0.15
 
-  // A deep seabed under the transparent water, so nothing but blue shows through past the island
-  const seabed = new THREE.Mesh(new THREE.CircleGeometry(1000, 32), new THREE.MeshStandardMaterial({ color: "#1d5f8f", roughness: 1 }))
-  seabed.rotation.x = -Math.PI / 2
-  seabed.position.y = -9
-  mesh.add(seabed)
-
   const surf = createSurf()
   const islets = createIslets()
 
   return {
     mesh,
     extras: [surf.mesh, islets],
+    /** `distance` is how far the camera is from the middle of the island */
+    apply(light: LiveLight, distance: number) {
+      // Start melting into the sky behind the island, however far back the camera stands
+      uFade.value = Math.max(230, distance + 52)
+      uHaze.value.copy(light.skyHorizon).lerp(light.skyTop, 0.5)
+      uDim.value = 1 - light.night * 0.45
+      surf.apply(light.night)
+    },
     update(time: number) {
       for (let i = 0; i < pos.count; i++) {
         const x = base[i * 3]
@@ -102,7 +127,7 @@ function createSurf() {
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    uniforms: { uTime: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uLight: { value: 1 } },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
       void main() {
@@ -112,6 +137,7 @@ function createSurf() {
     `,
     fragmentShader: /* glsl */ `
       uniform float uTime;
+      uniform float uLight;
       varying vec2 vUv;
       void main() {
         float along = vUv.x * 6.2832;
@@ -120,9 +146,10 @@ function createSurf() {
         // ...plus a wave line that rolls in from the sea and fades as it arrives
         float phase = fract(uTime * 0.18 + sin(along * 7.0) * 0.04);
         float wavePos = 1.0 - phase;
-        float wave = (1.0 - smoothstep(0.0, 0.07, abs(vUv.y - wavePos))) * (1.0 - phase) * 0.8;
+        float wave = (1.0 - smoothstep(0.0, 0.07, abs(vUv.y - wavePos))) * (1.0 - phase) * smoothstep(0.0, 0.2, phase) * 0.8;
         float alpha = max(edge * 0.85, wave) * (0.85 + 0.15 * sin(along * 23.0 + uTime));
-        gl_FragColor = vec4(1.0, 1.0, 1.0, alpha);
+        gl_FragColor = vec4(vec3(0.94, 0.98, 1.0) * uLight, alpha);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }
     `,
@@ -131,14 +158,19 @@ function createSurf() {
   mesh.position.y = 0.12
   mesh.renderOrder = 1
   mesh.name = "surf"
-  return { mesh, update: (time: number) => (material.uniforms.uTime.value = time) }
+  return {
+    mesh,
+    update: (time: number) => (material.uniforms.uTime.value = time),
+    /** Foam is drawn unlit, so it has to be told when it gets dark */
+    apply: (night: number) => (material.uniforms.uLight.value = 1 - night * 0.55),
+  }
 }
 
 /** A few small islands on the horizon, so the sea reads as a sea */
 function createIslets(): THREE.Group {
   const group = new THREE.Group()
   const sand = new THREE.MeshStandardMaterial({ color: "#efd9a0", flatShading: true, roughness: 1 })
-  const grass = new THREE.MeshStandardMaterial({ color: "#7fb86c", flatShading: true, roughness: 1 })
+  const grass = withSnow(new THREE.MeshStandardMaterial({ color: "#7fb86c", flatShading: true, roughness: 1 }))
   const spots: [number, number, number][] = [
     // angle, distance, size
     [0.35, 190, 9],

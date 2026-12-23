@@ -20,8 +20,17 @@ export class Panel {
   private hideTimer = 0
   private openFrame = 0
 
-  constructor(private readonly onClose: () => void) {
+  constructor(
+    private readonly onClose: () => void,
+    /** A card is hovered or focused (its slug), or no longer is (null) */
+    onPreview: (slug: string | null) => void,
+  ) {
     byId("panel-close").addEventListener("click", () => this.onClose())
+    const slugOf = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>(".card")?.dataset.slug ?? null
+    this.content.addEventListener("pointerover", (e) => e.pointerType === "mouse" && onPreview(slugOf(e)))
+    this.content.addEventListener("pointerleave", () => onPreview(null))
+    this.content.addEventListener("focusin", (e) => onPreview(slugOf(e)))
+    this.content.addEventListener("focusout", () => onPreview(null))
     this.enableSheetDrag()
   }
 

@@ -11,6 +11,8 @@ export type LandmarkKind = "village" | "windmill" | "castle" | "lighthouse"
 export interface Section {
   id: SectionId
   label: string
+  /** One word for tight spaces, like the dock on a phone */
+  short: string
   tagline: string
   /** UI accent: labels, pills, card highlights, valley glow */
   accent: string
@@ -30,6 +32,7 @@ export const SECTIONS: readonly Section[] = [
   {
     id: "tools",
     label: "Tools Valley",
+    short: "Tools",
     tagline: "Browser tools that do one job well",
     accent: "#e07a5f",
     grass: "#96c96b",
@@ -39,6 +42,7 @@ export const SECTIONS: readonly Section[] = [
   {
     id: "design",
     label: "Design Valley",
+    short: "Design",
     tagline: "Landing pages, components and a playground of effects",
     accent: "#8b5cf6",
     grass: "#a8d46f",
@@ -48,7 +52,8 @@ export const SECTIONS: readonly Section[] = [
   {
     id: "apps",
     label: "App Valley",
-    tagline: "A job tracker and API-driven apps",
+    short: "Apps",
+    tagline: "A job tracker, two catalogues, a parallel painter and a bookcase that reads aloud",
     accent: "#2f6fe0",
     grass: "#8cc47e",
     angle: FRONT + step * 2,
@@ -57,7 +62,8 @@ export const SECTIONS: readonly Section[] = [
   {
     id: "games",
     label: "Game Valley",
-    tagline: "Chess, card games and an arcade classic",
+    short: "Games",
+    tagline: "Chess, words, cards, a typing quest and a horror game in assembly",
     accent: "#ef476f",
     grass: "#7fb86c",
     angle: FRONT + step * 3,

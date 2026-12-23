@@ -78,8 +78,22 @@
   transform: translateY(-3px) scale(1.06);
 }
 
-.valley-label.is-dimmed {
-  opacity: 0.45;
+/* Behind the mountain, or under another label */
+.valley-label.is-away {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+
+/* Names the project object that is lit up */
+.project-tag {
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: #fff;
+  background: color-mix(in oklab, var(--accent), black 30%);
+  box-shadow: var(--shadow-sm);
+  font: 600 0.82rem/1 var(--font-display);
+  white-space: nowrap;
 }
 
 .valley-label--summit {
@@ -197,6 +211,112 @@
   color: #0b7fb3;
 }
 
+/* ---------- Time and season ---------- */
+.sky-menu {
+  position: relative;
+}
+
+.icon-moon,
+.is-night .icon-sun {
+  display: none;
+}
+
+.is-night .icon-moon {
+  display: block;
+}
+
+.sky-menu__popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 312px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+  z-index: 6;
+}
+
+.sky-menu__popover[hidden] {
+  display: none;
+}
+
+.sky-menu__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sky-menu__group + .sky-menu__group {
+  margin-top: 16px;
+}
+
+.sky-menu__group legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font: 600 0.92rem/1.2 var(--font-display);
+}
+
+.sky-menu__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sky-menu__choices label {
+  position: relative;
+  cursor: pointer;
+}
+
+.sky-menu__choices input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sky-menu__choices span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.sky-menu__choices label:hover span {
+  border-color: #0b7fb3;
+}
+
+.sky-menu__choices input:checked + span {
+  background: #0b6a96;
+  border-color: #0b6a96;
+  color: #fff;
+}
+
+.sky-menu__choices input:focus-visible + span {
+  outline: 3px solid var(--summit);
+  outline-offset: 2px;
+}
+
+.sky-menu__source {
+  display: none;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #0b6a96;
+  text-decoration: none;
+}
+
 /* ---------- Dock ---------- */
 .dock {
   position: absolute;
@@ -257,6 +377,10 @@
   box-shadow: none;
 }
 
+.dock__short {
+  display: none;
+}
+
 .dock__count {
   font: 600 0.72rem/1 var(--font-body);
   color: var(--ink-faint);
@@ -272,6 +396,30 @@
   max-width: calc(100vw - var(--panel-w) - 3 * var(--gutter));
 }
 
+.has-panel .dock__full,
+.has-panel .dock__count {
+  display: none;
+}
+
+.has-panel .dock__short {
+  display: inline;
+}
+
+@media (max-width: 1240px) {
+  .has-panel .dock {
+    gap: 0;
+  }
+
+  .has-panel .dock__item {
+    padding: 9px clamp(5px, 0.8vw, 10px);
+    font-size: 0.8rem;
+  }
+
+  .has-panel .dock__item .dot {
+    display: none;
+  }
+}
+
 /* ---------- Hint ---------- */
 .hint {
   position: absolute;
@@ -281,7 +429,7 @@
   margin: 0;
   padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--glass);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--ink-soft);
@@ -347,6 +495,19 @@
   border-radius: 999px;
   color: #fff;
   background: var(--accent-fill);
+}
+
+.tooltip__shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 10px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #eef5fb;
 }
 
 .tooltip__tagline {
@@ -426,10 +587,60 @@
     font-size: 1rem;
   }
 
-  .dock__label {
-    max-width: 9ch;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .topbar__actions {
+    gap: 6px;
+  }
+
+  .topbar {
+    gap: 8px;
+  }
+
+  .brand {
+    padding: 8px 12px 8px 8px;
+    gap: 7px;
+  }
+
+  /* The link to the source moves into the time and season menu */
+  .source-link {
+    display: none;
+  }
+
+  .sky-menu__source {
+    display: block;
+  }
+
+  .sky-menu__popover {
+    right: -50px;
+    width: min(312px, calc(100vw - 24px));
+  }
+
+  /* A tab bar: every valley fits, with its dot above its name */
+  .dock {
+    width: calc(100vw - 2 * var(--gutter));
+    gap: 0;
+    padding: 4px;
+    border-radius: 22px;
+  }
+
+  .dock__item {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    min-height: 50px;
+    padding: 6px 2px;
+    border-radius: 18px;
+    font-size: 0.76rem;
+  }
+
+  .dock__full,
+  .dock__count {
+    display: none;
+  }
+
+  .dock__short {
+    display: inline;
   }
 
   .hint {

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 import { PROJECTS } from "../src/data/projects.ts"
 import { parseHash, routeToHash } from "../src/router.ts"
 import { searchProjects } from "../src/ui/searchIndex.ts"
-import { daylightAt } from "../src/world/lighting.ts"
 
 describe("router", () => {
   it("parses valleys, the summit and deep links to a card", () => {
@@ -36,16 +35,5 @@ describe("search", () => {
     expect(searchProjects("react", PROJECTS).some((p) => p.name === "Bulk File Renamer")).toBe(true)
     expect(searchProjects("zzzqqq", PROJECTS)).toEqual([])
     expect(searchProjects("   ", PROJECTS)).toEqual([])
-  })
-})
-
-describe("daylight", () => {
-  it("keeps the island sunny at night", () => {
-    expect(daylightAt(2)).toEqual(daylightAt(10.5))
-  })
-
-  it("is highest around midday and low at golden hour", () => {
-    expect(daylightAt(12.5).elevation).toBeGreaterThan(daylightAt(18).elevation)
-    expect(daylightAt(18).elevation).toBeLessThan(25)
   })
 })
