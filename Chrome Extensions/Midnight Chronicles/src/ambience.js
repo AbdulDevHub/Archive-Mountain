@@ -1,5 +1,5 @@
-// Ambience: a looping video (with its sound) behind the open book.
-// Two scenes ship with the extension (`ambience/`); a folder of your own videos can be added too.
+// Ambience: a looping video (with its sound) behind the open book, or a silent moving gradient.
+// Three scenes ship with the extension (two videos in `ambience/`, one drawn in CSS); a folder of your own videos can be added too.
 // Folder files stream from disk through object URLs, so multi-gigabyte videos are fine.
 //
 // A scene is identified by an id: "builtin:<name>", "file:<name in the folder>" or "none".
@@ -13,7 +13,8 @@ const MEDIA = /\.(webm|mp4|m4v|mkv|mov|ogv|mp3|m4a|ogg|opus|wav|flac)$/i
 
 export const BUILT_IN = [
   { id: "builtin:cozy-cottage", name: "Cozy Country Cottage", url: "ambience/cozy-cottage.webm" },
-  { id: "builtin:brown-noise", name: "Smoothed Brown Noise", url: "ambience/brown-noise.webm" },
+  { id: "builtin:brown-noise", name: "Smoothed Brown Noise", url: "ambience/brown-noise.webm", dim: 0 },
+  { id: "builtin:gradient", name: "Flowing Gradient", dim: 0 }, // no file: #ambGradient in styles/reader.css
 ]
 const DEFAULT_SCENE = BUILT_IN[0].id
 
@@ -28,7 +29,7 @@ export function initAmbience() {
     applyAudio()
   })
   $("ambDimRange").addEventListener("input", (e) => {
-    save({ dim: Number(e.target.value) })
+    save({ dims: { ...settings.dims, [A.current || "none"]: Number(e.target.value) } })
     applyDim()
   })
   $("ambMute").addEventListener("click", toggleMute)
@@ -44,11 +45,10 @@ export function initAmbience() {
     if (!A.active || !A.current) return
     if (document.hidden && A.ducked) return // still listening: the room keeps its sound
     if (document.hidden) pause()
-    else video.play().catch(() => {})
+    else if (video.getAttribute("src")) video.play().catch(() => {})
   })
   addEventListener("pagehide", rememberTime)
   $("ambVolume").value = settings.volume
-  $("ambDimRange").value = settings.dim
   applyAudio()
   applyDim()
 }
@@ -140,14 +140,28 @@ function fillSelect() {
   select.value = A.current || "none"
 }
 
+let picks = 0
 async function play(id, { persist = true } = {}) {
   const video = $("ambVideo")
+  const pick = ++picks
   rememberTime()
   if (!id || id === "none") {
     A.current = ""
+    $("ambGradient").hidden = true
     if (persist) save({ ambience: "none" })
     stopVideo()
     fillSelect()
+    applyDim()
+    return
+  }
+  if (id === "builtin:gradient") {
+    stopVideo()
+    A.current = id
+    $("ambGradient").hidden = false
+    if (persist) save({ ambience: id })
+    fillSelect()
+    note("")
+    applyDim()
     return
   }
   if (id === A.current && video.getAttribute("src")) {
@@ -160,8 +174,12 @@ async function play(id, { persist = true } = {}) {
     const entry = A.files.find((f) => fileId(f.name) === id)
     if (!entry) return
     try {
-      src = URL.createObjectURL(await entry.getFile())
+      const file = await entry.getFile()
+      if (pick !== picks) return // another scene was picked meanwhile
+      src = URL.createObjectURL(file)
     } catch {
+      if (pick !== picks) return
+      $("ambSelect").value = A.current || "none"
       note(`“${labelOf(id)}” is no longer in the folder.`)
       return
     }
@@ -169,6 +187,7 @@ async function play(id, { persist = true } = {}) {
   if (!src) return
   stopVideo()
   A.current = id
+  $("ambGradient").hidden = true
   if (src.startsWith("blob:")) A.url = src
   if (persist) save({ ambience: id })
   $("ambSelect").value = id
@@ -185,6 +204,7 @@ async function play(id, { persist = true } = {}) {
     )
   }
   applyAudio()
+  applyDim()
   if (A.active) video.play().catch((e) => e.name === "NotAllowedError" && note("Click the page to start the ambience sound."))
 }
 
@@ -232,15 +252,18 @@ export function duck(on) {
   if (!on && document.hidden) pause()
 }
 
+/** Each scene keeps its own dimming. The brown noise and the gradient start with none, to show their true colours. */
 function applyDim() {
-  $("reader").style.setProperty("--dim", settings.dim)
+  const dim = settings.dims[A.current || "none"] ?? BUILT_IN.find((b) => b.id === A.current)?.dim ?? settings.dim
+  $("reader").style.setProperty("--dim", dim)
+  $("ambDimRange").value = dim
 }
 
 export function toggleMute() {
   save({ muted: !settings.muted })
   applyAudio()
   // A muted autoplay may have been allowed where sound wasn't; retry with sound now (user gesture).
-  if (A.active && A.current) $("ambVideo").play().catch(() => {})
+  if (A.active && $("ambVideo").getAttribute("src")) $("ambVideo").play().catch(() => {})
 }
 
 export function togglePanel(force) {

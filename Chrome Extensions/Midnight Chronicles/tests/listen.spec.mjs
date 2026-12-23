@@ -182,6 +182,51 @@ test("the ambience softens under the voice, and a voice that can't start says so
   await expect(page.locator("#lBar")).toBeHidden()
 })
 
+test("the orb moves with the voice and rests when it stops", async ({ page }) => {
+  const errors = await openBook(page, "The Lantern Keeper")
+  const orb = page.locator("#voiceOrb")
+  const loudness = () => page.evaluate(() => Math.max(...window.mc.listen.orbVoice))
+  await expect(orb).toBeHidden()
+  await page.keyboard.press("l")
+  await expect(orb).toBeVisible()
+  await page.waitForFunction(() => Math.max(...window.mc.listen.orbVoice) > 0.4) // looks on every frame
+  await page.keyboard.press("l")
+  await expect.poll(loudness).toBeLessThan(0.01)
+  await expect(orb).toBeVisible()
+
+  // The graphics chip goes away while listening, and comes back: so does the orb, and the voice never stops.
+  await page.keyboard.press("l")
+  await page.evaluate(() => {
+    window.__gone = document.getElementById("voiceOrb").getContext("webgl2").getExtension("WEBGL_lose_context")
+    window.__gone.loseContext()
+  })
+  await page.waitForTimeout(200)
+  const at = (await state(page)).at
+  await page.evaluate(() => window.mc.listen.step(1))
+  await reading(page, at + 1)
+  await expect(orb).toBeHidden()
+  await page.evaluate(() => window.__gone.restoreContext())
+  await expect(orb).toBeVisible()
+  await page.waitForFunction(() => Math.max(...window.mc.listen.orbVoice) > 0.4)
+  await page.click("#lStop")
+  await expect(orb).toBeHidden()
+
+  // Silence measures as nothing, and a hum lands in the low band.
+  const m = await page.evaluate(async () => {
+    const { measure } = await import("/src/orb.js")
+    const hum = Int16Array.from({ length: 24000 }, (_, i) => (i < 12000 ? 0 : 9000 * Math.sin((2 * Math.PI * 120 * i) / 24000)))
+    const [low] = measure(hum, 24000)
+    return { n: low.length, before: low[10], after: low[40] }
+  })
+  expect(m.n).toBe(50)
+  expect(m.before).toBe(0)
+  expect(m.after).toBeGreaterThan(0.9)
+
+  // The best voices come first, with what they are good at.
+  expect(await page.locator("#voiceName optgroup").first().locator("option").allTextContents()).toEqual(["❤️ Heart · Best Overall", "🔥 Bella · Lively Storyteller", "🎧 Nicole · Soft Whisper"])
+  expect(errors).toEqual([])
+})
+
 test("nothing downloads or plays without being asked", async ({ page }) => {
   const errors = await openBook(page, "The Lantern Keeper", { delay: 400 })
   // Listen, then close the book at once: nothing starts in the closed reader.

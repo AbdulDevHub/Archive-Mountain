@@ -11,7 +11,8 @@ const DEFAULTS = {
   ambience: "", // scene id: "builtin:…", "file:…" or "none" ("" = the first included scene)
   volume: 0.5,
   muted: false,
-  dim: 0.35,
+  dim: 0.35, // darkening over a scene that has none of its own
+  dims: {}, // scene id → darkening picked for it
   ambienceTimes: {}, // scene id → seconds, so a long video resumes where it was
   sfx: true, // book sounds (shelf, cover, pages)
   sfxVolume: 0.8,

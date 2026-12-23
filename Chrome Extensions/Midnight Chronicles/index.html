@@ -120,6 +120,7 @@
     <section id="reader" class="reader" hidden aria-label="Reader" data-page="light">
       <div class="amb" id="amb" aria-hidden="true">
         <video id="ambVideo" loop playsinline preload="auto"></video>
+        <div class="amb-gradient" id="ambGradient" hidden></div>
         <div class="amb-dim" id="ambDim"></div>
       </div>
 
@@ -166,6 +167,8 @@
         <button class="turn turn-prev" id="turnPrev" aria-label="Previous page"><svg class="icon" aria-hidden="true"><use href="#i-back" /></svg></button>
         <button class="turn turn-next" id="turnNext" aria-label="Next page"><svg class="icon" aria-hidden="true"><use href="#i-next" /></svg></button>
       </div>
+
+      <canvas class="voice-orb" id="voiceOrb" width="96" height="96" aria-hidden="true" hidden></canvas>
 
       <footer class="rfoot" id="rfoot">
         <div class="lbar" id="lBar" role="group" aria-label="Listening" hidden>

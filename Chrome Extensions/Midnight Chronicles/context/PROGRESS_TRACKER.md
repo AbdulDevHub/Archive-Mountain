@@ -5,7 +5,7 @@ Where the project stands, so a new session can pick up without rediscovering it.
 first). Collapse stale log entries into "Earlier history" instead of deleting them.
 
 ## Current state (2026-12-23)
-v1.4 on the branch `chronicles-listen`, waiting for the owner to try it; v1.3 is on `main` (`npm test`: 27 Playwright tests incl. an unpacked-extension load, ~25 s). Lives in the Archive Mountain repo and is published as a page in its gallery.
+v1.5 on the branch `chronicles-listen`, waiting for the owner to try it; v1.3 is on `main` (`npm test`: 28 Playwright tests incl. an unpacked-extension load, ~25 s). Lives in the Archive Mountain repo and is published as a page in its gallery.
 - Folder library (root `.md` stories + `profile/` author pictures), single-file open, drag-and-drop, last folder restored.
 - Home: cozy-cottage scene video behind a glass panel (open-book drop zone with an "or Browse Folders" chip and an "open a single story" link, Back To Library button when one is open) and three bare sample covers. Navbar: logo (goes Home), search, then sort, view and sounds on the right (library is dark only; the light library was removed); no open buttons. The cottage keeps playing, lightly blurred, behind the library.
 - Demo library: nine public-domain books behind a Home button (`demo/`, built by `tools/make-demo.mjs`). Browsers without folder access show only the demo.
@@ -16,8 +16,8 @@ v1.4 on the branch `chronicles-listen`, waiting for the owner to try it; v1.3 is
 - Reader: a new book opens shut on its front cover and waits for a turn (started books open at their place); then the inside cover (author card) and title page; paragraphs spaced, not indented; ends on a "The End" endpaper and the back cover (description on a plate). Two-page spread with a bending 3D page turn (lifting edge, per-strip shading, cast shadow; covers flat) and drag-to-turn, light/dark pages, text size, contents, progress line, fullscreen, progress saved as `{block, frac}`.
 - Ripple on every button (`initRipple`).
 - Book sounds (CC0, `sounds/`), toggle with S or the speaker button.
-- Listening: the Midnight Passages voices read the book aloud, the sentence is highlighted, pages turn by themselves (`src/listen.js`). `.txt` stories open too.
-- Ambience: two included scenes in `ambience/` (default Cozy Country Cottage), optional own folder.
+- Listening: the Midnight Passages voices read the book aloud, the sentence is highlighted, pages turn by themselves (`src/listen.js`), and a small orb in the corner moves with the voice (`src/orb.js`). `.txt` stories open too.
+- Ambience: two included videos in `ambience/` (default Cozy Country Cottage) and the Flowing Gradient from Midnight Passages, optional own folder. Each scene keeps its own dimming.
 
 ## In progress
 - Waiting on the owner's feedback on the fifth round (curved plate corners, grid covers open on hover, bare home samples restored).
@@ -30,6 +30,7 @@ v1.4 on the branch `chronicles-listen`, waiting for the owner to try it; v1.3 is
 - Ideas: bookmarks/highlights, custom cover images, reading stats, compact phone preview.
 
 ## Session log
+- 2026-12-23: Owner tried listening and asked for four things: the Midnight Passages gradient as a scene; a small orb that moves with the voice; the brown noise in its true light brown (the dimming and blur had muted it, so it and the gradient start with none, and the bars soften the scene behind them instead); and the top voices marked with what they are good at. All 28 voices stay: each is a small separate file fetched on first use.
 - 2026-12-23: Listening added from Midnight Passages (its waveform screen and audio-file import were left out, as agreed). The owner wants the same voices and engines it had; the graphics chip is the default where there is one, because the processor can't keep up. `.txt` stories.
 - 2026-12-22: Demo library and Home button; demo-only Home for browsers without folder access; phone layout of the drop zone fixed; spine titles wrap or shrink and author names shorten instead of being cut off; screenshots refreshed.
 - 2026-12-10: Round 5: home sample books back to bare and overlapping (bare papers skip the title pool, art size "b"); scooped plate corners (corner-shape) on front and back covers; grid hover now swings the cover open over a page block instead of lifting.

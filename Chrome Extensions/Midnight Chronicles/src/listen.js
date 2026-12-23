@@ -11,6 +11,7 @@ import { ENGINES, hasGpu, isDownloaded, setTtsEvents, sleep, speak, wake } from 
 import { clearClips, clipBytes, getClip, putClip, toWav, trimSilence } from "./clips.js"
 import { DEFAULT_VOICE, VOICES } from "./voices.js"
 import { progressOf, saveProgress } from "./library.js"
+import { createOrb } from "./orb.js"
 import { settings, save } from "./settings.js"
 import { $, closeVoicePanel, icon, toast } from "./ui.js"
 
@@ -24,7 +25,7 @@ const N = {
   playing: false,
   list: [],
   at: 0, // passage being read
-  clips: new Map(), // passage index → { url, dur }; url is "" for a passage the voice couldn't say
+  clips: new Map(), // passage index → { url, dur, blob }; url is "" for a passage the voice couldn't say
   run: 0, // changes when the voice or the book does, which ends the old run's making loop
   turn: 0, // changes with every jump, so an older one still waiting gives up
   page: -1, // the page the voice is on
@@ -96,7 +97,7 @@ async function makeAhead(run) {
       }
     }
     if (run !== N.run) return
-    N.clips.set(i, { url: clip.blob ? URL.createObjectURL(clip.blob) : "", dur: clip.dur })
+    N.clips.set(i, { url: clip.blob ? URL.createObjectURL(clip.blob) : "", dur: clip.dur, blob: clip.blob })
     arrived?.()
     preload()
   }
@@ -409,6 +410,12 @@ function mediaKeys() {
 
 let downloaded = 0
 
+const orb = createOrb($("voiceOrb"), () => {
+  const waiting = !isLoaded()
+  return { on: N.on, playing: N.playing, waiting, blob: waiting ? null : N.clips.get(N.at)?.blob, time: now.currentTime }
+})
+export const orbVoice = orb.voice
+
 function setStatus(status) {
   if (N.status === status) return
   N.status = status
@@ -434,6 +441,7 @@ function showControls() {
   $("lFind").hidden = !N.on || N.along
   const text = statusText()
   if ($("lStatus").textContent !== text) $("lStatus").textContent = text
+  orb.update()
   if (N.on && "mediaSession" in navigator) navigator.mediaSession.playbackState = N.playing ? "playing" : "paused"
 }
 
@@ -495,12 +503,15 @@ export function toggleVoicePanel(force) {
 
 export function initListening() {
   const groups = new Map()
-  for (const v of VOICES) groups.set(`${v[2]} ${v[3]}`, [...(groups.get(`${v[2]} ${v[3]}`) || []), v])
+  for (const v of VOICES) {
+    const label = v[4] ? "Top Voices" : `${v[2]} ${v[3]}`
+    groups.set(label, [...(groups.get(label) || []), v])
+  }
   $("voiceName").append(
     ...[...groups].map(([label, voices]) => {
       const group = document.createElement("optgroup")
       group.label = label
-      group.append(...voices.map(([id, name]) => new Option(name, id)))
+      group.append(...voices.map(([id, name, , , emoji, goodAt]) => new Option(emoji ? `${emoji} ${name} · ${goodAt}` : name, id)))
       return group
     }),
   )

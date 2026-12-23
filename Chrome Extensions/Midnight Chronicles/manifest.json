@@ -3,7 +3,7 @@
   "name": "Midnight Chronicles",
   "short_name": "Midnight",
   "description": "Turn a folder of stories into a designed bookcase, then read them page by page over ambient video, or listen to them.",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "minimum_chrome_version": "122",
   "offline_enabled": true,
   "host_permissions": [

@@ -24,20 +24,20 @@ A Chrome extension that turns a folder of stories into a shelf of designed books
 - **Two views:** a 2D grid, or a 3D bookcase. In the bookcase, hovering a book slides it out and turns it all the way round to face you (the books beside it step aside); move off the shelf and it slides back, and the panel beside the shelves shows it large. Click to start reading. In the grid, hovering a book swings its cover open a little, showing the first page. Drag the large book in the bookcase panel to spin it.
 - **Sort and search:** by name, last read or word count, ascending or descending. Search matches titles, authors and descriptions.
 - **Reader:** the first page is the front cover and the last is the back cover, which carries the story's description. A new book waits shut on its cover until you turn it; a started one opens where you left off. Inside are the inside cover, which shows the author's picture, and the title page; paragraphs are spaced, not indented; the story ends on a "The End" endpaper. Chapters open on a fresh page with their tagline. Pages bend as they turn: the free edge lifts first and trails as the page floats down, the paper darkens as it turns away, and it casts a soft shadow on the page below (covers turn flat, like boards). Narrow windows show one page at a time.
-- **Listening:** press **L** or the headphones button and a natural voice reads the book from the page you are on. The sentence being read is highlighted and the pages turn by themselves; click any sentence to listen from there. If you turn away, the voice carries on and a button takes you back to it. There are 28 American and British voices, six speeds, and the ambience softens while the voice reads.
+- **Listening:** press **L** or the headphones button and a natural voice reads the book from the page you are on. The sentence being read is highlighted and the pages turn by themselves; click any sentence to listen from there. If you turn away, the voice carries on and a button takes you back to it. A small glowing orb in the corner moves with the voice. There are 28 American and British voices, with the three best listed first and what each is good at, six speeds, and the ambience softens while the voice reads.
   - The voice (Kokoro) runs on your own computer, so your stories never leave it. It is downloaded once, after you press Download And Listen: 326 MB to run on the graphics chip, or 92 MB to run on the processor, which is slower and may stop to catch up.
   - Audio that has been made is saved (up to 1 GB, oldest removed first), so listening again starts sooner. The voice settings show how much there is and can clear it.
 - **Turning pages:** arrow keys, clicking a page, the mouse wheel (sideways too), or grabbing a page and dragging it over. Let go early and it falls back. In the library a sideways wheel scrolls up and down.
 - **Always-dark library** with a soft ripple on every button. **Light or dark pages**, adjustable text size, a contents list, a thin progress line with chapter marks, and fullscreen. Your place is saved as you read and restored when you come back, even after resizing.
 - **Book sounds:** soft page-turn, open, close and slide sounds (press **S** or the speaker button to turn them off).
-- **Ambience:** two scenes are included (Cozy Country Cottage and Smoothed Brown Noise) and play with their sound behind the book. You can also add your own folder of videos, switch scenes, and set volume, mute and background dim.
+- **Ambience:** three scenes are included. Cozy Country Cottage and Smoothed Brown Noise play with their sound behind the book, and Flowing Gradient is a silent drift from violet to orange. You can also add your own folder of videos, switch scenes, and set volume and mute. Each scene remembers its own dimming.
 
 | Library | Reading |
 | --- | --- |
 | ![Bookcase view](docs/screenshots/shelf.png) | ![Front cover](docs/screenshots/reader-cover.png) |
 | ![Grid view](docs/screenshots/grid.png) | ![Inside cover and title page](docs/screenshots/reader-open.png) |
 | ![Dragging a page](docs/screenshots/reader-drag.png) | ![Two-page spread](docs/screenshots/reader-light.png) |
-| ![Dark pages](docs/screenshots/reader-dark.png) | ![Listening, with the sentence being read highlighted](docs/screenshots/reader-listen.png) |
+| ![Dark pages](docs/screenshots/reader-dark.png) | ![Listening, with the sentence being read highlighted and the voice orb in the corner](docs/screenshots/reader-listen.png) |
 
 ## Install
 1. Open `chrome://extensions` and turn on **Developer mode**.

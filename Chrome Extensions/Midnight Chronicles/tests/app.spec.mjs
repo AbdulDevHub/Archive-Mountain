@@ -359,6 +359,15 @@ test("ambience plays a video from the chosen folder behind the book", async ({ p
   await page.keyboard.press("m")
   expect(await page.evaluate(() => document.getElementById("ambVideo").muted)).toBe(true)
   await page.keyboard.press("m")
+  // A video that has gone from the folder leaves the scene as it was.
+  await page.selectOption("#ambSelect", "builtin:gradient")
+  await page.evaluate(() => (window.mc.ambience.ambienceState.files[0] = { name: "Cozy Cottage.webm", getFile: () => Promise.reject(new Error("gone")) }))
+  await page.selectOption("#ambSelect", "file:Cozy Cottage.webm")
+  await expect(page.locator("#ambNote")).toContainText("no longer in the folder")
+  await expect(page.locator("#ambSelect")).toHaveValue("builtin:gradient")
+  await expect(page.locator("#ambGradient")).toBeVisible()
+  await page.selectOption("#ambSelect", "builtin:cozy-cottage")
+  await page.locator("#ambSelect").blur()
   await page.keyboard.press("Escape") // closes the panel first
   await expect(page.locator("#ambPanel")).toBeHidden()
   await page.keyboard.press("Escape")
@@ -433,7 +442,30 @@ test("the reader plays the included ambience scene with no folder picked", async
   await expect(page.locator("#ambSelect")).toHaveValue("builtin:cozy-cottage")
   await page.selectOption("#ambSelect", "builtin:brown-noise")
   await expect.poll(() => page.evaluate(() => document.getElementById("ambVideo").getAttribute("src") || "")).toContain("ambience/brown-noise.webm")
+
+  // The brown noise and the gradient show their true colours; each scene keeps its own dimming.
+  const dim = () => page.evaluate(() => getComputedStyle(document.getElementById("reader")).getPropertyValue("--dim"))
+  expect(await dim()).toBe("0")
+  await page.locator("#ambDimRange").fill("0.5")
+  await page.selectOption("#ambSelect", "builtin:gradient")
+  await expect(page.locator("#ambGradient")).toBeVisible()
+  expect(await dim()).toBe("0")
+  expect(await page.evaluate(() => document.getElementById("ambVideo").getAttribute("src"))).toBe(null)
+  await page.selectOption("#ambSelect", "builtin:cozy-cottage")
+  await expect(page.locator("#ambGradient")).toBeHidden()
+  expect(await dim()).toBe("0.35")
+  await page.selectOption("#ambSelect", "builtin:brown-noise")
+  expect(await dim()).toBe("0.5")
+
+  // The gradient is remembered like any other scene.
+  await page.selectOption("#ambSelect", "builtin:gradient")
+  await page.click("#rBack")
+  await expect(page.locator("#reader")).toBeHidden()
+  await page.click("#pvRead")
+  await expect(page.locator("#ambGradient")).toBeVisible()
+  await page.evaluate(() => window.mc.ambience.togglePanel(true))
   await page.selectOption("#ambSelect", "none")
+  await expect(page.locator("#ambGradient")).toBeHidden()
   await expect.poll(() => page.evaluate(() => document.getElementById("ambVideo").getAttribute("src"))).toBe(null)
 })
 

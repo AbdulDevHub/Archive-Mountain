@@ -1,9 +1,11 @@
-// The voices built into kokoro-js 1.2.1: [id, name, accent, gender], best first in each group.
+// The voices built into kokoro-js 1.2.1: [id, name, accent, gender, emoji, what it is good at], best first in
+// each group. The ones with an emoji are its author's top-rated voices and are listed first, on their own.
+// Each voice is a separate small file fetched when it is first used, so a long list costs nothing.
 export const DEFAULT_VOICE = "af_bella"
 export const VOICES = [
-  ["af_heart", "Heart", "American", "Female"],
-  ["af_bella", "Bella", "American", "Female"],
-  ["af_nicole", "Nicole", "American", "Female"],
+  ["af_heart", "Heart", "American", "Female", "❤️", "Best Overall"],
+  ["af_bella", "Bella", "American", "Female", "🔥", "Lively Storyteller"],
+  ["af_nicole", "Nicole", "American", "Female", "🎧", "Soft Whisper"],
   ["af_aoede", "Aoede", "American", "Female"],
   ["af_kore", "Kore", "American", "Female"],
   ["af_sarah", "Sarah", "American", "Female"],

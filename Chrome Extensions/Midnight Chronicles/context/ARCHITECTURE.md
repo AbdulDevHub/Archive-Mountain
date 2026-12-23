@@ -16,11 +16,12 @@ storage key changes.
 | `libraryView.js` | Sorting (name / last read / word count, asc-desc), search, 2D grid, bookcase (JS-packed shelves with room kept for one pulled-out cover, hover selects after 70 ms, the selected spine pulls out with its cover face and the books to its right slide over by `--push`), home screen (scene video play/pause, three bare sample covers), pinned 3D preview with drag-to-rotate, bookcase keyboard nav. |
 | `reader.js` | Book build, layout sizes, hidden-flow measuring, page slices, page-flip (WAAPI on the leaf; `manual` mode drives `currentTime` from the pointer for drag-to-turn), front/back cover states (`closedAt`, `closedMotion`: the shut book slides to centre, the boards fade), cover-opening animation, progress line with chapter ticks, progress saving, contents, reader keys. |
 | `listen.js` | Listening: makes passages ahead (10 min), plays them on two alternating `<audio>` elements, keeps the book on the voice's page (`along` is false while the reader looks elsewhere), highlights, controls and voice panel, media keys. Hooks into the reader through `reader.setVoice(voiceHooks)`. |
+| `orb.js` | The voice orb: a WebGL2 shader on a small canvas, driven by the loudness of three bands measured from the passage's WAV and looked up by playing time. Draws only while listening. |
 | `speech.js` | Splits blocks into passages `{ block, start, end, text, pause }`; `readText` / `rangeIn` turn those positions back into DOM ranges. |
 | `tts.js` | Starts the voice worker, download state, `speak(text, voice)`; `config` lets tests swap the worker. The worker is stopped 2 min after listening ends to free about 1 GB. |
 | `clips.js` | Saved audio in its own database, silence trimming, WAV encoding. |
 | `plainText.js` | `.txt` stories → metadata + markdown; reads UTF-16 files. |
-| `ambience.js` | Scenes: built-in (`builtin:<id>`, files in `ambience/`), the user's folder (`file:<name>`, only if permission is already granted) or `none`; play/pause, volume/mute/dim, per-scene resume time. |
+| `ambience.js` | Scenes: built-in (`builtin:<id>`, files in `ambience/`, or the CSS gradient `#ambGradient`), the user's folder (`file:<name>`, only if permission is already granted) or `none`; play/pause, volume/mute/dim, per-scene resume time and dimming (`settings.dims`, else the scene's own `dim`, else `settings.dim`). |
 | `db.js`, `settings.js`, `ui.js` | IndexedDB wrapper, localStorage settings, DOM helpers. |
 
 ## Reader data flow
@@ -38,7 +39,7 @@ storage key changes.
 4. The reader calls `voice.rendered()` after every page change and `voice.relaid()` after a new layout.
 
 ## Storage
-- `localStorage["mc.settings"]`: view, sort, page theme, font size, ambience choice/volume/dim/times.
+- `localStorage["mc.settings"]`: view, sort, page theme, font size, ambience choice/volume/dim/dims/times.
 - IndexedDB `midnight-chronicles-audio`: `clips` (`{key, blob, dur, size, at}`, key = voice, `SPEECH_VERSION`, pause and a hash of the text; capped at 1 GB). Separate from the library's database so no version upgrade can block on another tab.
 - Cache `transformers-cache`: the voice model.
 - IndexedDB `midnight-chronicles` (v2): `kv` (`libraryRoot`, `ambienceRoot` handles), `progress` (`{id, block, frac, pct, lastRead, finished, listen: {block, start}}` by file name), `meta` (parsed metadata cache), `covers` (marbled JPEG Blobs keyed `version|seed|pattern|size|quality`).
