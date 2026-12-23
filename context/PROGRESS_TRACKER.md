@@ -18,7 +18,6 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 
 ## Next steps
 - **Dev Mountain**: the owner is thinking of moving the tooling experiments there as guides, and wants an Angular guide.
-- **UNO**: the owner wants to come back to it and take the design to the next level.
 - **Midnight Passages**: merge its best parts into Midnight Chronicles (noted in that extension's tracker).
 - **Later, the owner's idea**: once the effects are sorted, use the favourites (Fluid Flame first) as design references for the AI on future websites.
 - **Pay Card**: its look may be reused for a checkout page in another project.
@@ -32,6 +31,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-22 (UNO by the fire)**: Rebuilt from scratch around a low-poly 3D campfire; the owner chose this look. The colour in play sweeps from the fire over the ground, mountains and sky. New: up to three computer players, calling and catching UNO, card movement, sounds, keyboard play and a version without 3D. The old single-file React game is in git history.
 - **2026-12-22 (Chess Whisperer papers)**: Added the final report (built from its LaTeX source) and the proposal. The team's names stay, as in the project's README; email addresses were removed.
 - **2026-12-22 (Many Hands)**: New page where 1 to 8 Web Workers paint a ray-marched mountain lake, with a slow replay of the real timings and a speed-up chart. Written from scratch, in App Valley.
 - **2026-12-22 (Essays And Coursework)**: Added 28 more of the owner's papers, most of them in a new `essays` layer that shows five across, and the first Python programs (`University/CS Labs/CCT111 - Python/`). Private details were removed from every copy.
