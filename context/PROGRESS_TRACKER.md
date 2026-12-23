@@ -7,7 +7,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 ## Current state
 - One repo for everything: Web Mountain, University Mountain, Automation Mountain, Mobile Mountain, Case-Cobra and Modern-AliExpress were merged into Archive Mountain with full history (every commit keeps its author and date; 33 duplicate commits from an earlier Archive→Web move were dropped so nothing counts twice on the contribution graph).
 - Folders are grouped by type (see `README.md`). The gallery (`Gallery/`) is the front page at https://archive-mountain.netlify.app and shows 28 approved projects in four valleys: Tools, Design, Apps, Games. A cave door leads to Inside The Mountain (`/inside/`): 41 projects and labs that can't be deployed, plus 44 papers and slide decks in two layers (Papers And Slides, Essays And Coursework).
-- Combined sites: the Effects Playground (`Effects/Playground/`, 26 effects) and the Apple Homepage (`Designs/Apple Homepage/`, Mac + iPhone pages, the iPhone page ported from WebGi to React Three Fiber).
+- Combined sites: the Effects Playground (`Effects/Playground/`, 27 effects) and the Apple Homepage (`Designs/Apple Homepage/`, Mac + iPhone pages, the iPhone page ported from WebGi to React Three Fiber).
 - Deploy: `build.sh` builds everything, then `Gallery/tools/assemble-site.mjs` copies only gallery projects into `_site/` (Netlify's publish dir).
 - Xianxia Ascension (`Websites/Xianxia Ascension/`, a 3D Xianxia touch-typing trainer, React Three Fiber + pnpm) joined via `git subtree add` with its full history; built by `build.sh` as `/projects/xianxia-ascension/` and shown in the Games valley. Its own rules live in its `AGENTS.md`.
 
@@ -30,6 +30,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-23 (Snow Drift)**: New effect in the Playground: snow piles up on a card, and dragging across the drift rolls a snowball that grows and can be dropped over the side. One script with no libraries (`Effects/Snow Drift/snow-pile.js`). Its colours and type are written up as Snowfall in `Designs/Inspiration/`.
 - **2026-12-23 (Chess Whisperer on the hill)**: The game now stands on a mountain hillside. Every piece type has its own battle, checkmate has a scene, sounds are made in code, and the model pencils its ideas on a score sheet before they rise as ghosts. It grew from a sketch the owner liked.
 - **2026-12-22 (Chess Whisperer on the lake)**: The demo is now a 3D porcelain board on a misty lake (on branch `chess-3d`, not published: the owner then chose the Summit look instead). The model's three likeliest moves appear as ghost pieces, taken pieces dissolve into mist, landings ripple the water, and the violet dawn brightens as the game goes on. The flat board stays as the fallback.
 - **2026-12-22 (UNO by the fire)**: Rebuilt from scratch around a low-poly 3D campfire; the owner chose this look. The colour in play sweeps from the fire over the ground, mountains and sky. New: up to three computer players, calling and catching UNO, card movement, sounds, keyboard play and a version without 3D. The old single-file React game is in git history.

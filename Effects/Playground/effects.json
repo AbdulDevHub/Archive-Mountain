@@ -116,6 +116,18 @@
     "folder": "Effects/3D Image Transition"
   },
   {
+    "name": "Snow Drift",
+    "slug": "snow-drift",
+    "group": "WebGL & Canvas",
+    "description": "Snow piles up on a card; drag across the drift to roll a snowball and drop it over the side",
+    "tags": [
+      "Canvas",
+      "JavaScript",
+      "Pointer Events"
+    ],
+    "folder": "Effects/Snow Drift"
+  },
+  {
     "name": "Loading Animation 2",
     "slug": "loading-animation-2",
     "group": "Loaders",
