@@ -26,11 +26,12 @@ When old log entries stop being useful, fold them into "Earlier history" instead
   - Two `University/` folder names have typos (`Course Assests`, `CS Documentaion`); `.gitignore` depends on the first one.
   - Goals from the owner's task list: every remaining project cleaned and polished, repo and site SEO, and the 3D island perfected.
 - Owner: ask GitHub Support to purge the old unreachable commits (history rewritten 2026-12-21), and back up the gitignored files: `University/Course Assests/` and the private parts of `AI/Chess Whisperer/`.
-- Chess Whisperer: build the 3D play-against-the-model showcase the owner planned, reusing `demo/model/` and the move-picking code in `demo/app.js`.
+- Chess Whisperer: replace the lake with the Summit look, with battles, sound and maybe a paper. Read `context/CHESS_SUMMIT_PLAN.md` first. Work is on the local branch `chess-3d`; the lake version was never published.
 - CareerFlow (full app): deploy on Vercel once the owner provides env vars (`DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth).
 - Optional: add `@types/three` to the Apple Homepage so `tsc -b` passes (the MacBook code had type errors before the merge).
 
 ## Session log
+- **2026-12-22 (Chess Whisperer on the lake)**: The demo is now a 3D porcelain board on a misty lake (on branch `chess-3d`, not published: the owner then chose the Summit look instead). The model's three likeliest moves appear as ghost pieces, taken pieces dissolve into mist, landings ripple the water, and the violet dawn brightens as the game goes on. The flat board stays as the fallback.
 - **2026-12-22 (UNO by the fire)**: Rebuilt from scratch around a low-poly 3D campfire; the owner chose this look. The colour in play sweeps from the fire over the ground, mountains and sky. New: up to three computer players, calling and catching UNO, card movement, sounds, keyboard play and a version without 3D. The old single-file React game is in git history.
 - **2026-12-22 (Chess Whisperer papers)**: Added the final report (built from its LaTeX source) and the proposal. The team's names stay, as in the project's README; email addresses were removed.
 - **2026-12-22 (Many Hands)**: New page where 1 to 8 Web Workers paint a ray-marched mountain lake, with a slow replay of the real timings and a speed-up chart. Written from scratch, in App Valley.

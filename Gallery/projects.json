@@ -246,10 +246,11 @@
   {
     "name": "Chess Whisperer",
     "category": "games",
-    "description": "Play chess against a small neural network that guesses what a strong human would do, and tries to guess you too",
+    "description": "Play a neural network on a misty 3D lake, and watch the moves it imagines before it picks one",
     "tags": [
       "PyTorch",
       "ONNX",
+      "Three.js",
       "JavaScript"
     ],
     "href": "AI/Chess Whisperer/demo/index.html",
