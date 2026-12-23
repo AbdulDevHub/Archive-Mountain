@@ -115,6 +115,47 @@ Based on a template by Sanidhya Kumar Verma (MIT, see the licence file beside th
 **Borrow:** the line that draws itself, and rules that tick off live.
 **Polish it further:** put the strength bar inside the field's own line so there is one element instead of three, show only the rules still missing, make the eye a real button (it only worked on hover), and use calmer colours than pure red and green.
 
+## Apple Homepage
+
+![Apple Homepage](./Apple%20Homepage.webp)
+
+**The idea:** the product is the page. A 3D phone or laptop stays on screen while you scroll, and the camera moves around it instead of the page changing.
+
+- **Colour:** pure black, white headings, grey body text `#86868b` with only the key phrase in white, one blue `#0071e3` for the button. Black hides the edges of the 3D canvas, so the product seems to float in the page.
+- **Type:** SF Pro, semibold, one short sentence per section at 60 to 72px. Small grey text sits directly under it.
+- **Camera shots:** three saved positions (front, underside, screen), each with a camera point and a point to look at. Scrolling blends from one to the next with a 2 second catch-up, so it feels weighty. Phones have their own set of shots.
+- **Light band:** the sound section turns near-white `#fbfbfd` behind the same phone. One change of background wakes up a dark page.
+- **Try me:** a button flies the camera to a close-up and then lets you turn the phone yourself. An "Exit" button flies back.
+- **Colour and size switcher:** two grey pills under the laptop. The model changes at once.
+- **Feature sync:** the laptop turns one full circle while a different video plays on its screen for each of five features.
+- **Logo mask:** a video fills the screen, then shrinks into the shape of the logo before the text arrives.
+- **Drifting pictures:** seven screenshots start in a pile and slide apart as you pass.
+
+**Borrow:** saved camera shots tied to scrolling, handing the object to the visitor, grey text with one white phrase, a single light band.
+**Avoid:** heavy models with no loading picture, several pinned sections in a row (it feels stuck), gradient text, swatches that are not real buttons (a keyboard can't reach them).
+
+The Mac page follows a JavaScript Mastery tutorial.
+
+## GSAP Drinks
+
+![GSAP Drinks](./GSAP%20Drinks.webp)
+
+**The idea:** scrolling pours the drink. The glass is a video that only moves when you do.
+
+- **Colour:** black with a fine film grain over it, soft gold `#e7d393` for drink names, white for the rest. The leaves and the drinks bring the only strong colour.
+- **Type:** Modern Negra, a curvy display face, with one word at 20% of the screen width. Mona Sans for everything small. The size jump does all the work.
+- **Scroll video:** the hero video is pinned and its time follows the scroll position, forwards and back. It needs a video with a keyframe on every frame, or it stutters.
+- **Leaves:** cut-out leaves hang over the left and right edges and drift in opposite directions, which gives depth with two pictures.
+- **Mask reveal:** a photo starts inside a small glass-shaped cut-out and grows until it fills the screen, while the lists around it fade.
+- **Entrances:** headline letters rise from below, 0.06s apart, with a sharp slow-down at the end (`expo.out`).
+- **Menu:** one drink at a time, large, with the names of the previous and next drinks beside the arrows, so you know where each arrow goes.
+- **Picture grid:** two rows of different widths (3-6-3, then 8-4) with the same grain on top, so mixed photos look like one set.
+
+**Borrow:** a video driven by scrolling, cut-outs hanging over the edges, the growing mask, arrows that name what comes next.
+**Avoid:** entrances of 1.8s, made-up ratings and customer numbers, decorative fonts for small text, and demo fonts (Modern Negra here was the unlicensed demo).
+
+Follows a JavaScript Mastery tutorial.
+
 ## Snowfall
 
 ![Snow Drift](../../Effects/Snow%20Drift/Screenshot.png)
