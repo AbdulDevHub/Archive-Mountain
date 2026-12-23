@@ -209,11 +209,11 @@
   {
     "name": "Many Hands",
     "category": "apps",
-    "description": "Paint a mountain lake with 1 to 8 processor cores, then replay it slowly to see who worked and who waited",
+    "description": "Paint a mountain lake with 1 to 8 processor cores, replay who waited, then try seven live experiments in parallel computing",
     "tags": [
       "JavaScript",
       "Web Workers",
-      "Canvas"
+      "WebGPU"
     ],
     "href": "University/Many Hands/index.html",
     "image": "University/Many Hands/Screenshot.png"

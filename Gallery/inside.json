@@ -250,12 +250,52 @@
         "pages": 6
       },
       {
+        "name": "Frontline Hackers",
+        "description": "How a 2001 documentary pictures hackers",
+        "tags": ["CCT212"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Frontline Hackers.pdf",
+        "pages": 6
+      },
+      {
+        "name": "Exploring Hacker Culture",
+        "description": "Notes on open source and the people behind it",
+        "tags": ["CCT212"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Exploring Hacker Culture.pdf",
+        "pages": 6
+      },
+      {
+        "name": "WikiLeaks And Hacker Culture",
+        "description": "The history and ideas of WikiLeaks, by a team of four",
+        "tags": ["CCT212"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/WikiLeaks And Hacker Culture.pdf",
+        "pages": 9
+      },
+      {
         "name": "Algorithms And Race",
         "description": "A literature review on bias and activism",
         "tags": ["CCT320"],
         "folder": "University/Papers And Slides",
         "file": "University/Papers And Slides/Algorithms And Race.pdf",
         "pages": 8
+      },
+      {
+        "name": "Mind's Web",
+        "description": "A Black Mirror style story about ads that read minds",
+        "tags": ["CCT320"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Mind's Web.pdf",
+        "pages": 8
+      },
+      {
+        "name": "AI Art Podcast Proposal",
+        "description": "Plan for a podcast on AI art, by a team of four",
+        "tags": ["CCT320"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/AI Art Podcast Proposal.pdf",
+        "pages": 10
       },
       {
         "name": "Student Portal Proposal",
@@ -282,6 +322,14 @@
         "pages": 6
       },
       {
+        "name": "Photo Tool Pitch",
+        "description": "A short pitch for a Windows photo tool, and a portal note",
+        "tags": ["CCT286"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Photo Tool Pitch.pdf",
+        "pages": 3
+      },
+      {
         "name": "UTM Merch Store Study",
         "description": "The first stage of the bookstore redesign",
         "tags": ["CCT477"],
@@ -290,12 +338,53 @@
         "pages": 13
       },
       {
+        "name": "Health Check-In App",
+        "description": "Ten screens for checking in at a hospital, and a usability score",
+        "tags": ["CCT478"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Health Check-In App.pdf",
+        "pages": 3,
+        "wide": true
+      },
+      {
+        "name": "Choosing Research Methods",
+        "description": "Which study methods suit which design questions",
+        "tags": ["CCT478"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Choosing Research Methods.pdf",
+        "pages": 4
+      },
+      {
+        "name": "Interaction Studio Labs",
+        "description": "Eight labs on usability, workload, stress and analytics",
+        "tags": ["CCT478"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Interaction Studio Labs.pdf",
+        "pages": 18
+      },
+      {
         "name": "ADLV Website Problems",
         "description": "A close look at a clothing site, by a team of four",
         "tags": ["CCT380"],
         "folder": "University/Papers And Slides",
         "file": "University/Papers And Slides/ADLV Website Problems.pdf",
         "pages": 17
+      },
+      {
+        "name": "ADLV Card Sorting And Site Maps",
+        "description": "How shoppers group clothes, and a clearer menu, by a team of four",
+        "tags": ["CCT380"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/ADLV Card Sorting And Site Maps.pdf",
+        "pages": 8
+      },
+      {
+        "name": "ADLV Prototype Testing",
+        "description": "Thirteen people test the new menu, by a team of four",
+        "tags": ["CCT380"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/ADLV Prototype Testing.pdf",
+        "pages": 13
       },
       {
         "name": "Worldbuilding In The Matrix",
@@ -322,11 +411,27 @@
         "pages": 5
       },
       {
+        "name": "Sunken Secrets Progress Notes",
+        "description": "Looking back halfway through building the underwater game",
+        "tags": ["CCT285"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Sunken Secrets Progress Notes.pdf",
+        "pages": 3
+      },
+      {
         "name": "The Interview Game Analysis",
         "description": "The design choices behind the game, by a team of four",
         "tags": ["CCT270"],
         "folder": "University/Papers And Slides",
         "file": "University/Papers And Slides/The Interview Game Analysis.pdf",
+        "pages": 9
+      },
+      {
+        "name": "Game Talk Responses",
+        "description": "Five short answers on game design, dark patterns and VR",
+        "tags": ["CCT270"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Game Talk Responses.pdf",
         "pages": 9
       },
       {
@@ -336,6 +441,14 @@
         "folder": "University/Papers And Slides",
         "file": "University/Papers And Slides/Corporate Control And Algorithmic Power.pdf",
         "pages": 9
+      },
+      {
+        "name": "Exploiting Algorithms Proposal",
+        "description": "The plan behind the essay on algorithms and profit",
+        "tags": ["CCT109"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Exploiting Algorithms Proposal.pdf",
+        "pages": 2
       },
       {
         "name": "How Algorithms Harm Users",
@@ -394,6 +507,14 @@
         "pages": 19
       },
       {
+        "name": "First-Year Writing Exercises",
+        "description": "Five class tasks on voice, sources and outlines",
+        "tags": ["ISP100"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/First-Year Writing Exercises.pdf",
+        "pages": 12
+      },
+      {
         "name": "First Python Labs",
         "description": "Nine lab write-ups from my first Python course",
         "tags": ["CCT111"],
@@ -408,6 +529,62 @@
         "folder": "University/Papers And Slides",
         "file": "University/Papers And Slides/To-Do App Proposal.pdf",
         "pages": 1
+      },
+      {
+        "name": "Boggle Design Document",
+        "description": "User stories and design patterns for Boggle, by a team of four",
+        "tags": ["CSC207"],
+        "folder": "University/Boggle Game",
+        "file": "University/Papers And Slides/Boggle Design Document.pdf",
+        "pages": 7
+      },
+      {
+        "name": "Memory Speed And Profiling",
+        "description": "Measuring caches, memory and where threads lose time",
+        "tags": ["CSC367"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Memory Speed And Profiling.pdf",
+        "pages": 8
+      },
+      {
+        "name": "Parallel Image Filtering",
+        "description": "Four ways to split an image between threads",
+        "tags": ["CSC367"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Parallel Image Filtering.pdf",
+        "pages": 8
+      },
+      {
+        "name": "Parallel Database Joins",
+        "description": "Joining millions of rows with OpenMP and MPI",
+        "tags": ["CSC367"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Parallel Database Joins.pdf",
+        "pages": 7
+      },
+      {
+        "name": "Image Filtering On The GPU",
+        "description": "Five CUDA versions of one filter, compared",
+        "tags": ["CSC367"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/Image Filtering On The GPU.pdf",
+        "pages": 7
+      },
+      {
+        "name": "How Do You Add",
+        "description": "Counting sums with dynamic programming, by a team of three",
+        "tags": ["CSC373"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/How Do You Add.pdf",
+        "pages": 7
+      },
+      {
+        "name": "AI Written Answers",
+        "description": "Search, game trees, crosswords and Bayesian networks",
+        "tags": ["CSC384"],
+        "folder": "University/Papers And Slides",
+        "file": "University/Papers And Slides/AI Written Answers.pdf",
+        "pages": 14
       }
     ]
   },
