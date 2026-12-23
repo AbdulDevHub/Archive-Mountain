@@ -1,12 +1,16 @@
-# QR Code Generator
+# QR Code Generator: Codes for Links, Text and Wi-Fi
 
-Simple app to generate and download a QR code that can be used to share a link.
+Type a link, some text or your Wi-Fi details and the code draws itself as you type. Pick one of six colours (the whole page follows it) and one of three shapes, then save it as a picture or an SVG, or copy it. Nothing leaves your browser.
 
-[Live Demo](https://qrcodes.tech)
+**[Open The QR Code Generator](https://archive-mountain.netlify.app/Websites/QR%20Code%20Generator/)**
 
-<img src="img/screen.png">
+![QR Code Generator](./Screenshot.png)
 
-### MIT License
+Plain HTML, CSS and JavaScript with no build step: serve the folder and open `index.html`. `js/draw.js` turns the grid of squares into SVG, and `js/vendor/qrcode.js` is [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 by Kazuhiko Arase (MIT), which works out the grid.
+
+## Licence
+
+The first version was Brad Traversy's QR code tutorial, under the MIT licence:
 
 Copyright &copy; 2022 Brad Traversy
 
