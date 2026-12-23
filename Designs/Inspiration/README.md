@@ -1,6 +1,6 @@
 # Design Inspiration
 
-Design notes from projects that used to live in this repo. The projects are gone; this keeps what made them look good, so future designs can borrow the ideas. The full code is still in git history.
+Design notes from projects that used to live in this repo. The projects are gone; this keeps what made them look good, so future designs can borrow the ideas. The full code is still in git history. Snowfall, at the end, is a look kept for future designs, and its effect is still in the repo.
 
 ## Techno Explosion
 
@@ -114,3 +114,17 @@ Based on a template by Sanidhya Kumar Verma (MIT, see the licence file beside th
 
 **Borrow:** the line that draws itself, and rules that tick off live.
 **Polish it further:** put the strength bar inside the field's own line so there is one element instead of three, show only the rules still missing, make the eye a real button (it only worked on hover), and use calmer colours than pure red and green.
+
+## Snowfall
+
+![Snow Drift](../../Effects/Snow%20Drift/Screenshot.png)
+
+**The idea:** a quiet winter night. A warm near-black sky, soft snow settling on the main card, and one ember accent. The drift is something to play with: snow piles up and you can roll it into snowballs ([`Effects/Snow Drift`](../../Effects/Snow%20Drift/)).
+
+- **Colour:** night `#1A1A19`, raised `#242422`, card `#2E2E2C`, borders `#3B3B38`, snow `#F3F2ED` with shade `#D9D8D1`, text `#F5F4EF` and `#ADABA3`, one ember `#E07A55` (hover `#F0A283`). The neutrals lean warm so the snow feels soft.
+- **Type:** Fraunces 300 for headlines (tracking -0.02em, 40 to 64px) over Inter 400 and 500 for everything else.
+- **Shape:** card radius 18px, tiles 14px, round buttons, 1px borders. Depth comes from the step between night, raised and card, not from shadows.
+- **Motifs:** a snow drift over the top edge of the main card, one or two snowballs resting on it, a six-arm ember snowflake before the headline, sparse slow flakes.
+
+**Borrow:** the drift on the main card, and one warm accent on a cool scene.
+**Avoid:** more than two snowballs at rest, flakes dense enough to hide text, and ember on more than one or two things per screen.
