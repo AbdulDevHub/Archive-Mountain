@@ -7,13 +7,15 @@ ort.env.wasm.numThreads = 1;
 const PIECE_NAMES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 const $ = (id) => document.getElementById(id);
 
-let game = new Chess();
+const options = new URLSearchParams(location.search); // ?flat, ?speed=8 and ?fen=… are for tests
+let game = new Chess(options.get("fen") ?? undefined);
 let human = "w";
 let selected = null;
 let session, vocab;
 let expected = null; // the model's ranking of your possible moves, worked out while you think
 let hintOn = false;
 let drag = null;
+let view = null; // the 3D lake, when the browser can show it
 let reads = []; // for each of your moves: 0 = its first guess, 1–2 = its second or third, 3 = a surprise
 
 // ---------- Model ----------
@@ -60,8 +62,14 @@ async function modelMove() {
     return;
   }
   if (current !== game) return; // a new game started while the model was thinking
-  const played = game.move(ranked[0].move.san);
   showTopMoves("What It Considered", ranked.slice(0, 3));
+  if (view) {
+    // Let you see the moves it imagines before it plays one
+    await view.imagine(ranked.slice(0, 3));
+    await view?.wait(ranked[0].probability > 0.95 ? 450 : 1200);
+    if (current !== game) return;
+  }
+  const played = game.move(ranked[0].move.san);
   render();
   showMove(played);
   await guessHuman();
@@ -109,10 +117,14 @@ function statusText() {
   return game.inCheck() ? "Your move. You are in check." : "Your move.";
 }
 
+const READS = ["It guessed that", "Its second guess", "Its third guess", "You surprised it"];
+
 const pieceSvg = (color, type) => `<svg viewBox="0 0 40 40" aria-hidden="true"><use href="pieces.svg#${color}${type}"/></svg>`;
 
 function showHint() {
-  if (expected) showTopMoves("What It Would Play As You", expected.slice(0, 3));
+  if (!expected) return;
+  showTopMoves("What It Would Play As You", expected.slice(0, 3));
+  view?.imagine(expected.slice(0, 3), { mine: true });
 }
 
 function showRead() {
@@ -202,7 +214,21 @@ const rookPath = (move) => {
   if (move.isQueensideCastle()) return [`a${rank}`, `d${rank}`];
 };
 
+/** Once a 3D move has landed, tidies up, unless the game has gone on or started again since */
+function settle(landing) {
+  const current = game, { length } = game.history();
+  moving = landing.then(() => {
+    if (current !== game || length !== game.history().length) return;
+    view?.repair(game);
+    if (game.isCheckmate()) view?.finish(game.turn());
+  });
+}
+
 function showMove(move, carried) {
+  if (view) {
+    settle(view.play(move, { carried, ply: game.history().length }));
+    return;
+  }
   const rook = rookPath(move);
   if (rook) glide(...rook);
   if (carried) return; // you already dragged it there
@@ -241,7 +267,9 @@ function render() {
     button.ariaLabel = `${square}, ${name}${targets.includes(square) ? ", legal move" : ""}`;
   });
 
-  $("status").textContent = statusText();
+  const king = game.inCheck() && game.board().flat().find((p) => p?.type === "k" && p.color === game.turn()).square;
+  view?.mark({ last, selected, targets, check: king, occupied: (square) => Boolean(game.get(square)) });
+  if (session) $("status").textContent = statusText();
   $("undo").disabled = !session || game.turn() !== human || game.history().length < 2;
   $("hint").disabled = !session || game.isGameOver();
   showHistory();
@@ -272,10 +300,12 @@ function playHuman(from, to, promotion) {
   selected = null;
   render();
   showMove(played, carried);
+  if (reads.at(-1) !== null) view?.say(to, READS[reads.at(-1)], reads.at(-1) === 0);
   carried = false;
   if (!game.isGameOver()) modelMove();
 }
 
+let closePromotion = () => {};
 function askPromotion(from, to) {
   const box = $("promotion");
   const close = () => {
@@ -283,7 +313,9 @@ function askPromotion(from, to) {
     carried = false;
     selected = null;
     render();
+    view?.repair(game);
   };
+  closePromotion = close;
   box.replaceChildren(...["q", "r", "b", "n"].map((type) => {
     const button = document.createElement("button");
     button.innerHTML = pieceSvg(human, type);
@@ -352,6 +384,7 @@ function newGame(color) {
   reads = [];
   $("promotion").hidden = true;
   clearTopMoves();
+  view?.reset(game, human);
   render();
   if (human === "b") modelMove();
   else guessHuman();
@@ -363,7 +396,9 @@ function buildBoard() {
     button.tabIndex = i === 0 ? 0 : -1; // one Tab stop, then arrow keys move around the board
     button.onclick = () => clickSquare(squareAt(i));
     button.onpointerdown = (event) => startDrag(event, button, squareAt(i));
+    button.onblur = () => view?.focus(null);
     button.onfocus = () => {
+      if (button.matches(":focus-visible")) view?.focus(squareAt(i));
       for (const other of $("board").children) other.tabIndex = -1;
       button.tabIndex = 0;
     };
@@ -373,6 +408,7 @@ function buildBoard() {
       if ((!dx && !dy) || x < 0 || x > 7 || y < 0 || y > 7) return;
       event.preventDefault();
       $("board").children[y * 8 + x].focus();
+      view?.focus(squareAt(y * 8 + x));
     };
     $("board").append(button);
   }
@@ -388,7 +424,11 @@ $("undo").onclick = () => {
   selected = null;
   clearTopMoves();
   render();
-  for (const move of undone) {
+  if (view) {
+    view.clearGhosts();
+    const back = undone.map((move) => view.unplay(move, game.history().length));
+    settle(Promise.all(back));
+  } else for (const move of undone) {
     glide(move.to, move.from);
     const rook = rookPath(move);
     if (rook) glide(...rook.reverse());
@@ -398,8 +438,14 @@ $("undo").onclick = () => {
 $("hint").onclick = () => {
   hintOn = !hintOn;
   $("hint").setAttribute("aria-pressed", String(hintOn));
-  if (hintOn) showHint();
-  else clearTopMoves();
+  if (hintOn) {
+    if (game.turn() === human) showHint();
+  } else {
+    if (game.turn() === human) {
+      clearTopMoves();
+      view?.clearGhosts();
+    }
+  }
   render();
 };
 
@@ -421,12 +467,70 @@ async function loadModel() {
   return new Uint8Array(await new Blob(parts).arrayBuffer());
 }
 
+// ---------- 3D ----------
+
+const wide = matchMedia("(min-width: 801px)");
+const movable = (square) => Boolean(session) && game.turn() === human && !game.isGameOver() && $("promotion").hidden && game.get(square)?.color === human && game.moves({ square }).length > 0;
+
+/** Shows the 3D lake instead of the flat board. If the browser can't, the flat board simply stays. */
+async function startScene() {
+  if (options.has("flat")) return;
+  const probe = document.createElement("canvas").getContext("webgl2");
+  if (!probe) return;
+  probe.getExtension("WEBGL_lose_context")?.loseContext();
+  const canvas = $("scene");
+  try {
+    const { createScene } = await import("./scene.js");
+    canvas.hidden = false;
+    document.body.classList.add("lake");
+    view = createScene({
+      canvas,
+      tags: $("tags"),
+      speed: Number(options.get("speed")) || 1,
+      room: () => (wide.matches ? { width: innerWidth - 388, bottom: 26 } : { width: canvas.clientWidth, bottom: 40 }),
+      press: movable,
+      tap: (square, dragging) => {
+        if (!$("promotion").hidden) return closePromotion();
+        if (!dragging) return clickSquare(square);
+        selected = square;
+        render();
+      },
+      drop: (from, to) => {
+        selected = from;
+        carried = true;
+        const legal = from !== to && game.moves({ square: from, verbose: true }).some((m) => m.to === to);
+        if (legal) clickSquare(to);
+        else render();
+        if ($("promotion").hidden) carried = false;
+        return legal;
+      },
+    });
+    view.targets((square) => Boolean(selected) && game.moves({ square: selected, verbose: true }).some((m) => m.to === square));
+    view.reset(game, human);
+    if (session) render();
+    canvas.addEventListener("gone", leaveScene);
+    if (options.has("speed")) window.lake = view; // for tests
+  } catch (error) {
+    console.error(error);
+    leaveScene();
+  }
+}
+function leaveScene() {
+  view = null;
+  moving = Promise.resolve();
+  document.body.classList.remove("lake");
+  $("scene").hidden = true;
+  $("tags").replaceChildren();
+  render();
+}
+
 buildBoard();
 render();
 const buttons = [$("new-white"), $("new-black")];
 buttons.forEach((b) => (b.disabled = true));
 $("status").textContent = "Loading the model (23 MB)…";
 clearTopMoves();
+startScene(); // the model loads at the same time
 try {
   vocab = await (await fetch("model/vocab.json")).json();
   session = await ort.InferenceSession.create(await loadModel());

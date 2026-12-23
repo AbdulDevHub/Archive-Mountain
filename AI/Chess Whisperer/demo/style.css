@@ -1,3 +1,5 @@
+@font-face { font-family: "Marcellus"; src: url("fonts/marcellus.woff2") format("woff2"); font-display: swap; }
+
 :root {
   color-scheme: light dark;
   --bg: light-dark(oklch(0.975 0.006 245), oklch(0.2 0.015 245));
@@ -169,4 +171,61 @@ a { color: var(--accent); font-weight: 600; text-decoration: none; }
   .square[data-rank]::before, .square[data-file] > small { font-size: 0.5625rem; }
   .square[data-rank]::before { top: 2px; left: 2px; }
   .square[data-file] > small { right: 2px; bottom: 2px; }
+}
+
+/* ---------- The 3D lake ---------- */
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; }
+#tags { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#scene[hidden], body:not(.lake) #tags { display: none; }
+#tags span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: oklch(0.98 0.012 80);
+  color: oklch(0.27 0.05 230);
+  font-size: 1rem;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+/* A line down to the piece it belongs to, when labels had to be stacked */
+#tags span::after { content: ""; position: absolute; z-index: -1; top: 100%; left: 50%; width: 2px; height: var(--stem, 0); background: oklch(0.98 0.012 80); }
+@media (max-width: 800px), (max-height: 500px) { #tags span { padding: 0 6px; border-radius: 6px; font-size: 0.8125rem; } }
+#tags .note-tag { background: oklch(0.27 0.05 230); color: oklch(0.98 0.012 80); font-weight: 600; }
+
+.lake {
+  background: oklch(0.36 0.06 260);
+  --bg: light-dark(oklch(0.975 0.01 80), oklch(0.23 0.035 235));
+  --accent: light-dark(oklch(0.46 0.08 215), oklch(0.8 0.09 210));
+}
+.lake main { display: block; min-height: 0; padding: 0; }
+.lake h1 { font: 400 2rem/1.15 "Marcellus", serif; }
+.lake .table { position: fixed; inset: 0 388px 0 0; width: auto; margin: 0; pointer-events: none; }
+.lake .frame { position: static; }
+.lake #board { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.lake .captured { position: absolute; left: 20px; margin: 0; padding: 0 12px; border-radius: 10px; background: oklch(0.98 0.012 80 / 0.88); color: oklch(0.27 0.05 230); }
+.lake .captured:empty { display: none; }
+.lake #captured-top { top: 20px; }
+.lake #captured-bottom { top: 64px; }
+.lake #captured-top:empty + .frame + #captured-bottom { top: 20px; }
+.lake #promotion { inset: 50% auto auto 50%; translate: -50% -50%; padding: 14px; flex-wrap: nowrap; pointer-events: auto; background: oklch(0.27 0.05 230 / 0.92); }
+.lake #promotion button { width: 72px; }
+.lake .panel {
+  position: fixed;
+  inset: 16px 16px 16px auto;
+  width: 356px;
+  padding: 18px 24px;
+  border-radius: 16px;
+  background: var(--bg);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+@media (max-width: 800px) {
+  .lake #scene, .lake #tags, .lake .table { position: absolute; inset: 0 0 auto; width: 100%; height: 64svh; }
+  .lake .panel { position: relative; inset: auto; width: auto; margin-top: calc(64svh - 20px); border-radius: 20px 20px 0 0; overflow: visible; }
+  .lake .captured { left: 10px; height: 30px; padding: 0 8px; }
+  .lake #captured-top { top: 10px; }
+  .lake #captured-bottom { top: 46px; }
+  .lake #captured-top:empty + .frame + #captured-bottom { top: 10px; }
 }
