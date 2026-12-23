@@ -32,6 +32,7 @@ These projects started as their own GitHub repositories and were merged into thi
 | **[Space-Invaders](./Space-Invaders)** | Enhanced arcade shooter with spawning enemies, a giant final boss, dynamic music, and power-ups | Python, Pygame |
 | **[Console-Wars](./Console-Wars)** | Interactive digital exhibition on the console wars between Nintendo, Sega, Sony, and Microsoft (1989–2005) | HTML, CSS, JavaScript, Anime.js, Plyr.js |
 | **[Huffman-Zip](./Huffman-Zip)** | Makes any file smaller and restores it exactly, as a [web page](https://archive-mountain.netlify.app/University/Huffman-Zip/) that draws the tree and a command-line tool | JavaScript, Python |
+| **[Many Hands](./Many%20Hands)** | Paints a mountain lake with 1 to 8 processor cores and [replays who worked and who waited](https://archive-mountain.netlify.app/University/Many%20Hands/) | JavaScript, Web Workers |
 | **[Reddit-Housing-Research](./Reddit-Housing-Research)** | Research project on public sentiment about Canadian housing, with sentiment analysis and topic modelling of Reddit data | Python, PRAW, Pandas, NLTK, Gensim, pyLDAvis, Jupyter |
 | **[Todoist](./Todoist)** | Desktop task manager with create/edit/delete, saving, reminders, and activity-tracking graphs | Python, Tkinter, Matplotlib |
 

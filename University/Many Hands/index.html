@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Many Hands: Watch Processor Cores Share The Work</title>
+    <meta name="description" content="Paint a mountain lake with 1 to 8 workers in your own browser, then replay it slowly to see who worked, who waited and how much faster it got." />
+    <meta name="theme-color" content="#e8e6f1" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Many Hands</h1>
+      <p>Your computer paints this lake with several workers at once. Change how they share it and see who ends up waiting.</p>
+      <a href="https://github.com/AbdulDevHub/Archive-Mountain/tree/main/University/Many%20Hands">Source On GitHub</a>
+    </header>
+
+    <main>
+      <div class="studio">
+        <div class="easel">
+          <canvas id="picture" width="960" height="540" role="img" aria-label="A mountain lake at sunset, painted piece by piece"></canvas>
+          <p id="tip" hidden></p>
+        </div>
+
+        <form class="choices" id="choices">
+          <fieldset>
+            <legend>Workers</legend>
+            <div class="crew" id="workers"></div>
+          </fieldset>
+          <fieldset>
+            <legend>How They Share The Work</legend>
+            <div class="splits" id="splits"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Piece Size</legend>
+            <div class="sizes" id="sizes"></div>
+          </fieldset>
+          <div class="row">
+            <button type="submit" class="button strong">Paint Again</button>
+            <button type="button" class="button" id="new-scene">New Mountains</button>
+          </div>
+        </form>
+      </div>
+
+      <section class="replay" aria-labelledby="headline">
+        <div class="result">
+          <h2 id="headline" role="status">Getting The Workers Ready</h2>
+          <p id="caption"></p>
+        </div>
+        <div class="player">
+          <button type="button" class="button" id="play" disabled>Play</button>
+          <input type="range" id="time" min="0" max="1000" value="0" step="1" aria-label="Moment in the painting" disabled />
+          <output id="clock" for="time"></output>
+          <label class="check"><input type="checkbox" id="who" /> Show Who Painted What</label>
+        </div>
+        <div class="lanes" id="lanes"></div>
+      </section>
+
+      <section class="race" aria-labelledby="race-title">
+        <div class="race-text">
+          <h2 id="race-title">Do More Hands Always Help?</h2>
+          <p id="race-note">Time the same picture with 1 worker, then 2, and so on up to 8. It takes about 15 seconds.</p>
+          <button type="button" class="button strong" id="race">Time 1 To 8 Workers</button>
+        </div>
+        <div class="chart" id="chart"></div>
+      </section>
+    </main>
+  </body>
+</html>
