@@ -282,13 +282,13 @@
   {
     "name": "UNO",
     "category": "games",
-    "description": "Playable UNO card game against computer opponents",
+    "description": "UNO around a 3D campfire, where each card's colour sweeps across the whole valley",
     "tags": [
-      "React",
-      "JSX",
-      "CSS"
+      "Three.js",
+      "JavaScript",
+      "WebGL"
     ],
-    "href": "Websites/UNO/uno-game.html",
+    "href": "Websites/UNO/index.html",
     "image": "Websites/UNO/Screenshot.png"
   },
   {

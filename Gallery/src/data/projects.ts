@@ -32,8 +32,8 @@ export function slugify(name: string): string {
 }
 
 /**
- * Turns a repo-relative path like "Websites/UNO/uno-game.html" into
- * "/Websites/UNO/uno-game.html". Full URLs (e.g. GitHub links) pass
+ * Turns a repo-relative path like "Websites/UNO/index.html" into
+ * "/Websites/UNO/index.html". Full URLs (e.g. GitHub links) pass
  * through, a leading slash is fine, and segments that are already encoded are not encoded twice.
  */
 export function toSiteUrl(path: string): string {
