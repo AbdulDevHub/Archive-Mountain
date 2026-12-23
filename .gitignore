@@ -25,7 +25,6 @@ next-env.d.ts
 # Built in place by build.sh for the gallery
 Websites/Bulk File Renamer/file-renamer/
 Websites/Gitmoji-Helper/gitmoji-helper/
-Websites/Midnight Passages/midnight-passages/
 Websites/Flappy Bird/www/main.js
 
 # Vendored library, not build output

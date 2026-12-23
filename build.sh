@@ -54,7 +54,6 @@ build_app() {
 TASKS=(
   "Bulk File Renamer|install_and_build 'Websites/Bulk File Renamer'"
   "Gitmoji Helper|install_and_build 'Websites/Gitmoji-Helper'"
-  "Midnight Passages|install_and_build 'Websites/Midnight Passages'"
   "Flappy Bird|install_and_build 'Websites/Flappy Bird'"
   "Gallery|install_and_build Gallery"
 )

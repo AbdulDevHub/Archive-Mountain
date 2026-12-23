@@ -60,19 +60,6 @@
     "image": "Websites/Gitmoji-Helper/Screenshot.png"
   },
   {
-    "name": "Midnight Passages",
-    "category": "tools",
-    "description": "On-device story narrator that voices .txt stories with the Kokoro neural TTS model",
-    "tags": [
-      "React",
-      "Vite",
-      "WebGPU",
-      "IndexedDB"
-    ],
-    "href": "Websites/Midnight Passages/midnight-passages/index.html",
-    "image": "Websites/Midnight Passages/Screenshot.png"
-  },
-  {
     "name": "QR Code Generator",
     "category": "tools",
     "description": "Generates QR codes from text or links with a Tailwind-styled interface",
