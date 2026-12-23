@@ -220,6 +220,18 @@
     "image": "Websites/Pokedex/Screenshot.png"
   },
   {
+    "name": "Many Hands",
+    "category": "apps",
+    "description": "Paint a mountain lake with 1 to 8 processor cores, then replay it slowly to see who worked and who waited",
+    "tags": [
+      "JavaScript",
+      "Web Workers",
+      "Canvas"
+    ],
+    "href": "University/Many Hands/index.html",
+    "image": "University/Many Hands/Screenshot.png"
+  },
+  {
     "name": "Midnight Chronicles",
     "category": "apps",
     "description": "Turns a folder of stories into a bookcase of marbled books with pages that turn, as a web page or a Chrome extension",
