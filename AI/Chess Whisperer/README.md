@@ -10,7 +10,7 @@ We train a decoder-only (causal) transformer to predict the next chess move a hu
 
 ```
 data/
-  raw/            Lichess .pgn.zst archives (not committed)
+  raw/            44,626 filtered games (.7z) and rebuild.py; full Lichess archives are not committed
   processed/      vocabulary and train/val/test token files
 src/              data pipeline, models, training, evaluation
 notebooks/        colab notebook for training on a GPU

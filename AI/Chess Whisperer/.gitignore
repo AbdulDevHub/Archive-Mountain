@@ -44,6 +44,9 @@ Thumbs.db
 /Instructions.qmd
 /CSC413_Final_Project_Proposal.pdf
 *.7z
+# The small game file the model can be trained from again, and its script
+!data/raw/lichess_filtered_2100-2299_600-900.jsonl.7z
+!data/raw/rebuild.py
 *.jsonl
 *.zip
 .ruff_cache/
