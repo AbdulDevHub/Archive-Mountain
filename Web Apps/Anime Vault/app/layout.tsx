@@ -1,28 +1,21 @@
-import type { Metadata } from "next"
-import { DM_Sans } from "next/font/google"
-
-import Hero from "@/components/Hero"
-import Footer from "@/components/Footer"
+import type { Metadata, Viewport } from "next"
+import { Bricolage_Grotesque, Figtree } from "next/font/google"
 
 import "./globals.css"
 
-const dmSans = DM_Sans({ subsets: ["latin"] })
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display" })
+const body = Figtree({ subsets: ["latin"], variable: "--font-body" })
 
 export const metadata: Metadata = {
   title: "Anime Vault",
-  description: "Your favorite anime, all in one place.",
+  description: "Spin a wall of trending anime, see which episodes air this week, search the full catalogue and keep a list of what to watch.",
 }
+export const viewport: Viewport = { themeColor: "#13232a", colorScheme: "dark" }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={dmSans.className}>
-        <main className="max-w-7xl mx-auto bg-[#0F1117]">
-          <Hero />
-          {children}
-          <Footer />
-        </main>
-      </body>
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
+      <body>{children}</body>
     </html>
   )
 }
