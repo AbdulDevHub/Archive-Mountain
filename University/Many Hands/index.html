@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Many Hands: Watch Processor Cores Share The Work</title>
-    <meta name="description" content="Paint a mountain lake with 1 to 8 workers in your own browser, then replay it slowly to see who worked, who waited and how much faster it got." />
+    <meta name="description" content="Paint a mountain lake with 1 to 8 workers in your own browser and replay who waited. Then try locks, shared memory, a barrier and your graphics card." />
     <meta name="theme-color" content="#e8e6f1" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
@@ -14,7 +14,7 @@
   <body>
     <header class="top">
       <h1>Many Hands</h1>
-      <p>Your computer paints this lake with several workers at once. Change how they share it and see who ends up waiting.</p>
+      <p>Your computer paints this lake with several workers at once. Change how they share it and see who ends up waiting. Then try <a href="#more">seven more experiments</a> below.</p>
       <a href="https://github.com/AbdulDevHub/Archive-Mountain/tree/main/University/Many%20Hands">Source On GitHub</a>
     </header>
 
@@ -33,6 +33,7 @@
           <fieldset>
             <legend>How They Share The Work</legend>
             <div class="splits" id="splits"></div>
+            <p id="split-note"></p>
           </fieldset>
           <fieldset>
             <legend>Piece Size</legend>
@@ -55,6 +56,7 @@
           <input type="range" id="time" min="0" max="1000" value="0" step="1" aria-label="Moment in the painting" disabled />
           <output id="clock" for="time"></output>
           <label class="check"><input type="checkbox" id="who" /> Show Who Painted What</label>
+          <label class="check"><input type="checkbox" id="heat" /> Show Slow Pieces</label>
         </div>
         <div class="lanes" id="lanes"></div>
       </section>
@@ -66,6 +68,161 @@
           <button type="button" class="button strong" id="race">Time 1 To 8 Workers</button>
         </div>
         <div class="chart" id="chart"></div>
+      </section>
+
+      <nav class="more" id="more" aria-labelledby="more-title">
+        <h2 id="more-title">Seven More Experiments</h2>
+        <ul>
+          <li><a href="#counting"><b>Counting Together</b> Why shared totals lose count</a></li>
+          <li><a href="#memory"><b>Memory Likes Neighbours</b> Why the order you read in matters</a></li>
+          <li><a href="#waiting"><b>Waiting Well</b> Sleeping instead of asking again and again</a></li>
+          <li><a href="#edges"><b>Two Steps, One Meeting</b> When everyone has to stop and wait</a></li>
+          <li><a href="#matching"><b>Matching Two Lists</b> When a better method beats more workers</a></li>
+          <li><a href="#turning"><b>Turning A Picture By Post</b> Working without any shared memory</a></li>
+          <li><a href="#gpu"><b>Hundreds Of Small Hands</b> The same work on your graphics card</a></li>
+        </ul>
+      </nav>
+
+      <section class="lesson" id="counting" aria-labelledby="counting-title">
+        <div class="lesson-text">
+          <h2 id="counting-title">Counting Together</h2>
+          <p>Four workers sort the pixels of your painting into 8 shades and count them. Adding 1 to a shared total takes three steps: read it, add, write it back. If two workers do that at the same moment, one pixel is lost.</p>
+        </div>
+        <button type="button" class="button strong" data-run>Count Again</button>
+        <div class="halves">
+          <div id="count-ways" role="radiogroup" aria-label="Ways of counting"></div>
+          <div>
+            <ul class="kinds"><li><i class="counted"></i>Counted</li><li><i class="lost"></i>Lost</li></ul>
+            <ol class="shades" id="shades" role="img" aria-label="Pixels in 8 shades"></ol>
+          </div>
+        </div>
+        <p class="note" id="count-note" data-note role="status"></p>
+        <p class="terms"><b>The Proper Names</b> Race condition, mutex, fine-grained locking, atomic operation, reduction</p>
+      </section>
+
+      <section class="lesson" id="memory" aria-labelledby="memory-title">
+        <div class="lesson-text">
+          <h2 id="memory-title">Memory Likes Neighbours</h2>
+          <p>A processor never fetches just one number. It fetches a whole block, usually 64 bytes, and keeps recent blocks close by. Reading the neighbours is then almost free, and jumping around is not.</p>
+        </div>
+        <button type="button" class="button strong" data-run>Measure Again</button>
+        <div class="halves">
+          <div>
+            <h3>The More You Use, The Longer It Takes</h3>
+            <p>One step along a random trail, through more and more memory.</p>
+            <div class="chart" id="ladder"></div>
+          </div>
+          <div class="stack">
+            <div>
+              <h3>Adding Up 4 Million Numbers</h3>
+              <div id="walk"></div>
+            </div>
+            <div>
+              <h3>Four Workers, Four Separate Counts</h3>
+              <div id="tally"></div>
+            </div>
+          </div>
+        </div>
+        <p class="note" id="memory-note" data-note role="status"></p>
+        <p class="terms"><b>The Proper Names</b> Cache line, spatial locality, memory hierarchy, false sharing</p>
+      </section>
+
+      <section class="lesson" id="waiting" aria-labelledby="waiting-title">
+        <div class="lesson-text">
+          <h2 id="waiting-title">Waiting Well</h2>
+          <p>Sometimes there's nothing to do yet. What a worker does until then matters as much as the work.</p>
+        </div>
+        <button type="button" class="button strong" data-run>Open The Shop Again</button>
+        <div class="stack">
+          <div>
+            <div class="bar-head"><h3>The Framing Shop</h3><div id="shop-way" role="radiogroup" aria-label="How framers wait"></div></div>
+            <p>Three framers, and a shelf with room for 3 pictures. Customers arrive in bursts and leave if the shelf is full.</p>
+            <div id="shop-time"></div>
+            <p class="note" id="shop-note" data-note role="status"></p>
+          </div>
+          <div>
+            <div class="bar-head"><h3>The Visitors' Book</h3><div id="room-way" role="radiogroup" aria-label="Who may enter"></div></div>
+            <p>Four workers keep coming back to one book. Most only read it, and now and then one writes in it.</p>
+            <div id="room-time"></div>
+            <p class="note" id="room-note"></p>
+          </div>
+        </div>
+        <p class="terms"><b>The Proper Names</b> Busy waiting, condition variable, bounded buffer, sleeping barber problem, read-write lock</p>
+      </section>
+
+      <section class="lesson" id="edges" aria-labelledby="edges-title">
+        <div class="lesson-text">
+          <h2 id="edges-title">Two Steps, One Meeting</h2>
+          <p>Finding the edges in your painting takes two steps. First, everyone filters their part. Then everyone stretches it between the darkest and brightest value of the whole picture, and nobody knows those until all are done with step 1.</p>
+        </div>
+        <button type="button" class="button strong" data-run>Filter Again</button>
+        <div class="bar-head">
+          <div id="edge-split" role="radiogroup" aria-label="How the picture is split"></div>
+          <label class="check"><input type="checkbox" id="edge-wait" checked /> Wait For Everyone Before Step 2</label>
+        </div>
+        <div class="halves">
+          <canvas id="edge-picture" width="960" height="540" role="img" aria-label="The edges found in your painting"></canvas>
+          <div id="edge-time"></div>
+        </div>
+        <p class="note" id="edge-note" data-note role="status"></p>
+        <p class="terms"><b>The Proper Names</b> Barrier, convolution, Laplacian of Gaussian, block and cyclic scheduling, work queue, lock contention</p>
+      </section>
+
+      <section class="lesson" id="matching" aria-labelledby="matching-title">
+        <div class="lesson-text">
+          <h2 id="matching-title">Matching Two Lists</h2>
+          <p>A shop has a list of sales and a list of members. How many sales were made with a gold card? The answer is always the same. The time it takes isn't.</p>
+        </div>
+        <button type="button" class="button strong" data-run>Match Again</button>
+        <div class="halves">
+          <div>
+            <h3>First, Find A Good Method</h3>
+            <p>One worker, 24,000 sales and 5,000 members.</p>
+            <div id="match-ways"></div>
+            <p class="note" id="match-note"></p>
+          </div>
+          <div>
+            <div class="bar-head"><h3>Then Share It</h3><div id="match-set" role="radiogroup" aria-label="How many members"></div></div>
+            <ul class="kinds"><li><i class="first"></i>Dividing And Sending</li><li><i class="second"></i>Matching</li></ul>
+            <div id="match-share"></div>
+            <p class="note" id="share-note" data-note role="status"></p>
+          </div>
+        </div>
+        <p class="terms"><b>The Proper Names</b> Nested loop, sort-merge and hash join, fragment and replicate, symmetric partitioning</p>
+      </section>
+
+      <section class="lesson" id="turning" aria-labelledby="turning-title">
+        <div class="lesson-text">
+          <h2 id="turning-title">Turning A Picture By Post</h2>
+          <p>Big computers are many computers, and none of them can look into another's memory. Here, 4 rooms each hold one strip of your painting. To flip the picture on its side, they have to post parcels to each other. This one is a drawing, not a measurement.</p>
+        </div>
+        <div class="bar-head">
+          <div id="turn-way" role="radiogroup" aria-label="How parcels travel"></div>
+          <div class="row"><button type="button" class="button strong" id="turn-play">Play</button><button type="button" class="button" id="turn-next">Next Step</button></div>
+          <output id="turn-step"></output>
+        </div>
+        <ol class="rooms" id="rooms"></ol>
+        <p class="note" id="turn-note" role="status"></p>
+        <p class="terms"><b>The Proper Names</b> Distributed memory, message passing (MPI), matrix transpose, gather, all-to-all</p>
+      </section>
+
+      <section class="lesson" id="gpu" aria-labelledby="gpu-title">
+        <div class="lesson-text">
+          <h2 id="gpu-title">Hundreds Of Small Hands</h2>
+          <p>A graphics card has hundreds of slow workers instead of a few quick ones. They work in teams that move in step, so what counts is which numbers a team reads together. This is the same edge filter, handed out in five ways.</p>
+        </div>
+        <button type="button" class="button strong" data-run>Run It Again</button>
+        <div id="gpu-ways"></div>
+        <p class="note" id="gpu-note" data-note role="status"></p>
+        <p id="gpu-card"></p>
+        <div>
+          <div class="bar-head"><h3>Adding Up In Teams</h3><div id="fold-way" role="radiogroup" aria-label="Who adds which number"></div></div>
+          <p>16 threads add 16 numbers. Filled squares are adding, and empty ones have nothing to do. This part is a drawing.</p>
+          <ol class="fold" id="fold"></ol>
+          <p class="note" id="fold-note" role="status"></p>
+          <p id="fold-real"></p>
+        </div>
+        <p class="terms"><b>The Proper Names</b> Memory coalescing, striding, workgroup (shared) memory, warp, tree reduction, transfer cost</p>
       </section>
     </main>
   </body>

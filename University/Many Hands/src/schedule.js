@@ -4,6 +4,7 @@ export const SPLITS = {
   strips: { name: "One Strip Each", note: "The picture is cut into equal shares" },
   turns: { name: "Take Turns", note: "Pieces are dealt out like cards before the start" },
   next: { name: "Take The Next Piece", note: "Finish one, then ask for another" },
+  shrink: { name: "Shrinking Batches", note: "Big batches first, single pieces near the end" },
 };
 
 export const PIECES = {
@@ -33,7 +34,7 @@ export function cut(width, height, { columns, rows }) {
 
 /**
  * Shares the pieces out before the start: one list per worker.
- * With "next" the lists hold one piece each, and the rest wait in the queue.
+ * With "next" and "shrink" the lists hold a first batch, and the rest wait in the queue.
  */
 export function share(pieces, workers, split) {
   const lists = Array.from({ length: workers }, () => []);
@@ -49,8 +50,14 @@ export function share(pieces, workers, split) {
     pieces.forEach((piece, i) => lists[i % workers].push(piece));
     return { lists, queue: [] };
   }
-  lists.forEach((list, w) => pieces[w] && list.push(pieces[w]));
-  return { lists, queue: pieces.slice(workers) };
+  const queue = pieces.slice();
+  for (const list of lists) list.push(...queue.splice(0, batch(split, queue.length, workers)));
+  return { lists, queue };
+}
+
+/** How many pieces a worker takes at once when `left` are still waiting. */
+export function batch(split, left, workers) {
+  return split === "shrink" ? Math.ceil(left / workers / 2) : Math.min(1, left);
 }
 
 /** Adds up a run. Each record is { id, worker, start, end } in milliseconds. */

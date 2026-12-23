@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cut, share, summarise, PIECES, SPLITS } from "../src/schedule.js";
+import { batch, cut, share, summarise, PIECES, SPLITS } from "../src/schedule.js";
 import { renderPiece } from "../src/render.js";
 
 test("pieces cover every pixel exactly once", () => {
@@ -31,6 +31,20 @@ test("shares made in advance differ by at most one piece", () => {
     const sizes = share(pieces, 7, split).lists.map((l) => l.length);
     assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1);
   }
+});
+
+test("batches shrink to single pieces and always finish the queue", () => {
+  let left = 144;
+  const taken = [];
+  while (left) {
+    taken.push(batch("shrink", left, 4));
+    left -= taken.at(-1);
+  }
+  assert.equal(taken[0], 18);
+  assert.equal(taken.at(-1), 1);
+  assert.deepEqual(taken, taken.toSorted((a, b) => b - a));
+  assert.equal(batch("next", 5, 4), 1);
+  assert.equal(batch("next", 0, 4), 0);
 });
 
 test("a run adds up", () => {

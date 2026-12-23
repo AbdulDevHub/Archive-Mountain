@@ -2,8 +2,11 @@ import { paint } from "./crew.js";
 import { PIECES, SPLITS } from "./schedule.js";
 import { WIDTH, HEIGHT } from "./render.js";
 import { drawChart } from "./chart.js";
+import { COLOURS } from "./colours.js";
+import { alone } from "./lab.js";
+import { noPainting, share as sharePainting } from "./painting.js";
+import "./lessons/index.js";
 
-const COLOURS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
 const REPLAY = 7000; // how long a replay takes, in milliseconds
 const FLASH = 420; // how long a finished piece keeps its worker's colour
 
@@ -32,6 +35,7 @@ function pattern(split) {
     strips: (i) => Math.floor(i / 8),
     turns: (i) => i % 3,
     next: (i) => [0, 1, 2, 0, 1, 0, 2, 0, 1, 0, 2, 1, 1, 2, 0, 2, 1, 0, 2, 0, 1, 2, 0, 1][i],
+    shrink: (i) => [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 0, 0, 0, 1, 1, 2, 0, 1, 2][i],
   }[split];
   let out = "";
   for (let i = 0; i < 24; i++) {
@@ -44,7 +48,7 @@ $("workers").innerHTML = COLOURS.map(
   (colour, i) => `<label style="--worker:${colour}">${radio("workers", i + 1, `<span>${i + 1}</span>`)}</label>`,
 ).join("");
 $("splits").innerHTML = Object.entries(SPLITS)
-  .map(([key, s]) => `<label>${radio("split", key, `${pattern(key)}<b>${s.name}</b><small>${s.note}</small>`)}</label>`)
+  .map(([key, s]) => `<label>${radio("split", key, `${pattern(key)}<b>${s.name}</b>`)}</label>`)
   .join("");
 $("sizes").innerHTML = Object.entries(PIECES)
   .map(([key, p]) => `<label>${radio("size", key, `<span>${p.name}</span>`)}</label>`)
@@ -52,6 +56,7 @@ $("sizes").innerHTML = Object.entries(PIECES)
 
 function showCrew() {
   [...$("workers").children].forEach((label, i) => label.classList.toggle("on", i < choice.workers));
+  $("split-note").textContent = SPLITS[choice.split].note;
 }
 
 let wait;
@@ -88,7 +93,7 @@ async function start() {
     do {
       again = false;
       const settings = { seed, workers: choice.workers, split: choice.split, grid: PIECES[choice.size], width: WIDTH, height: HEIGHT };
-      const result = await paint(settings);
+      const result = await alone(() => paint(settings));
       if (!again) show(result);
     } while (again);
   } catch {
@@ -100,6 +105,7 @@ async function start() {
 }
 
 function fail() {
+  noPainting();
   $("headline").textContent = "The Workers Couldn't Start";
   $("caption").textContent = "This page needs a browser that supports module workers. Try a current version of Chrome, Edge, Firefox or Safari.";
 }
@@ -114,6 +120,8 @@ function show(result) {
   }
   finished.getContext("2d").clearRect(0, 0, WIDTH, HEIGHT);
   for (const r of run.records) finished.getContext("2d").putImageData(r.tile, r.x, r.y);
+  sharePainting(finished.getContext("2d").getImageData(0, 0, WIDTH, HEIGHT));
+  slowest = Math.max(...run.records.map((r) => r.end - r.start));
   describe();
   buildLanes();
   $("play").disabled = $("time").disabled = false;
@@ -144,7 +152,7 @@ function describe() {
       why = idle < 10 ? "Everyone finished at almost the same moment." : `Everyone finished within ${seconds(idle)} of each other, so nobody waited long.`;
     }
     const gaps = workers * total - lanes.reduce((s, l) => s + l.busy + (total - l.finish), 0);
-    if (split === "next" && gaps > workers * total * 0.08) {
+    if ((split === "next" || split === "shrink") && gaps > workers * total * 0.08) {
       why += ` But ${Math.round((gaps / (workers * total)) * 100)}% of their time went on asking for the next piece.`;
     }
   }
@@ -154,8 +162,10 @@ function describe() {
 /* Replay */
 
 const finished = new OffscreenCanvas(WIDTH, HEIGHT); // the whole picture
+finished.getContext("2d", { willReadFrequently: true });
 const so_far = new OffscreenCanvas(WIDTH, HEIGHT); // what is painted at this moment
 let painted = 0;
+let slowest = 1; // milliseconds for the slowest piece
 
 function draw() {
   const brush = so_far.getContext("2d");
@@ -178,6 +188,7 @@ function draw() {
 
   const flash = (FLASH / REPLAY) * run.total;
   const who = $("who").checked;
+  const heat = $("heat").checked;
   for (const r of records) {
     if (r.start > moment) continue;
     const own = focus < 0 || r.worker === focus;
@@ -189,6 +200,11 @@ function draw() {
     if (strength > 0.01) {
       picture.globalAlpha = strength;
       picture.fillStyle = COLOURS[r.worker];
+      picture.fillRect(r.x, r.y, r.w, r.h);
+    }
+    if (heat && r.end <= moment) {
+      picture.globalAlpha = 0.85 * ((r.end - r.start) / slowest);
+      picture.fillStyle = "#d3103f";
       picture.fillRect(r.x, r.y, r.w, r.h);
     }
     if (focus >= 0 && !own) {
@@ -233,7 +249,7 @@ $("time").addEventListener("input", ({ target }) => {
   stop();
   seek((target.value / 1000) * run.total);
 });
-$("who").addEventListener("change", () => run && draw());
+for (const box of [$("who"), $("heat")]) box.addEventListener("change", () => run && draw());
 
 /* Lanes */
 
@@ -308,30 +324,33 @@ $("race").addEventListener("click", async () => {
   const up = [1, 2, 3, 4, 5, 6, 7, 8];
   // Up, then back down, keeping the better time: other programs only ever slow a run.
   const rounds = [...up, ...up.toReversed()].flatMap((workers) => ["strips", "next"].map((split) => ({ workers, split })));
-  let alone = Infinity;
+  let single = Infinity; // one worker, painting everything
   try {
     $("race").textContent = "Getting Ready";
-    await paint({ ...small, workers: 8, split: "next" });
+    await alone(() => paint({ ...small, workers: 8, split: "next" }));
     for (const [i, { workers, split }] of rounds.entries()) {
       $("race").textContent = `Timing ${i + 1} Of ${rounds.length}`;
-      const { total, busy: work } = await paint({ ...small, workers, split });
+      const { total, busy: work } = await alone(() => paint({ ...small, workers, split }));
       // One worker can land on a slow core, which would flatter everyone else. All the painting
       // in a run, added up, is also what one worker would need, so use the quickest sum.
-      alone = Math.min(alone, work);
+      single = Math.min(single, work);
       times[split][workers - 1] = Math.min(times[split][workers - 1], total);
     }
     const series = ["strips", "next"].map((key) => ({
       name: SPLITS[key].name,
-      times: times[key].map((t, i) => (i ? t : alone)),
-      faster: times[key].map((t, i) => (i ? alone / t : 1)),
+      times: times[key].map((t, i) => (i ? t : single)),
+      faster: times[key].map((t, i) => (i ? single / t : 1)),
     }));
     drawChart($("chart"), series);
     const best = Math.max(...series[1].faster);
     const at = series[1].faster.indexOf(best) + 1;
     const cores = navigator.hardwareConcurrency;
+    // Amdahl's law, backwards: which fixed part, done by one worker alone, would explain this result?
+    const fixed = at > 1 ? Math.round(((1 / best - 1 / at) / (1 - 1 / at)) * 100) : 0;
     $("race-note").textContent =
       `The best result was ${best.toFixed(1)} times faster, with ${at} ${at === 1 ? "worker" : "workers"} taking the next piece. ` +
       `It falls short of the dashed line mostly because workers share one processor's power and memory, and many processors mix fast and slow cores.` +
+      (fixed > 0 ? ` It's as if ${fixed}% of the job could never be shared, which is Amdahl's law.` : "") +
       (cores ? ` Your browser reports ${cores} cores.` : "");
   } catch {
     fail();

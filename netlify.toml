@@ -6,3 +6,10 @@
 
 [build.environment]
   NODE_VERSION = "24"
+
+# Many Hands lets workers share memory, which browsers allow only on pages cut off from other sites.
+[[headers]]
+  for = "/University/Many*Hands/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"

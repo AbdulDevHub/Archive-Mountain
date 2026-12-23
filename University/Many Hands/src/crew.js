@@ -1,4 +1,4 @@
-import { cut, share, summarise } from "./schedule.js";
+import { batch, cut, share, summarise } from "./schedule.js";
 
 const crew = []; // Workers stay around between runs.
 
@@ -39,7 +39,7 @@ async function run({ seed, workers, split, grid, width, height }) {
   const pieces = cut(width, height, grid);
   const { lists, queue } = share(pieces, workers, split);
   const records = [];
-  let next = 0;
+  const open = lists.map((list) => list.length); // pieces each worker still has to do
 
   return new Promise((resolve, reject) => {
     const zero = performance.timeOrigin + performance.now();
@@ -47,7 +47,11 @@ async function run({ seed, workers, split, grid, width, height }) {
     team.forEach((member, w) => {
       member.worker.onerror = () => reject(new Error("A worker stopped."));
       member.worker.onmessage = ({ data }) => {
-        if (next < queue.length) send(member, [queue[next++]]);
+        if (--open[w] === 0 && queue.length) {
+          const list = queue.splice(0, batch(split, queue.length, workers));
+          open[w] = list.length;
+          send(member, list);
+        }
         const start = Math.max(0, data.start - zero);
         records.push({ ...pieces[data.id], worker: w, start, end: Math.max(start, data.end - zero), pixels: data.pixels });
         if (records.length === pieces.length) {
