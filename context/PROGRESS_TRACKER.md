@@ -17,7 +17,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - All 39 issues from the merged repos are transferred here (#33–#71, labels re-applied since transfers drop them). The owner deletes the 6 old repos by hand.
 
 ## Next steps
-- **First**: the owner's first two lists of changes are done; they will review everything again and send more.
+- **First**: the owner's first three lists of changes are done; they will review everything again and send more.
 - **Dev Mountain**: the owner is thinking of moving the tooling experiments there as guides, and wants an Angular guide.
 - **Later, the owner's idea**: once the effects are sorted, use the favourites (Fluid Flame first) as design references for the AI on future websites.
 - **Pay Card**: its look may be reused for a checkout page in another project.
@@ -28,6 +28,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - CareerFlow (full app): deploy on Vercel once the owner provides env vars (`DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth).
 
 ## Session log
+- **2026-12-23 (Second review round)**: Bulk File Renamer was rebuilt around live new names beside the old ones (four kinds of rule, typed names, warnings before renaming, undo, folders dropped on the page). DupeHunt now lights up repeats as you type, finds likely typos and compares two lists. The Interview got a drawn interview room whose light follows the mood, and an ending that shows how each candidate was scored; the Twine original is still there. The island's side panel is now a wooden notice board, and Inside The Mountain is a cave that ends at an underground lake.
 - **2026-12-23 (First review round)**: The island lost its "All Projects" label, and the summit flag now opens GitHub. Anime Vault was rebuilt (round 3D wall, week of episodes, search, saved list, AniList data). The QR Code Generator was rebuilt (draws as you type, Wi-Fi codes, six colours, three shapes; scans tested). War is now two lands with a front line that moves with the score. Gitmoji Helper uses both sides of the screen and is light unless dark is picked. Pay Card moved to `Effects/` and the Playground. Apple Homepage and GSAP Drinks were deleted; their ideas are in `Designs/Inspiration/`. Console Wars' picture now shows its opening page.
 - **2026-12-23 (Many Hands, seven experiments)**: Below the lake, Many Hands now covers races and locks, caches and false sharing, busy waiting and read-write locks, barriers, joins, message passing, and the graphics card. Everything runs for real in the browser except two parts marked as drawings. Written from scratch, with no course code. `netlify.toml` sends the two headers that shared memory needs.
 - **2026-12-23 (The last course files)**: Added 22 more papers to Essays And Coursework (hacker culture, the ADLV and health app designs, the Boggle design document, four parallel programming reports, AI written answers and others), with student numbers, teammates' names and private links removed. Chess Whisperer now keeps the small game file and `rebuild.py`, so the model can be trained again. Then added the CSC373 paper (How Do You Add) and the March 15 lab, whose heart readings the owner cleared to publish. The CSC367 notes became three Dev Mountain pages (Parallel Programming, OpenMP and MPI, GPU Programming).

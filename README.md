@@ -20,7 +20,7 @@ The front page is a **low-poly 3D island** built with TypeScript and Three.js. I
 | **App Valley** | CareerFlow (a job application tracker, as a demo with sample data), Midnight Chronicles (a bookcase and page-turning reader that can read aloud), Many Hands (watch processor cores share the work, then try locks, memory and your graphics card), Anime Vault (a round wall of trending anime, this week's episodes and your own list) and a Pokédex |
 | **Game Valley** | Chess against a neural network, a horror game running real RISC-V assembly, Boggle, UNO, War, a typing trainer, a story game about job interviews and a Flappy-style arcade game |
 
-Projects that can't run on a web page aren't hidden either. A cave door on the island opens [**Inside The Mountain**](https://archive-mountain.netlify.app/inside/), a cross-section of the mountain with a picture and a link for each one: course projects, labs, AI demos, backends, experiments and apps you install. Papers and slides open there page by page.
+Projects that can't run on a web page aren't hidden either. A cave door on the island opens [**Inside The Mountain**](https://archive-mountain.netlify.app/inside/), a lantern-lit walk down through the rock with a picture and a link for each one: course projects, labs, AI demos, backends, experiments and apps you install. Papers and slides open there page by page.
 
 The gallery reads its list from [`Gallery/projects.json`](./Gallery/projects.json), and Inside The Mountain from [`Gallery/inside.json`](./Gallery/inside.json). See [Gallery/README.md](./Gallery/README.md) for how the island is built.
 
