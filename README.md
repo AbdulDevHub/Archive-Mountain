@@ -16,7 +16,7 @@ The front page is a **low-poly 3D island** built with TypeScript and Three.js. I
 | Valley | What's there |
 | --- | --- |
 | **Tools Valley** | Browser tools that do one job well: a bulk file renamer, a duplicate finder, a Gitmoji matcher, a file zipper that draws its Huffman tree, a Discord thread extractor, a links-to-bookmarks converter, QR codes and more |
-| **Design Valley** | The Effects Playground (28 effects in one site) and the Console Wars exhibit |
+| **Design Valley** | The Effects Playground (28 effects in one site), the Design Museum, the Type And Colour Studio, Pastel gradients and the Console Wars exhibit |
 | **App Valley** | CareerFlow (a job application tracker, as a demo with sample data), Midnight Chronicles (a bookcase and page-turning reader that can read aloud), Many Hands (watch processor cores share the work, then try locks, memory and your graphics card), Anime Vault (a round wall of trending anime, this week's episodes and your own list) and a Pokédex |
 | **Game Valley** | Chess against a neural network, a horror game running real RISC-V assembly, Boggle, UNO, War, a typing trainer, a story game about job interviews and a Flappy-style arcade game |
 
@@ -46,7 +46,7 @@ Folders are grouped by kind of project. Work that isn't deployed (practice proje
 | --- | --- |
 | [`Gallery/`](./Gallery) | The 3D island front page and its project list |
 | [`Websites/`](./Websites) | Static sites, browser tools and games |
-| [`Designs/`](./Designs) | [Design notes](./Designs/Inspiration) kept from landing pages and UI experiments that were retired |
+| [`Designs/`](./Designs) | The [Design Museum](./Designs/Design%20Museum) and the [design notes](./Designs/Inspiration) kept from retired landing pages and UI experiments |
 | [`Effects/`](./Effects) | The [Effects Playground](./Effects/Playground) plus one self-contained folder per effect, ready to copy into another site |
 | [`Web Apps/`](./Web%20Apps) | Framework apps: [CareerFlow](./Web%20Apps/CareerFlow) and [Anime Vault](./Web%20Apps/Anime%20Vault) |
 | [`AI/`](./AI) | AI experiments (RAG, LangChain, an MCP server, a Vercel AI chat), plus [Chess Whisperer](./AI/Chess%20Whisperer), a team project that predicts human chess moves |
