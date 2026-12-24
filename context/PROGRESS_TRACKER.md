@@ -17,7 +17,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - All 39 issues from the merged repos are transferred here (#33–#71, labels re-applied since transfers drop them). The owner deletes the 6 old repos by hand.
 
 ## Next steps
-- **First**: the owner's first four lists of changes are done. The Interview then got their first three points: lines wait for the voices, you sit down, clearer recordings. They may have more.
+- **First**: the owner's lists of changes are all done and live. Waiting for their ear on The Interview: does the cleaned voice sound right, and does the door move with its sound?
 - **Dev Mountain**: the owner is thinking of moving the tooling experiments there as guides, and wants an Angular guide.
 - **Later, the owner's idea**: once the effects are sorted, use the favourites (Fluid Flame first) as design references for the AI on future websites.
 - **Pay Card**: its look may be reused for a checkout page in another project.
@@ -25,7 +25,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
   - The folder name `University/CS Documentaion` has a typo.
   - Goals from the owner's task list: every remaining project cleaned and polished, repo and site SEO. The 3D island polish was done on 2026-12-23.
 - Owner: ask GitHub Support to purge the old unreachable commits (history rewritten 2026-12-21). The gitignored course files were all sorted on 2026-12-23, and `University/Course Assests/` is gone.
-- CareerFlow (full app): deploy on Vercel once the owner provides env vars (`DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth).
+- CareerFlow (full app): parked on 2026-12-24. The demo is enough as a showcase; deploy it only if the owner wants to use it (needs `DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth).
 
 ## Session log
 - **2026-12-24 (The Interview, the way in)**: The start screen is now a hallway with three waiting chairs and the door to the interview room. The door opens and shuts when you hear it in the recordings, and each interview ends back outside.
