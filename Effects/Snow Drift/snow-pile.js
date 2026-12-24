@@ -438,6 +438,15 @@ function createSnowPile(opts) {
       crumbs = [];
       held = null;
     },
+    pause() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    },
+    resume() {
+      if (raf) return;
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    },
     destroy() {
       cancelAnimationFrame(raf);
       zone.removeEventListener('pointerdown', onDown);

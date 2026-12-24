@@ -21,7 +21,7 @@ const pile = createSnowPile({
   canvas: document.querySelector(".snow"),
   // optional: flakes, fallRate, maxDepth, maxBall, snow, shade
 });
-pile.addSnow(10); // pile.clear(); pile.destroy();
+pile.addSnow(10); // pile.clear(); pile.pause(); pile.resume(); pile.destroy();
 ```
 
 Leave out `canvas` and it makes its own. Works with a mouse, a pen or a finger.
