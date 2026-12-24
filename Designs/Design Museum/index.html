@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Design Museum</title>
+    <meta name="description" content="Walk through ten rooms of design ideas saved from projects that are gone. Every piece on the walls works." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f4603e'/%3E%3Cpath d='M7 8h18v16H7z' fill='%23fff' stroke='%2321152e' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%236a4be0'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="exhibits.css" />
+    <script src="../../Effects/Snow Drift/snow-pile.js" defer></script>
+    <script type="module" src="museum.js"></script>
+  </head>
+  <body>
+    <main class="hall" id="hall" tabindex="-1">
+      <section class="room room--lobby" id="lobby" aria-labelledby="title" style="--wall: #f7a58c">
+        <div class="room__inner">
+          <div class="welcome">
+            <h1 id="title">Design Museum</h1>
+            <p>Ten ideas worth keeping, saved from projects that are gone. Every piece on these walls works, so please touch.</p>
+            <button type="button" class="button" data-walk="1">Walk In</button>
+            <p class="welcome__keys">Walk with the arrow keys, the mouse wheel or the map below.</p>
+          </div>
+          <ol class="salon" id="salon" aria-label="The ten rooms"></ol>
+        </div>
+      </section>
+    </main>
+
+    <div class="ground" aria-hidden="true"><div class="ground__plane"><div class="ground__boards"></div></div></div>
+    <div class="doorways" id="doorways" aria-hidden="true"></div>
+
+    <nav class="walk" aria-label="Rooms">
+      <button type="button" class="step" data-walk="-1" aria-label="Previous room">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
+      </button>
+      <ol class="map" id="map"></ol>
+      <p class="walk__where" id="where" aria-live="polite"></p>
+      <button type="button" class="step" data-walk="1" aria-label="Next room">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+      </button>
+    </nav>
+    <noscript><p class="noscript">The exhibits need JavaScript. The ideas are also written down in the project's Inspiration notes on GitHub.</p></noscript>
+  </body>
+</html>

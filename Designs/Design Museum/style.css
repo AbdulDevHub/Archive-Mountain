@@ -1,0 +1,531 @@
+:root {
+  --ink: #21152e;
+  --ink-soft: #5a4d68;
+  --paper: #ffffff;
+  --floor: clamp(92px, 15dvh, 132px);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: #d9a066;
+  color: var(--ink);
+  font: 500 1.0625rem/1.5 "Instrument Sans", system-ui, sans-serif;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: "Syne", "Arial Black", sans-serif;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p,
+dl,
+dd,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ol {
+  list-style: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+::selection {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ---------- The hall ---------- */
+.hall {
+  display: flex;
+  height: calc(100dvh - var(--floor));
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  outline: none;
+}
+
+.hall::-webkit-scrollbar {
+  display: none;
+}
+
+.room {
+  position: relative;
+  flex: 0 0 100%;
+  overflow: hidden auto;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scrollbar-width: thin;
+  /* Two lamps on the ceiling wash the wall */
+  background:
+    radial-gradient(60% 75% at 36% 0, rgb(255 255 255 / 0.42), transparent 70%),
+    radial-gradient(40% 60% at 84% 0, rgb(255 255 255 / 0.3), transparent 70%),
+    linear-gradient(transparent 55%, rgb(33 21 46 / 0.13)),
+    var(--wall);
+}
+
+.room__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 350px);
+  align-items: center;
+  gap: clamp(28px, 4.500vw, 72px);
+  width: min(1320px, 100%);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 28px clamp(20px, 5vw, 72px) 36px;
+}
+
+/* ---------- Frame and placard ---------- */
+.frame {
+  --edge: clamp(8px, 1.300vw, 16px);
+  justify-self: end;
+  width: min(100%, calc((100dvh - var(--floor) - 72px) * 1.520));
+  aspect-ratio: 3 / 2;
+  padding: var(--edge);
+  background: var(--frame);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.25),
+    inset 0 -3px 6px rgb(0 0 0 / 0.25),
+    0 3px 4px rgb(33 21 46 / 0.25),
+    0 26px 44px -10px rgb(33 21 46 / 0.5);
+}
+
+.exhibit {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+  container-type: size;
+}
+
+.exhibit__sorry {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  padding: 20px;
+  text-align: center;
+}
+
+.placard {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: 24px 24px 20px;
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgb(33 21 46 / 0.3), 0 12px 24px -8px rgb(33 21 46 / 0.4);
+}
+
+.placard h2 {
+  font-size: clamp(1.375rem, 1.800vw, 1.625rem);
+  line-height: 1.1;
+}
+
+.placard dl {
+  display: grid;
+  gap: 10px;
+}
+
+.placard dt {
+  font-weight: 700;
+}
+
+.placard__from {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.button {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  transition: background 0.18s var(--ease), transform 0.12s var(--ease);
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button--plain {
+  background: #ece7f3;
+  color: var(--ink);
+}
+
+/* ---------- Lobby ---------- */
+.room--lobby .room__inner {
+  grid-template-columns: minmax(300px, 0.850fr) minmax(0, 1.150fr);
+}
+
+.welcome {
+  display: grid;
+  justify-items: start;
+  gap: 22px;
+}
+
+.welcome h1 {
+  font-size: clamp(2.750rem, 5.300vw, 4.750rem);
+  line-height: 0.95;
+}
+
+.welcome p {
+  max-width: 36ch;
+  font-size: 1.1875rem;
+  text-wrap: pretty;
+}
+
+.welcome .button {
+  min-height: 56px;
+  padding: 0 34px;
+  border-radius: 28px;
+  font-size: 1.1875rem;
+}
+
+.welcome .welcome__keys {
+  max-width: none;
+  font-size: 1rem;
+}
+
+.salon {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px 20px;
+  justify-self: end;
+  /* Keeps the last row above the skirting board */
+  width: min(100%, calc((100dvh - var(--floor) - 250px) * 1.300));
+}
+
+/* A salon hang: two large pieces among the small ones */
+.salon li:nth-child(1),
+.salon li:nth-child(8) {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.salon button {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  transition: transform 0.2s var(--ease);
+}
+
+.salon svg {
+  width: 100%;
+  padding: 6px;
+  background: var(--frame);
+  box-shadow: 0 2px 3px rgb(33 21 46 / 0.25), 0 12px 20px -6px rgb(33 21 46 / 0.45);
+}
+
+.salon li:nth-child(1) svg,
+.salon li:nth-child(8) svg {
+  padding: 10px;
+}
+
+/* ---------- Floor and doorways ---------- */
+.ground {
+  position: fixed;
+  inset: auto 0 0;
+  height: var(--floor);
+  overflow: hidden;
+  border-top: 12px solid #fffaf5;
+  background: #c98d52;
+  box-shadow: 0 -1px 0 rgb(33 21 46 / 0.3);
+  perspective: 320px;
+  perspective-origin: 50% 0;
+}
+
+.ground__plane {
+  position: absolute;
+  top: 0;
+  left: -100vw;
+  width: 300vw;
+  height: 520px;
+  transform: rotateX(62deg);
+  transform-origin: 50% 0;
+}
+
+.ground__boards {
+  width: calc(100% + 480px);
+  height: 100%;
+  background:
+    linear-gradient(90deg, rgb(70 35 10 / 0.35) 2px, transparent 2px) 0 0 / 240px 104px,
+    linear-gradient(90deg, rgb(70 35 10 / 0.35) 2px, transparent 2px) 120px 52px / 240px 104px,
+    repeating-linear-gradient(#dca569 0 50px, #a86c36 50px 52px, #d0965a 52px 102px, #a86c36 102px 104px);
+  will-change: transform;
+}
+
+.ground::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(33 21 46 / 0.32), transparent 45%);
+}
+
+.doorways {
+  position: fixed;
+  inset: 0 0 calc(var(--floor) - 34px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The end of the wall between two rooms, seen as you walk past it */
+.doorway {
+  position: absolute;
+  inset: 0 auto 0 -13vw;
+  width: 26vw;
+  background: linear-gradient(90deg, #d9cfe0, #fffaf5 14% 78%, #cbbfd6);
+  box-shadow: 0 0 60px rgb(33 21 46 / 0.4);
+}
+
+/* ---------- The map ---------- */
+.walk {
+  position: fixed;
+  inset: auto 0 clamp(14px, 2.600dvh, 24px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.walk > * {
+  pointer-events: auto;
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 6px 16px -4px rgb(33 21 46 / 0.5);
+  transition: background 0.18s var(--ease), transform 0.12s var(--ease);
+}
+
+.step:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.step:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.step svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map {
+  display: flex;
+  padding: 4px;
+  background: var(--paper);
+  box-shadow: 0 6px 16px -4px rgb(33 21 46 / 0.5);
+}
+
+.map button {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 44px;
+  border: solid var(--ink);
+  border-width: 3px 0 3px 3px;
+  background: var(--wall);
+}
+
+.map li:last-child button {
+  border-right-width: 3px;
+}
+
+/* The gap in each wall is its door */
+.map li + li button::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: -3px;
+  width: 3px;
+  height: 14px;
+  background: linear-gradient(90deg, var(--wall), var(--wall));
+}
+
+.map [aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 16px;
+  height: 16px;
+  margin: auto;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.walk__where {
+  display: none;
+}
+
+.noscript {
+  position: fixed;
+  inset: auto 20px 20px;
+  padding: 16px;
+  background: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: #46315f;
+  }
+
+  .button--plain:hover {
+    background: #dcd3ea;
+  }
+
+  .step:hover:not(:disabled) {
+    background: #ece7f3;
+  }
+
+  .salon button:hover {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 900px) {
+  .room__inner,
+  .room--lobby .room__inner {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 22px;
+    padding: 20px 18px 30px;
+  }
+
+  .frame {
+    justify-self: center;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 66dvh;
+  }
+
+  .map {
+    display: none;
+  }
+
+  .walk__where {
+    display: block;
+    min-width: 170px;
+    padding: 12px 20px;
+    border-radius: 26px;
+    background: var(--paper);
+    box-shadow: 0 6px 16px -4px rgb(33 21 46 / 0.5);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .welcome {
+    gap: 16px;
+  }
+
+  .welcome h1 {
+    font-size: clamp(2.250rem, 12.500vw, 5rem);
+  }
+
+  .welcome .welcome__keys {
+    display: none;
+  }
+
+  .salon {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .salon li:nth-child(n) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+/* A phone held sideways, or a very low window */
+@media (max-height: 560px) and (min-width: 600px) {
+  :root {
+    --floor: 70px;
+  }
+
+  .room__inner,
+  .room--lobby .room__inner {
+    grid-template-columns: minmax(0, 1.200fr) minmax(0, 1fr);
+    align-items: start;
+    padding-block: 14px 24px;
+  }
+
+  /* Taller than the window, so the piece is whole and the room scrolls */
+  .frame {
+    width: 100%;
+    min-height: 440px;
+    aspect-ratio: 3 / 2;
+    max-height: none;
+  }
+
+  .welcome h1 {
+    font-size: clamp(2rem, 5.300vw, 4.750rem);
+  }
+
+  .walk {
+    bottom: 5px;
+  }
+}
