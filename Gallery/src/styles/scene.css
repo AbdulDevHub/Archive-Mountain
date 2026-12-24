@@ -315,6 +315,51 @@
   outline-offset: 2px;
 }
 
+/* ---------- Snow bank ---------- */
+/* Winter only (ui/snowBank.ts). Its own stacking context, under the dock, the hint and the board. */
+.snow-bank {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 220px;
+  overflow: hidden;
+  isolation: isolate;
+  z-index: 0;
+  pointer-events: none; /* only the snow and the snowman take the pointer */
+}
+
+.snow-bank[hidden] {
+  display: none;
+}
+
+/* Its flakes fade in, since the island has falling snow of its own above */
+.snow-bank canvas {
+  mask-image: linear-gradient(transparent, #000 45%);
+  -webkit-mask-image: linear-gradient(transparent, #000 45%);
+}
+
+.snow-bank__close {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(108px + env(safe-area-inset-bottom));
+  z-index: 6;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  pointer-events: auto;
+}
+
+.snow-bank__close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.snow-bank__snowman:focus-visible {
+  outline: 3px solid var(--summit);
+  outline-offset: 2px;
+}
+
 /* ---------- Dock ---------- */
 .dock {
   position: absolute;

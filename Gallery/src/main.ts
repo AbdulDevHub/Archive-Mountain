@@ -22,6 +22,7 @@ import { byId, isTyping, prefersReducedMotion } from "./ui/dom.ts"
 import { Panel } from "./ui/panel.ts"
 import { createSearch } from "./ui/search.ts"
 import { createSkyMenu } from "./ui/skyMenu.ts"
+import { createSnowBank } from "./ui/snowBank.ts"
 import { createTooltip } from "./ui/tooltip.ts"
 import { detectQuality, supportsWebGL } from "./world/quality.ts"
 import { World } from "./world/World.ts"
@@ -124,6 +125,7 @@ function startIsland() {
 
   const router = createRouter(applyRoute)
   createSkyMenu((hour, season) => world.setMoment(hour, season))
+  createSnowBank(byId("scene"))
   if (matchMedia("(pointer: coarse)").matches) byId("hint").textContent = "Drag to look around · tap anything to explore"
 
   const search = createSearch(PROJECTS, (project: Project) => {
