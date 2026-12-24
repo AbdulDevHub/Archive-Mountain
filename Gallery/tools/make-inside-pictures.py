@@ -2,20 +2,17 @@
 
 Run it from the repo root after adding an entry to Gallery/inside.json:
 
-    uv run --no-project --with pillow --with pygments --with pypdfium2 --with playwright \
+    uv run --no-project --with pillow --with pypdfium2 --with playwright \
         --with numpy --with opencv-python-headless Gallery/tools/make-inside-pictures.py [slug ...]
 
 With slugs it makes only those. Each entry gets its picture from one of these:
   PHOTOS     a screenshot already in the repo, sometimes cropped
-  CODE       an excerpt read from the project's own source
-  HTML       a small drawing made from the project's own data
   DRAWINGS   an illustration of what the project does (tools/inside_drawings.py). Prefer this to a
              plain screenshot or a page of code.
 Entries with "pages" are papers: every page becomes its own picture. PowerPoint files are read
 from a PDF export passed as --slides=<file.pdf> (PowerPoint has to make that one).
 Pictures are re-encoded, so camera details such as location never reach the site.
 """
-import html
 import json
 import re
 import shutil
@@ -30,44 +27,20 @@ from inside_drawings import DRAWINGS, drawing_html  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "Gallery/public/inside"
-LABS = "University/CS Labs/"
 
 # slug -> (file, crop box as fractions of the picture: left, top, right, bottom)
 FULL = (0, 0, 1, 1)
 PHOTOS = {
-    "inventory-server": ("University/Inventory-Server/instructions/inventory_system_architecture.png", FULL),
     "space-invaders": ("University/Space-Invaders/Screenshot.png", FULL),
     "map-plotting-search": ("University/Map-Plotting-Search/Screenshot.png", FULL),
     "reddit-housing-research": ("University/Reddit-Housing-Research/Banner.png", FULL),
-    "todoist": ("University/Todoist/Screenshots/Example View 1.PNG", (0, 0.05, 1, 1)),
-    "first-python-programs": (LABS + "CCT111 - Python/Screenshot.png", FULL),
-    "my-mcp-server": ("AI/My MCP Server/Screenshot.png", FULL),
-    "vercel-ai-chat": ("AI/Vercel-AI-Chat/Screenshot.png", FULL),
-    "langchain-practice": ("AI/LangChain-Practice/Youtube Assistant/YouTube-Assistant.png", (0, 0.04, 1, 1)),
     "recurrly": ("Mobile/Recurrly/Screenshot.jpg", FULL),
-}
-
-# slug -> (file, text the excerpt starts at, number of lines)
-CODE = {
-    "computer-architecture": (LABS + "CSC258 - Assembly/lab4.s", "mystery:", 14),
-    "software-design": (LABS + "CSC207 - Java/Lab07/lab07/Evaluator.java", "    public void VisitBinOp", 13),
-    "introduction-to-computer-science": (LABS + "CSC148 - Python/lab8/tree.py", "        if self.is_empty():\n            return 0, 0", 10),
-    "cli-chat": ("AI/Cli-Chat/chatOllam.ts", "type Role", 6),
 }
 
 STYLE = """
 * { box-sizing: border-box } body { margin: 0; width: 800px; height: 500px; overflow: hidden;
   font-family: Inter, "Segoe UI", sans-serif; color: #1b2a3a }
-pre { margin: 0; font-family: "Cascadia Code", Consolas, monospace; font-weight: 500; line-height: 1.52; white-space: pre;
-  font-variant-ligatures: none }
-.code { height: 500px; padding: 0 36px; display: flex; align-items: center; background: #f8fbfe }
 """
-
-
-def text_size(lines: list[str]) -> int:
-    """The largest size (15 to 32 px) at which the whole excerpt fits its 800x500 picture"""
-    widest = max(len(line) for line in lines)
-    return max(15, min(32, int(728 / (widest * 0.587)), int(440 / (len(lines) * 1.52))))
 
 
 def slugify(name: str) -> str:
@@ -89,139 +62,6 @@ def photo(slug: str) -> Image.Image:
     image = ImageOps.exif_transpose(Image.open(ROOT / path)).convert("RGB")
     w, h = image.size
     return image.crop((round(left * w), round(top * h), round(right * w), round(bottom * h)))
-
-
-def code_html(slug: str) -> str:
-    from pygments import highlight
-    from pygments.formatters import HtmlFormatter
-    from pygments.lexers import get_lexer_for_filename
-
-    path, start, count = CODE[slug]
-    source = (ROOT / path).read_text(encoding="utf-8").replace("\r\n", "\n")
-    if start not in source:
-        raise SystemExit(f'{slug}: "{start}" is no longer in {path}')
-    lines = source[source.index(start):].split("\n")[:count]
-    indent = min(len(line) - len(line.lstrip()) for line in lines if line.strip())
-    text = "\n".join(line[indent:] for line in lines)
-    formatter = HtmlFormatter(style="friendly", nowrap=True)
-    lexer = get_lexer_for_filename("x.asm" if path.endswith(".s") else path)
-    css = HtmlFormatter(style="friendly").get_style_defs("pre")
-    return f"<style>{css} pre {{ background: none }}</style><div class='code'><pre style='font-size:{text_size(text.splitlines())}px'>{highlight(text, lexer, formatter)}</pre></div>"
-
-
-def puzzle_html() -> str:
-    """One of the Hua Rong Dao boards the solver was given, and the goal it has to reach."""
-    folder = ROOT / LABS / "CSC384 - Artificial Intelligence/A1 - Hua Rong Dao Solver"
-    boards = [b.split("\n") for b in (folder / "hard1.txt").read_text().replace("\r", "").strip().split("\n\n")]
-
-    def draw(rows, size=78):
-        parts = []
-        for y, row in enumerate(rows):
-            for x, cell in enumerate(row):
-                shape = {"2": (1, 1, "#e8b04a"), "^": (1, 2, "#3f8fc4"), "<": (2, 1, "#5fa56b")}.get(cell)
-                if cell == "1" and (y == 0 or rows[y - 1][x] != "1") and (x == 0 or row[x - 1] != "1"):
-                    shape = (2, 2, "#e07a5f")
-                if shape:
-                    w, h, fill = shape
-                    parts.append(f"<rect x='{x*size+4}' y='{y*size+4}' width='{w*size-8}' height='{h*size-8}' rx='12' fill='{fill}'/>")
-        return f"<svg width='{4*size}' height='{5*size}' style='background:#dbe7f0;border-radius:18px'>{''.join(parts)}</svg>"
-
-    return (
-        "<div style='height:500px;display:flex;align-items:center;justify-content:center;gap:34px;background:#f8fbfe'>"
-        + draw(boards[0])
-        + "<svg width='60' height='40'><path d='M4 20h48M36 6l16 14-16 14' fill='none' stroke='#4d5f71' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/></svg>"
-        + draw(boards[1])
-        + "</div>"
-    )
-
-
-def machine_html() -> str:
-    """The states of binaryIncrementar.vp, which adds one to a binary number."""
-    source = (ROOT / LABS / "CSC363 - Turing Machines/binaryIncrementar.vp").read_text(encoding="utf-8")
-    rules = re.findall(r"^(\w+)\s+\((\w+)\)\s+(\w+)\s+\((\w+)\)\s+\((\w+)\)", source, re.M)
-    show = {"BLANK": "␣"}
-    arrow = {"LEFT": "←", "RIGHT": "→", "STAY": "•"}
-    label = {}
-    for state, read, target, write, move in rules:
-        label.setdefault((state, target), []).append(f"{show.get(read, read)} : {show.get(write, write)} {arrow[move]}")
-
-    def text(x, y, key):
-        return "".join(f"<text x='{x}' y='{y + i * 27}' text-anchor='middle' font-size='22' fill='#4d5f71'>{t}</text>" for i, t in enumerate(label[key]))
-
-    def state(x, name, fill):
-        return f"<circle cx='{x}' cy='215' r='66' fill='{fill}'/><text x='{x}' y='224' text-anchor='middle' font-size='26' font-weight='700' fill='#fff'>{name}</text>"
-
-    line = "fill='none' stroke='#1b2a3a' stroke-width='4' marker-end='url(#a)'"
-    tape = "".join(
-        f"<rect x='{190 + i * 70}' y='375' width='62' height='62' rx='10' fill='{'#e8b04a' if i == 4 else '#dbe7f0'}'/>"
-        f"<text x='{221 + i * 70}' y='416' text-anchor='middle' font-size='30' font-weight='700' fill='#1b2a3a'>{c}</text>"
-        for i, c in enumerate(["", "1", "0", "1", "1", ""])
-    )
-    return f"""<svg width='800' height='500' style='background:#f8fbfe;font-family:Inter,"Segoe UI",sans-serif'>
-      <defs><marker id='a' viewBox='0 0 10 10' refX='8' refY='5' markerWidth='5' markerHeight='5' orient='auto-start-reverse'><path d='M0 0 10 5 0 10Z' fill='#1b2a3a'/></marker></defs>
-      <path d='M100 158C75 80 185 80 160 158' {line}/><path d='M375 158C350 80 460 80 430 158' {line}/>
-      <path d='M196 215H328' {line}/><path d='M471 215H603' {line}/>
-      {state(130, 'start', '#3f8fc4')}{state(403, 'carry', '#e07a5f')}{state(673, 'halt', '#5fa56b')}
-      {text(130, 48, ('start', 'start'))}{text(403, 75, ('carry', 'carry'))}{text(262, 200, ('start', 'carry'))}{text(537, 173, ('carry', 'halt'))}
-      {tape}</svg>"""
-
-
-def rag_html() -> str:
-    """The question and stored passages are the demo's own; the highlighted passage is the match."""
-    source = (ROOT / "AI/Rag-Demo/ingest.py").read_text(encoding="utf-8")
-    passages = re.findall(r'^\s+"([^"]{20,})",?\s*$', source, re.M)
-    match = next(p for p in passages if re.search(r"photosynth", p, re.I))
-    shown = [p for p in passages if p != match and "INSERT" not in p][:3]
-    shown.insert(1, match)
-    rows = "".join(
-        f"<div style='padding:13px 18px;border-radius:12px;font-size:20px;line-height:1.35;{'background:#ffe3a3;font-weight:600' if p == match else 'background:#fff;color:#4d5f71'}'>{html.escape(p)}</div>"
-        for p in shown
-    )
-    return f"""<div style='height:500px;padding:34px 40px;background:#dcebe0;display:flex;flex-direction:column;justify-content:center;gap:20px'>
-      <div style='align-self:flex-end;background:#2f6fe0;color:#fff;padding:14px 22px;border-radius:20px 20px 4px 20px;font-size:25px;font-weight:600'>How do plants make food?</div>
-      <div style='display:grid;gap:10px'>{rows}</div></div>"""
-
-
-def labels_html() -> str:
-    source = (ROOT / "Automation/GitHub Valley/lib/labels.sh").read_text(encoding="utf-8")
-
-    def items(name):
-        return re.findall(r'"([^"]+)"', re.search(rf"^{name}=\((.*)\)$", source, re.M)[1])
-
-    pairs = list(zip(items("NEW_NAMES") + items("RENAME_NEWS"), items("NEW_COLORS") + items("RENAME_COLORS")))
-    pills = ""
-    for name, colour in pairs:
-        r, g, b = (int(colour[i : i + 2], 16) for i in (0, 2, 4))
-        ink = "#1b2a3a" if r * 0.299 + g * 0.587 + b * 0.114 > 140 else "#fff"
-        pills += f"<span style='background:#{colour};color:{ink};padding:9px 17px;border-radius:99px;font-size:21px;font-weight:600'>{html.escape(name)}</span>"
-    return f"<div style='height:500px;padding:30px 36px;display:flex;flex-wrap:wrap;gap:12px;align-content:center;background:#f8fbfe'>{pills}</div>"
-
-
-def userscripts_html() -> str:
-    names = []
-    for path in sorted((ROOT / "Automation/Tampermonkey Valley").glob("*.js")):
-        names.append(re.search(r"@name\s+(.+)", path.read_text(encoding="utf-8"))[1].strip())
-    rows = "".join(
-        f"<div style='display:flex;align-items:center;gap:18px;font-size:24px;font-weight:500'><span style='width:50px;height:28px;border-radius:99px;background:#3f9b62;padding:4px;display:flex;justify-content:flex-end'><i style='width:20px;height:20px;border-radius:50%;background:#fff'></i></span>{html.escape(n)}</div>"
-        for n in names
-    )
-    return f"<div style='height:500px;padding:30px 44px;display:grid;align-content:center;gap:22px;background:#f8fbfe'>{rows}</div>"
-
-
-def plots() -> Image.Image:
-    """Four figures the notebooks produced, straight from their saved output."""
-    import base64
-    import io
-
-    sheet = Image.new("RGB", (1160, 830), "white")
-    wanted = [("lab03", 7, 0), ("lab07", 11, 1), ("lab06", 52, 0), ("lab07", 3, 1)]
-    for i, (lab, cell, output) in enumerate(wanted):
-        path = ROOT / LABS / f"CSC311 - Machine Learning/{lab}/{lab} - Solved.ipynb"
-        data = json.loads(path.read_text(encoding="utf-8"))["cells"][cell]["outputs"][output]["data"]["image/png"]
-        figure = Image.open(io.BytesIO(base64.b64decode("".join(data)))).convert("RGB")
-        figure = ImageOps.contain(figure, (560, 400))
-        sheet.paste(figure, (10 + i % 2 * 580, 10 + i // 2 * 415))
-    return sheet
 
 
 def ascii_frame() -> Image.Image:
@@ -260,15 +100,7 @@ def ascii_frame() -> Image.Image:
     return image
 
 
-HTML = {
-    "artificial-intelligence": puzzle_html,
-    "turing-machines": machine_html,
-    "rag-demo": rag_html,
-    "github-valley": labels_html,
-    "tampermonkey-valley": userscripts_html,
-}
 IMAGES = {
-    "machine-learning": plots,
     "ascii-terminal-player": ascii_frame,
 }
 
@@ -310,12 +142,8 @@ def main() -> None:
             save(photo(slug), slug, width)
         elif slug in IMAGES:
             save(IMAGES[slug](), slug, width)
-        elif slug in CODE:
-            pages.append((slug, code_html(slug), width))
         elif slug in DRAWINGS:
             pages.append((slug, drawing_html(slug), width))
-        elif slug in HTML:
-            pages.append((slug, HTML[slug](), width))
         else:
             raise SystemExit(f"{slug}: no picture recipe, add one to {Path(__file__).name}")
 

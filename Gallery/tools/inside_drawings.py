@@ -67,6 +67,219 @@ def envelope(x, y, w, h, body, flap):
     return shade(x, y, w, h, 12) + rect(x, y, w, h, body, 12) + path(f"M{x + 6} {y + 6}L{x + w / 2} {y + h * 0.58}L{x + w - 6} {y + 6}z", flap)
 
 
+# ---------- Course projects ----------
+def inventory_server():
+    def server(y, colour, dark, icon):
+        return shade(352, y, 178, 100, 18, 8) + rect(352, y, 178, 100, colour, 18) + rect(352, y + 66, 178, 34, dark, 14) + icon + "".join(dot(472 + i * 20, y + 34, 6, c) for i, c in enumerate(["#fff", "#8ff0b0"]))
+
+    def box(x, y, s=1):
+        return at(x, y, rect(0, 0, 62, 56, "#ffc857", 6) + rect(31, 0, 31, 56, "#eba92f", 6) + rect(25, 0, 12, 24, "#fff3d6"), s)
+
+    lines = "".join(path(d, stroke="#fff", width=10) for d in ["M214 250C290 250 270 94 352 94", "M214 250H352", "M214 250C290 250 270 406 352 406", "M530 94C590 94 580 250 620 250", "M530 250H620", "M530 406C590 406 580 250 620 250"])
+    cart = path("M376 72h12l10 34h34l8-24h-46", stroke="#fff", width=7) + dot(404, 118, 5, "#fff") + dot(426, 118, 5, "#fff")
+    tag = path("M384 222h28l24 24-28 28-24-24z", "#fff") + dot(396, 234, 5, "#7c4fd0")
+    key = dot(394, 398, 14, "none", "stroke='#fff' stroke-width='8'") + path("M408 398h32v12m-12-12v9", stroke="#fff", width=8)
+    store = shade(624, 142, 142, 226, 26, 9) + rect(624, 142, 142, 226, "#ffe9c2", 26) + "".join(f"<ellipse cx='695' cy='{y}' rx='71' ry='24' fill='{c}'/>" for y, c in [(368, "#f3cf92"), (292, "#f3cf92"), (218, "#f3cf92"), (144, "#fff7e6")])
+    split = dot(196, 250, 62, "#ffd23f") + path("M170 250h22m0 0 26-26m-26 26 26 26", stroke=INK, width=10)
+    return rect(0, 0, 800, 500, "#2f6fe0") + dot(440, 250, 270, "#4380ea") + lines + box(36, 122) + box(20, 222) + box(36, 322) + server(44, "#e0567a", "#bd3f61", cart) + server(200, "#7c4fd0", "#6239b0", tag) + server(356, "#2f9e8f", "#227a6e", key) + split + store
+
+
+def todoist():
+    board = shade(210, 58, 330, 410, 26, 12) + rect(210, 58, 330, 410, "#b9793f", 26) + rect(232, 88, 286, 358, PAPER, 10) + rect(310, 36, 130, 56, "#46536b", 14) + rect(350, 22, 50, 34, "#46536b", 16)
+    for i, (colour, w, done) in enumerate([("#2f9e62", 150, True), ("#2f9e62", 118, True), ("#f2a73b", 140, False), ("#e0567a", 100, False)]):
+        y = 124 + i * 78
+        board += rect(256, y, 46, 46, colour if done else "#fff", 12, f"stroke='{colour}' stroke-width='6'") + (tick(278, y + 23, 12, width=8) if done else "") + rect(324, y + 16, w, 15, "#b9c6cf" if done else "#6d7f8e", 7)
+    bell = at(130, 236, path("M0-78C40-78 54-46 54-8 54 26 62 36 76 50H-76C-62 36-54 26-54-8-54-46-40-78 0-78z", "#ffd23f") + path("M0-78C40-78 54-46 54-8 54 26 62 36 76 50H0z", "#f0b429") + dot(0, 64, 17, "#c98512") + dot(0, -82, 11, "#c98512"), 0.92, -12) + path("M36 160q-18 26-12 60M58 122q-8 6-14 14", stroke="#fff", width=9)
+    graph = "".join(rect(590 + i * 46, 400 - h, 34, h, c, 8) for i, (h, c) in enumerate([(90, "#5fd3c4"), (160, "#ffd23f"), (124, "#ff9d7a"), (226, "#fff")])) + rect(578, 400, 194, 12, "#fff", 6)
+    return rect(0, 0, 800, 500, "#e2574c") + dot(390, 250, 270, "#ea6a5f") + board + bell + graph
+
+
+# ---------- Labs ----------
+def artificial_intelligence():
+    slide = shade(34, 96, 212, 262, 20) + rect(34, 96, 212, 262, "#24407c", 20)
+    for x, y, w, h, c in [(0, 0, 2, 2, "#ff7d6e"), (2, 0, 1, 1, "#ffd23f"), (3, 0, 1, 2, "#5cb8f0"), (2, 1, 1, 1, "#ffd23f"), (0, 2, 1, 2, "#5cb8f0"), (1, 2, 2, 1, "#57c98a"), (1, 3, 2, 1, "#57c98a"), (3, 2, 1, 2, "#5cb8f0"), (0, 4, 1, 1, "#ffd23f"), (3, 4, 1, 1, "#ffd23f")]:
+        slide += rect(44 + x * 48, 106 + y * 48.4, w * 48 - 5, h * 48.4 - 5, c, 9)
+    four = shade(270, 120, 270, 236, 24) + rect(270, 120, 270, 236, "#2f7bf0", 24) + rect(254, 356, 302, 22, "#1d56b8", 11)
+    picks = {(0, 4): "r", (1, 4): "y", (2, 4): "r", (3, 4): "y", (4, 4): "y", (1, 3): "r", (2, 3): "y", (3, 3): "r", (2, 2): "r", (3, 2): "y", (4, 3): "y"}
+    for x in range(5):
+        for y in range(5):
+            four += dot(303 + x * 51, 149 + y * 44.5, 18, {"r": "#ff5d5d", "y": "#ffd23f"}.get(picks.get((x, y)), "#173a80"))
+    drop = dot(303 + 3 * 51, 78, 20, "#ff5d5d") + path("M456 34V16M436 40V24M476 40V24", stroke="#9fc4ff", width=6)
+    sea = shade(564, 122, 206, 206, 18) + rect(564, 122, 206, 206, "#39c0d0", 18) + "".join(rect(564 + i * 41.2, 122, 3, 206, "#7edbe5") + rect(564, 122 + i * 41.2, 206, 3, "#7edbe5") for i in range(1, 5))
+    sea += rect(571, 170, 116, 28, "#46536b", 14) + rect(695, 211, 28, 110, "#46536b", 14) + "".join(dot(x, y, 9, "#ff5d5d") for x, y in [(586, 184), (709, 266)]) + "".join(dot(x, y, 8, "#fff") for x, y in [(750, 143), (626, 266), (585, 307)])
+    return rect(0, 0, 800, 500, "#16295a") + dot(405, 250, 290, "#1d3570") + slide + four + drop + sea
+
+
+def machine_learning():
+    chart = shade(236, 60, 328, 380, 24, 12) + rect(236, 60, 328, 380, PAPER, 24) + path("M274 98V398H530", stroke="#8a97a8", width=6)
+    for i in range(26):
+        x = 292 + i * 9
+        t = i / 25
+        y = 372 - 236 * (1 - (2 * t - 1.05) ** 2) + sin(i * 2.7) * 19
+        chart += dot(x, round(y, 1), 7, "#3f8fe8")
+    curve = " ".join(f"{292 + 225 * i / 30:.1f} {372 - 236 * (1 - (2 * i / 30 - 1.05) ** 2):.1f}" for i in range(31))
+    chart += path("M" + curve, stroke="#f2542d", width=9)
+
+    tree = path("M120 130 70 238M120 130 172 238M70 238 38 346M70 238 104 346", stroke="#fff", width=8)
+    tree += rect(76, 96, 88, 62, "#ffd23f", 16) + words(120, 138, "?", 38, INK, "middle") + rect(34, 212, 72, 52, "#ffd23f", 14) + words(70, 249, "?", 30, INK, "middle")
+    tree += "".join(dot(x, y, 27, c) for x, y, c in [(174, 246, "#57c98a"), (38, 354, "#57c98a"), (106, 354, "#ff7d6e")])
+    groups = ""
+    for x, y, c, d in [(650, 142, "#ff9fc0", "#e0447a"), (716, 262, "#a9e8c4", "#1f8a55"), (640, 364, "#ffe08a", "#c47a00")]:
+        groups += dot(x, y, 62, c) + "".join(dot(round(x + r * cos(a), 1), round(y + r * sin(a), 1), 8, d) for a, r in [(0, 0), (0.4, 34), (1.6, 28), (2.7, 38), (3.9, 30), (5.2, 36)])
+    return rect(0, 0, 800, 500, "#12897f") + dot(400, 250, 280, "#1b988d") + chart + tree + groups
+
+
+def turing_machines():
+    tape = rect(-20, 316, 840, 104, "#fff3d6") + rect(-20, 402, 840, 18, "#ead2a2")
+    for i, c in enumerate(["", "1", "0", "1", "1", "", ""]):
+        x = 36 + i * 104
+        tape += rect(x, 330, 92, 66, "#ffd23f" if i == 3 else "#fffdf8", 12) + words(x + 46, 379, c, 46, INK, "middle")
+    machine = shade(214, 66, 340, 188, 30, 12) + rect(214, 66, 340, 188, "#6a4bbd", 30) + rect(214, 196, 340, 58, "#4f35a0", 26) + path("M354 254h60l-30 48z", "#4f35a0") + rect(246, 38, 38, 30, "#4f35a0", 6) + rect(484, 38, 38, 30, "#4f35a0", 6)
+    for x, c, name in [(274, "#8d74d6", "start"), (384, "#ffd23f", "carry"), (494, "#8d74d6", "halt")]:
+        machine += (dot(x, 130, 46, "#ffe99a", "opacity='.35'") if name == "carry" else "") + dot(x, 130, 34, c) + words(x, 233, name, 25, "#fff", "middle")
+    arrow = path("M176 200H92m24-24-24 24 24 24", stroke="#fff", width=12)
+    reels = "".join(dot(x, 368, 86, "#c2542c") + dot(x, 368, 62, "#e07a4f") + dot(x, 368, 18, "#fff3d6") for x in (-10, 810))
+    return rect(0, 0, 800, 500, "#f58a5c") + dot(384, 200, 250, "#f79b72") + tape + reels + machine + arrow
+
+
+def computer_architecture():
+    traces = ""
+    for i, y in enumerate([154, 202, 250, 298, 346]):
+        out = (i - 2) * 52
+        for side in (-1, 1):
+            traces += path(f"M{400 + side * 130} {y}H{400 + side * 190}L{400 + side * 236} {250 + out * 1.6:.0f}H{400 + side * 330}", stroke="#8fe3a4", width=8) + dot(400 + side * 336, round(250 + out * 1.6), 14, "#ffd23f") + dot(400 + side * 336, round(250 + out * 1.6), 6, "#0f5c43")
+    for x in [304, 352, 400, 448, 496]:
+        traces += path(f"M{x} 120V44M{x} 380V456", stroke="#8fe3a4", width=8) + dot(x, 40, 11, "#ffd23f") + dot(x, 460, 11, "#ffd23f")
+    pins = "".join(rect(x, y - 9, 30, 18, "#dfe6ee", 4) for x in (254, 516) for y in (154, 202, 250, 298, 346)) + "".join(rect(x - 9, y, 18, 30, "#dfe6ee", 4) for y in (104, 366) for x in (304, 352, 400, 448, 496))
+    chip = shade(270, 120, 260, 260, 26, 12) + rect(270, 120, 260, 260, "#20313f", 26) + rect(292, 142, 216, 216, "#2d4454", 16)
+    # A stack: every recursive call sits on the one before it
+    for i, (c, n) in enumerate([("#ff7d6e", "n = 0"), ("#ffb52e", "n = 1"), ("#5fd3c4", "n = 2"), ("#7cc4ff", "n = 3")]):
+        chip += rect(312, 158 + i * 47, 176, 40, c, 9) + words(400, 187 + i * 47, n, 26, INK, "middle")
+    return rect(0, 0, 800, 500, "#0f5c43") + rect(24, 24, 752, 452, "#14704f", 30) + traces + pins + chip
+
+
+def software_design():
+    links = path("M400 118 256 240M400 118 556 240M256 240 166 374M256 240 346 374", stroke="#fff", width=11)
+
+    def node(x, y, text, fill, dark, r=56):
+        return dot(x + 4, y + 9, r, "#0b1624", "opacity='.18'") + dot(x, y, r, dark) + dot(x, y - 5, r, fill) + words(x, y + 14, text, 54, "#fff" if fill != "#fffdf8" else INK, "middle", 800)
+
+    tree = node(400, 118, "×", "#f2542d", "#c43c1a", 64) + node(256, 240, "+", "#f2542d", "#c43c1a", 60) + node(556, 240, "2", PAPER, "#d9cfee") + node(166, 374, "3", PAPER, "#d9cfee") + node(346, 374, "4", PAPER, "#d9cfee")
+    answer = shade(486, 338, 230, 104, 28, 9) + rect(486, 338, 230, 104, "#ffd23f", 28) + words(601, 412, "= 14", 62, INK, "middle", 800)
+    return rect(0, 0, 800, 500, "#7b4fd6") + dot(400, 250, 280, "#8a61df") + links + tree + answer
+
+
+def introduction_to_computer_science():
+    ground = path("M0 356Q200 326 400 344T800 336V500H0z", "#8a5a35") + path("M0 356Q200 326 400 344T800 336V366Q600 372 400 372T0 384z", "#6fb35a")
+    trunk = path("M400 356V250M400 262 262 176M400 262 538 176M262 176 196 92M262 176 326 84M538 176 474 84M538 176 604 92", stroke="#7a5233", width=20)
+    crown = "".join(dot(x, y, r, c) for x, y, r, c in [(196, 104, 78, "#5fa552"), (604, 104, 78, "#5fa552"), (330, 90, 88, "#6fb35a"), (470, 90, 88, "#6fb35a"), (400, 150, 96, "#79bd63"), (262, 180, 74, "#6fb35a"), (538, 180, 74, "#6fb35a")])
+
+    def fruit(x, y, n, c="#e0445f"):
+        return dot(x, y, 34, c) + words(x, y + 12, n, 34, "#fff", "middle")
+
+    fruits = fruit(400, 246, "8", "#c22f4a") + fruit(262, 170, "4") + fruit(538, 170, "12") + fruit(196, 80, "2") + fruit(326, 72, "6") + fruit(474, 72, "10") + fruit(604, 80, "14")
+    chain = ""
+    for i, n in enumerate(["3", "5", "7", "9"]):
+        x = 116 + i * 152
+        chain += rect(x, 402, 104, 66, "#ffd9a0", 12) + rect(x + 68, 402, 36, 66, "#f2a73b", 12) + words(x + 34, 448, n, 36, INK, "middle") + (path(f"M{x + 88} 435h54m-13-12 13 12-13 12", stroke="#fff", width=8) if i < 3 else "")
+    return rect(0, 0, 800, 500, "#a9dff2") + dot(700, 260, 40, "#fff3c4") + ground + crown + trunk + fruits + chain
+
+
+def first_python_programs():
+    bars = "".join(rect(40 + i * 76, 372 - h, 56, h, c, 10) for i, (h, c) in enumerate([(90, "#ff9d7a"), (150, "#ffb52e"), (118, "#ff7d6e")])) + "".join(rect(560 + i * 76, 372 - h, 56, h, c, 10) for i, (h, c) in enumerate([(178, "#ff7d6e"), (264, "#ffb52e"), (206, "#ff9d7a")]))
+    pear = "M0-168C46-168 62-118 78-70 96-22 126 10 126 62 126 124 70 164 0 164S-126 124-126 62C-126 10-96-22-78-70-62-118-46-168 0-168z"
+    fruit = at(404, 204, path(pear, "#2f6b3c"), 1.02) + at(400, 200, path(pear, "#3f8a4c") + at(0, 4, path(pear, "#cfe36a"), 0.9) + at(0, 8, path(pear, "#f3efa0"), 0.76) + dot(0, 62, 58, "#8a5230") + dot(-8, 54, 46, "#a5683f") + dot(-22, 38, 13, "#c98a5c"))
+    word = ""
+    for i, c in enumerate("AVO_ADO"):
+        x = 176 + i * 66
+        word += rect(x, 402, 56, 66, PAPER if c != "_" else "#ffd23f", 12) + words(x + 28, 450, c if c != "_" else "?", 40, INK, "middle")
+    return rect(0, 0, 800, 500, "#f7d9ea") + dot(400, 210, 230, "#fbe6f1") + rect(28, 372, 744, 10, "#c77ba3", 5) + bars + fruit + word
+
+
+# ---------- AI ----------
+def rag_demo():
+    def sheet(x, y, turn, body="", fill="#fff", ink="#c9d6cf"):
+        return at(x, y, rect(-84, -112, 180, 236, "#0b1624", 14, "opacity='.14'") + rect(-90, -120, 180, 236, fill, 14) + (body or "".join(rect(-66, -88 + i * 28, w, 12, ink, 6) for i, w in enumerate([130, 108, 124, 90, 130, 112, 70]))), 1, turn)
+
+    leaf = path("M0 40C-62 20-62-50 0-92 62-50 62 20 0 40z", "#3cb974") + path("M0 40C62 20 62-50 0-92z", "#2f9e62") + path("M0 66V-50M0 6 26-18M0 22-26-2", stroke="#e6ffef", width=7)
+    found = sheet(400, 268, 0, at(0, -10, leaf, 0.86) + rect(-62, 66, 124, 12, "#d9a520", 6) + rect(-44, 88, 88, 12, "#d9a520", 6), "#ffe08a")
+    others = sheet(130, 320, -14) + sheet(236, 292, -7) + sheet(670, 320, 14) + sheet(564, 292, 7)
+    glass = path("M494 366L574 446", stroke="#1b2a3a", width=26) + f"<circle cx='412' cy='262' r='122' fill='#fff' fill-opacity='.16' stroke='{INK}' stroke-width='20'/>"
+    ask = shade(204, 28, 392, 72, 36, 7) + rect(204, 28, 392, 72, "#2f6fe0", 36) + path("M480 92l44 34-6-38z", "#2f6fe0") + words(400, 74, "How do plants make food?", 28, "#fff", "middle")
+    return rect(0, 0, 800, 500, "#1f8a68") + dot(400, 290, 260, "#2b9b78") + others + found + glass + ask
+
+
+def my_mcp_server():
+    cloud = dot(66, -46, 38, "#ffd23f") + path("M-70 40a40 40 0 0 1 4-80 58 58 0 0 1 108-10 45 45 0 0 1 6 90z", "#fff")
+    parcel = path("M0-74l78 36v78L0 76l-78-36v-78z", "#ffc77d") + path("M0-2l78-36v78L0 76z", "#dd9a4c") + path("M-78-38L0-2l78-36L0-74z", "#ffe3b8") + path("M-39-56 39-20V10", stroke="#c2803a", width=11)
+    pin = path("M0 46C-34 6-42-10-42-28a42 42 0 0 1 84 0C42-10 34 6 0 46z", "#2f6fe0") + dot(0, -28, 16, "#fff")
+    box = shade(190, 288, 420, 172, 22, 12) + rect(190, 288, 420, 172, "#e0445f", 22) + rect(190, 396, 420, 64, "#bd2f49", 20) + rect(174, 268, 452, 52, "#f0607a", 16) + rect(352, 298, 96, 54, "#ffd23f", 12) + rect(384, 314, 32, 22, "#a8620c", 6)
+    lid = path("M196 268 148 176", stroke="#bd2f49", width=22) + path("M604 268 652 176", stroke="#bd2f49", width=22)
+    sparks = "".join(path(f"M{x} {y - 18}v36m-18-18h36", stroke="#fff", width=8) for x, y in [(96, 96), (712, 104), (92, 372), (716, 380)])
+    return rect(0, 0, 800, 500, "#4a55c8") + dot(400, 250, 270, "#5a66d8") + sparks + lid + at(298, 174, cloud, 1.08) + at(502, 194, parcel, 1.08) + at(502, 76, pin, 0.9) + box
+
+
+def vercel_ai_chat():
+    ask = shade(250, 40, 494, 88, 40, 8) + rect(250, 40, 494, 88, "#fff", 40) + path("M690 112l44 40-2-56z", "#fff") + words(497, 96, "Weather in Toronto?", 38, "#1f4fa8", "middle")
+    card = shade(70, 172, 500, 222, 36, 10) + rect(70, 172, 500, 222, "#143a7d", 36) + path("M116 372l-40 50 86-34z", "#143a7d")
+    card += dot(236, 244, 40, "#ffd23f") + path("M126 340a42 42 0 0 1 4-84 60 60 0 0 1 112-8 46 46 0 0 1 6 92z", "#fff") + words(326, 300, "18°", 112, "#fff", "start", 800)
+    card += path("M340 330q-22 28 0 42 22-14 0-42z", "#7cc4ff") + words(370, 366, "72% humid", 30, "#bfe0ff", weight=600)
+    typing = shade(604, 316, 150, 78, 39, 7) + rect(604, 316, 150, 78, "#ffd23f", 39) + "".join(dot(644 + i * 36, 355, 11, INK, f"opacity='{o}'") for i, o in enumerate([1, 0.65, 0.35]))
+    return rect(0, 0, 800, 500, "#3d9be9") + path("M0 420Q200 370 420 420T800 400V500H0z", "#58adf0") + ask + card + typing
+
+
+def langchain_practice():
+    def link(x, y, colour):
+        return rect(x, y, 116, 62, "none", 31, f"stroke='{colour}' stroke-width='18'")
+
+    chain = link(286, 224, "#ffd23f") + link(400, 224, "#f0a92e") + path("M385 224h-32", stroke="#ffd23f", width=18)
+    tag = shade(52, 120, 244, 244, 122, 10) + dot(174, 242, 122, "#e0567a") + dot(174, 242, 100, "#ee7192") + dot(174, 148, 13, "#8f2546")
+    tag += dot(174, 232, 31, "#fff") + "".join(dot(x, y, 14, "#fff") for x, y in [(132, 202), (156, 176), (192, 176), (216, 202)]) + words(174, 312, "Name?", 38, "#fff", "middle")
+    video = shade(502, 132, 260, 196, 26, 10) + rect(502, 132, 260, 196, "#fff", 26) + rect(518, 148, 228, 134, "#e5313f", 16) + path("M610 182v66l58-33z", "#fff") + rect(518, 298, 228, 10, "#dbe3ea", 5) + rect(518, 298, 96, 10, "#e5313f", 5) + dot(614, 303, 11, "#e5313f")
+    ask = rect(548, 354, 214, 70, PAPER, 35) + path("M700 362l32-32 6 40z", PAPER) + words(655, 401, "What is it about?", 24, INK, "middle")
+    return rect(0, 0, 800, 500, "#17766f") + dot(400, 250, 280, "#208880") + chain + tag + video + ask
+
+
+def cli_chat():
+    out = rect(0, 0, 800, 500, "#f2b63c") + dot(400, 250, 290, "#f6c55f")
+    out += shade(110, 50, 580, 386, 28, 14) + rect(110, 50, 580, 386, "#1c2433", 28) + path("M110 108V78a28 28 0 0 1 28-28h524a28 28 0 0 1 28 28v30z", "#34415a") + "".join(dot(146 + i * 30, 79, 9, c) for i, c in enumerate(["#ff7d6e", "#ffd23f", "#57c98a"]))
+    out += rect(400, 134, 256, 64, "#3f8fe8", 16) + words(528, 177, "Hello there", 32, "#fff", "middle")
+    out += rect(144, 222, 316, 64, "#57c98a", 16) + words(302, 265, "How can I help?", 32, INK, "middle")
+    return out + path("M150 330l32 28-32 28", stroke="#ffd23f", width=13) + rect(206, 334, 28, 50, "#fff", 4) + rect(256, 352, 190, 14, "#4a5a78", 7) + rect(466, 352, 90, 14, "#4a5a78", 7)
+
+
+# ---------- Automation ----------
+def github_valley():
+    hills = path("M-40 330L150 90 330 330z", "#8fa3b5") + path("M150 90l-45 57 30-6 18 24 20-26 22 10z", "#fff") + path("M470 330L650 70 850 330z", "#7d92a6") + path("M650 70l-46 66 30-8 20 26 20-28 26 8z", "#fff") + path("M0 300Q200 250 400 290T800 280V500H0z", "#6fb35a") + path("M0 400Q300 360 800 400V500H0z", "#5fa552")
+    sun = dot(400, 116, 50, "#ffd23f") + "".join(path(f"M{400 + 66 * cos(a):.1f} {116 + 66 * sin(a):.1f}L{400 + 84 * cos(a):.1f} {116 + 84 * sin(a):.1f}", stroke="#ffd23f", width=9) for a in [i * pi / 4 for i in range(8)])
+    crates = ""
+    for x in (40, 290, 540):
+        crates += shade(x, 226, 220, 210, 16, 10) + rect(x, 226, 220, 210, "#c98f55", 16) + rect(x, 226, 220, 30, "#a8713c", 12) + rect(x, 406, 220, 30, "#a8713c", 12)
+        for i, (name, c, ink) in enumerate([("Bug", "#d93f0b", "#fff"), ("Feature", "#a2eeef", INK), ("Done", "#0e7a0d", "#fff")]):
+            y = 266 + i * 46
+            crates += path(f"M{x + 26} {y + 19}l22-19h132a10 10 0 0 1 10 10v18a10 10 0 0 1-10 10H{x + 48}z", c) + dot(x + 50, y + 19, 5, "#fff" if ink == "#fff" else INK) + words(x + 122, y + 28, name, 25, ink, "middle")
+    return rect(0, 0, 800, 500, "#bfe6f5") + hills + sun + crates
+
+
+def tampermonkey_valley():
+    out = rect(0, 0, 800, 500, "#f2643d") + dot(400, 250, 290, "#f57a57")
+    out += shade(130, 60, 540, 380, 26, 14) + rect(130, 60, 540, 380, PAPER, 26) + path("M130 118V86a26 26 0 0 1 26-26h488a26 26 0 0 1 26 26v32z", "#33415c") + "".join(dot(164 + i * 28, 89, 8, c) for i, c in enumerate(["#ff8a80", "#ffd479", "#8fe3a4"])) + rect(262, 76, 370, 26, "#56668a", 13)
+    out += rect(280, 212, 240, 124, "#2f9e62", 62) + dot(458, 274, 48, "#fff") + tick(342, 276, 22, width=13)
+
+    def patch(x, y, colour, icon):
+        return dot(x + 3, y + 7, 46, "#0b1624", "opacity='.16'") + dot(x, y, 46, colour) + at(x, y, icon)
+
+    line = lambda d, w=8: path(d, stroke="#fff", width=w)
+    moon = path("M8-26A27 27 0 1 0 26 12 22 22 0 0 1 8-26z", "#fff")
+    full = line("M-22-8V-22H-8M22-8V-22H8M-22 8V22H-8M22 8V22H8")
+    sideways = line("M-24 0H24M12-12 24 0 12 12M-12-12-24 0-12 12")
+    stretch = rect(-15, -20, 30, 40, "none", 5, "stroke='#fff' stroke-width='7'") + line("M-28-8v16M28-8v16", 7)
+    hide = rect(-7, -25, 14, 50, "#fff", 7) + line("M-24 22 24-22", 7)
+    play = path("M-13-20v40l34-20z", "#fff")
+    stop = line("M0-24V8m-12-10L0 10 12-2M-20 24h40")
+    return out + patch(154, 190, "#4b3fb0", moon) + patch(154, 326, "#2f6fe0", full) + patch(646, 190, "#e0445f", play) + patch(646, 326, "#8a5be0", sideways) + patch(276, 412, "#c47a00", stop) + patch(400, 412, "#12897f", hide) + patch(524, 412, "#46536b", stretch)
+
+
 # ---------- Coursework ----------
 def databases():
     def table(x, y, name, colour, rows):
@@ -319,6 +532,10 @@ def android_codelabs():
 DRAWINGS = {
     make.__name__.replace("_", "-"): make
     for make in (
+        inventory_server, todoist, artificial_intelligence, machine_learning, turing_machines,
+        computer_architecture, software_design, introduction_to_computer_science, first_python_programs, rag_demo,
+        my_mcp_server, vercel_ai_chat, langchain_practice, cli_chat, github_valley,
+        tampermonkey_valley,
         databases, hono_practice, redis_learning, web_scrapers, opentelemetry_demo, n8n_workflows, bullmq_demo,
         webhook_demo, next_js_oauth, github_actions_reference, vitest_testing, bun_playground, pino_demo,
         bots_and_hooks, git_practice, script_valley, screen_recorder, image_resizer, gallery_bookmark_viewer, android_codelabs,
