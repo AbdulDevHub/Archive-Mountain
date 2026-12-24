@@ -285,6 +285,12 @@
   height: 1px;
 }
 
+/* The snowman on the pile is a button (Effects/Snow Drift/snow-pile.js), so a keyboard can make him throw */
+.snow-pile__snowman:focus-visible {
+  outline: 3px solid var(--summit);
+  outline-offset: 2px;
+}
+
 /* Takes the drag that rolls a snowball */
 .panel__grab {
   position: absolute;

@@ -128,6 +128,18 @@
     "folder": "Effects/Snow Drift"
   },
   {
+    "name": "Snow Bank",
+    "slug": "snow-bank",
+    "group": "WebGL & Canvas",
+    "description": "A snow bank along the bottom of the page; push the snow aside and click the snowman to make him throw a snowball",
+    "tags": [
+      "Canvas",
+      "JavaScript",
+      "Pointer Events"
+    ],
+    "folder": "Effects/Snow Bank"
+  },
+  {
     "name": "Loading Animation 2",
     "slug": "loading-animation-2",
     "group": "Loaders",

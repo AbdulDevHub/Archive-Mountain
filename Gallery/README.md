@@ -26,7 +26,7 @@ A cave door in the hillside leads to `/inside/`, a second page for work that has
 
 ## Features
 
-- **Fly-to navigation**: valleys, labels, the dock and the arrow keys all move the camera. The side panel (a draggable bottom sheet on phones) is a wooden notice board with a painted view of the valley (`ui/valleyScene.ts`) and that section's cards pinned to it. In winter, snow piles up on its beam and can be rolled into a snowball (`ui/boardSnow.ts`). The view, the wood and the trimmings follow the same time and season as the island, and the camera shifts so the panel never covers what you're looking at.
+- **Fly-to navigation**: valleys, labels, the dock and the arrow keys all move the camera. The side panel (a draggable bottom sheet on phones) is a wooden notice board with a painted view of the valley (`ui/valleyScene.ts`) and that section's cards pinned to it. In winter, snow piles up on its beam and can be rolled into a snowball, a passing mouse pushes it aside, and a snowman standing in it throws a snowball when you click him (`ui/boardSnow.ts`). The view, the wood and the trimmings follow the same time and season as the island, and the camera shifts so the panel never covers what you're looking at.
 - **Deep links and Back**: `#apps` opens a valley and `#tools/dupehunt` also highlights a card. The browser's Back button flies you back out.
 - **Search** (`/` or `Ctrl+K`): ranked across names, blurbs and tech tags. Picking a result flies to the project and highlights its card.
 - **An object for every project**: hover one to see what it is, click it to open the project. On a phone the first tap shows a card. Hovering a card in the panel lights up its object on the island.

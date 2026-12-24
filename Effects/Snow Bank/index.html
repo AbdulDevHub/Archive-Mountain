@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Snow Bank</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --night: #1a1a19;
+        --raised: #242422;
+        --card: #2e2e2c;
+        --line: #3b3b38;
+        --ink: #f5f4ef;
+        --ink-soft: #adaba3;
+        --ember: #e07a55;
+        --ember-soft: #f0a283;
+        --font-display: "Fraunces", Georgia, serif;
+        --font-ui: "Inter", system-ui, sans-serif;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        background: var(--night);
+        color: var(--ink);
+        font: 16px/1.6 var(--font-ui);
+      }
+
+      .page {
+        position: relative;
+        min-height: 100%;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 72px 24px 200px; /* room for the bank and the snowman */
+        text-align: center;
+      }
+
+      .title {
+        margin: 0 0 16px;
+        font: 300 clamp(40px, 7vw, 64px) / 1.05 var(--font-display);
+        letter-spacing: -0.02em;
+      }
+
+      .title em {
+        color: var(--ember);
+        font-style: normal;
+      }
+
+      .lead {
+        max-width: 460px;
+        margin: 0;
+        color: var(--ink-soft);
+      }
+
+      /* Covers the window: flakes fall from the top and the bank lies along the bottom */
+      .bank {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none; /* only the snow and the snowman take the pointer */
+      }
+
+      .bank[hidden] {
+        display: none;
+      }
+
+      .bank__close {
+        position: absolute;
+        right: 18px;
+        bottom: 104px;
+        z-index: 6;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--line);
+        color: var(--ink);
+        cursor: pointer;
+        pointer-events: auto;
+      }
+
+      .bank__close:hover {
+        background: #4a4a46;
+      }
+
+      .back {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        height: 40px;
+        padding: 0 16px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--card);
+        color: var(--ink);
+        font: 500 14px/1 var(--font-ui);
+        cursor: pointer;
+      }
+
+      .back[hidden] {
+        display: none;
+      }
+
+      button:focus-visible {
+        outline: 2px solid var(--ember);
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <h1 class="title">Snowed <em>In</em></h1>
+      <p class="lead">Push the snow out of the way with your mouse, or drag a finger through it. Click the snowman and he throws a snowball.</p>
+    </main>
+
+    <div class="bank" id="bank">
+      <button type="button" class="bank__close" id="close" aria-label="Clear the snow away">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <button type="button" class="back" id="back" hidden>Let it snow</button>
+
+    <script src="snow-bank.js"></script>
+    <script>
+      const bank = document.querySelector("#bank");
+      const back = document.querySelector("#back");
+      let snow = createSnowBank({ host: bank });
+
+      document.querySelector("#close").addEventListener("click", () => {
+        snow.destroy();
+        bank.hidden = true;
+        back.hidden = false;
+        back.focus();
+      });
+      back.addEventListener("click", () => {
+        bank.hidden = false;
+        back.hidden = true;
+        snow = createSnowBank({ host: bank });
+      });
+    </script>
+  </body>
+</html>
