@@ -6,7 +6,7 @@ import { INSIDE, INSIDE_COUNT } from "./src/data/inside.ts"
 import { PROJECTS } from "./src/data/projects.ts"
 import { SITE_URL, sitemapXml, structuredDataHtml } from "./src/data/seo.ts"
 import { renderDirectoryHtml } from "./src/ui/directory.ts"
-import { renderInsideHtml, renderInsideMenuHtml, renderCaveHtml, renderLakeHtml } from "./src/ui/insidePage.ts"
+import { renderInsideHtml, renderInsideMenuHtml, renderCaveHtml, renderLakeHtml, renderTrackHtml } from "./src/ui/insidePage.ts"
 
 const galleryDir = import.meta.dirname
 const repoRoot = resolve(galleryDir, "..")
@@ -54,6 +54,7 @@ function prerenderInside(): Plugin {
         .replace("<!--inside-layers-->", () => renderInsideHtml(INSIDE))
         .replace("<!--inside-cave-->", () => renderCaveHtml())
         .replace("<!--inside-lake-->", () => renderLakeHtml())
+        .replace("<!--inside-track-->", () => renderTrackHtml(INSIDE))
         .replaceAll("%INSIDE_COUNT%", String(INSIDE_COUNT)),
   }
 }

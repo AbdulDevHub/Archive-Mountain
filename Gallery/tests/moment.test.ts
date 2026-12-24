@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { parseMoment, resolveMoment } from "../src/ui/skyMenu.ts"
+import { gemStops, railAt } from "../src/inside/mineCart.ts"
+import { parseMoment, resolveMoment, timeOf } from "../src/ui/skyMenu.ts"
 import { daylightAt } from "../src/world/lighting.ts"
 import { LOOKS, SEASONS, seasonOf, sunHour } from "../src/world/seasons.ts"
 
@@ -59,5 +60,28 @@ describe("time and season choice", () => {
       expect(daylightAt(sunHour(night.hour, season)).night).toBe(1)
       expect(daylightAt(sunHour(day.hour, season)).night).toBe(0)
     }
+  })
+})
+
+describe("the notice board's hour", () => {
+  it("names each part of the day in every season", () => {
+    for (const season of SEASONS) {
+      for (const time of ["dawn", "day", "sunset", "night"] as const) {
+        expect(timeOf(resolveMoment({ time, season }, new Date()).hour, season), `${season} ${time}`).toBe(time)
+      }
+    }
+  })
+})
+
+describe("the mine cart", () => {
+  it("lays one gem per layer, in order and on the track", () => {
+    const stops = gemStops([700, 1800, 6000, 9000], 800, 9200)
+    expect(stops).toEqual([...stops].sort((a, b) => a - b))
+    expect(stops.every((stop) => stop > 0 && stop < 1)).toBe(true)
+    expect(gemStops([700], 800, 0)).toEqual([0.03])
+  })
+
+  it("keeps the rail inside its strip", () => {
+    for (let t = -0.1; t <= 1.1; t += 0.01) expect(railAt(t)).toBeGreaterThan(30), expect(railAt(t)).toBeLessThan(66)
   })
 })

@@ -31,6 +31,19 @@ const props: Record<string, string> = {
   support: `<path d="M16 124V22h14V124zM150 124V22h14V124z" fill="#8a5f3c"/><path d="M24 124V22h6V124zM158 124V22h6V124z" fill="#6d4728"/><path d="M4 8h172v18H4z" fill="#9c6d45"/><path d="M4 18h172v8H4z" fill="#7a5233"/><path d="M30 56 60 26h12L30 68zM150 56 120 26h-12l42 42z" fill="#7a5233"/>${lanternAt(90, 54)}`,
 }
 
+/** The track along the bottom of the page, with one gem per layer. mineCart.ts lays the rail and moves the cart; the page scrolls without it. */
+export function renderTrack(gems: readonly [light: string, dark: string][]): string {
+  const load = gems.map(([light, dark], i) => `<g class="cart__gem">${gem(-18 + i * (36 / Math.max(1, gems.length - 1)), -29 - (i % 2) * 3, 11, 16 + (i % 3) * 3, -18 + i * 6, light, dark)}</g>`).join("")
+  const wheel = (x: number) => `<g transform="translate(${x} -8)"><g class="cart__wheel"><circle r="8" fill="#2a1d17"/><path d="M-6.500 0h13M0-6.500v13" stroke="#b9c0c6" stroke-width="2.500"/><circle r="2.800" fill="#e4e9ec"/></g></g>`
+  return `<div class="track" id="track" aria-hidden="true" hidden>
+    <svg preserveAspectRatio="none"><path class="track__bank"/><path class="track__ties"/><path class="track__rail"/>${gems.map(([light, dark]) => `<g class="track__gem">${gem(-5, 0, 8, 14, -16, light, dark)}${gem(4, 0, 10, 20, 8, light, dark)}</g>`).join("")}</svg>
+    <div class="cart" id="cart"><svg viewBox="-40 -66 80 68">${load}
+      <path d="M-29-32h58l-7 22h-44z" fill="#8a969e"/><path d="M0-32h29l-7 22H0z" fill="#6f7b84"/><path d="M-32-36h64v6h-64z" fill="#c3cdd3"/>
+      <circle cx="35" cy="-24" r="13" fill="#ffb04a" opacity=".3"/><path d="M31-31h8l2 12H29z" fill="#ffd98a"/><path d="M30-34h10v3H30zM28-19h14v3H28z" fill="#2a1d17"/>
+      ${wheel(-15)}${wheel(15)}</svg></div>
+  </div>`
+}
+
 /** What stands on the left and right of the ledge above each layer */
 const LEDGES: Record<string, [left: string, right: string]> = {
   "course-projects": ["", ""],

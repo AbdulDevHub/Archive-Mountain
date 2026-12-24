@@ -1,7 +1,7 @@
 /* Inside The Mountain: a lantern-lit walk down through the rock, from the mine door to an underground lake. Colours per layer come from ui/insidePage.ts */
 html {
   background: #3b2a21;
-  scroll-padding-top: 88px;
+  scroll-padding-block: 88px 96px;
 }
 
 html:has(dialog[open]) {
@@ -566,7 +566,7 @@ html:has(dialog[open]) {
 .lake {
   position: relative;
   overflow-x: clip;
-  padding: 24px 24px 80px;
+  padding: 24px 24px 150px;
   background: linear-gradient(#176478, #0f4456);
   text-align: center;
 }
@@ -586,6 +586,115 @@ html:has(dialog[open]) {
 
 .lake a:hover {
   color: #fff;
+}
+
+/* ---------- The mine cart ---------- */
+.track {
+  position: fixed;
+  z-index: 9;
+  inset: auto 0 0;
+  height: 76px;
+  cursor: pointer;
+  user-select: none;
+  /* Only the rail and the cart can be clicked, not the air above them */
+  pointer-events: none;
+}
+
+/* Dims the page just behind the rail, so the cart never sits on top of bright text */
+.track::before {
+  content: "";
+  position: absolute;
+  inset: -44px 0 0;
+  background: linear-gradient(transparent, rgb(27 18 14 / 0.82) 62%);
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.track.is-rolling::before {
+  opacity: 1;
+}
+
+.track[hidden] {
+  display: none;
+}
+
+.track > svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.track__bank {
+  fill: #2b1e18;
+  pointer-events: auto;
+}
+
+.track__ties,
+.track__rail {
+  fill: none;
+  pointer-events: none;
+}
+
+.track__ties {
+  stroke: #8a5f3c;
+  stroke-width: 6;
+}
+
+.track__rail {
+  stroke: #c3cad0;
+  stroke-width: 3.500;
+}
+
+.track__gem {
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.track__gem.is-taken {
+  opacity: 0;
+}
+
+.cart {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  cursor: grab;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.is-pulling,
+.is-pulling .cart {
+  cursor: grabbing;
+}
+
+/* The wheels stand on the cart's own 0, 0 */
+.cart > svg {
+  position: absolute;
+  bottom: -2px;
+  left: -40px;
+  width: 80px;
+  height: 68px;
+}
+
+.cart__gem {
+  opacity: 0;
+  transform: translateY(-14px);
+  transition: opacity 0.2s var(--ease-out), transform 0.35s var(--ease-out);
+}
+
+.cart__gem.is-taken {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track__gem,
+  .cart__gem {
+    transition: none;
+  }
 }
 
 /* ---------- Smaller screens ---------- */
@@ -655,13 +764,18 @@ html:has(dialog[open]) {
 
   .layer__cards .card {
     display: grid;
-    grid-template-columns: 124px minmax(0, 1fr);
+    grid-template-columns: 148px minmax(0, 1fr);
   }
 
   .layer__cards .card__image {
-    height: 100%;
-    min-height: 112px;
+    /* The whole picture, small, instead of a slice of it */
+    align-self: start;
+    width: calc(100% - 12px);
+    height: auto;
+    aspect-ratio: 16 / 10;
+    margin: 14px 0 14px 12px;
     border: 0;
+    border-radius: 8px;
   }
 
   .reader__count {

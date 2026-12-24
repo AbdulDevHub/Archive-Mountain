@@ -8,8 +8,9 @@ Run it from the repo root after adding an entry to Gallery/inside.json:
 With slugs it makes only those. Each entry gets its picture from one of these:
   PHOTOS     a screenshot already in the repo, sometimes cropped
   CODE       an excerpt read from the project's own source
-  TERMINAL   output captured from a real run (tools/inside-captures/*.txt)
-  DRAWN      a small drawing made from the project's own data
+  HTML       a small drawing made from the project's own data
+  DRAWINGS   an illustration of what the project does (tools/inside_drawings.py). Prefer this to a
+             plain screenshot or a page of code.
 Entries with "pages" are papers: every page becomes its own picture. PowerPoint files are read
 from a PDF export passed as --slides=<file.pdf> (PowerPoint has to make that one).
 Pictures are re-encoded, so camera details such as location never reach the site.
@@ -25,9 +26,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 sys.dont_write_bytecode = True  # reading the ASCII player must not leave a cache in its folder
+from inside_drawings import DRAWINGS, drawing_html  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "Gallery/public/inside"
-CAPTURES = ROOT / "Gallery/tools/inside-captures"
 LABS = "University/CS Labs/"
 
 # slug -> (file, crop box as fractions of the picture: left, top, right, bottom)
@@ -38,23 +40,11 @@ PHOTOS = {
     "map-plotting-search": ("University/Map-Plotting-Search/Screenshot.png", FULL),
     "reddit-housing-research": ("University/Reddit-Housing-Research/Banner.png", FULL),
     "todoist": ("University/Todoist/Screenshots/Example View 1.PNG", (0, 0.05, 1, 1)),
-    "databases": (LABS + "CSC343 - Database/Lab 1/Lab1.jpg", FULL),
     "first-python-programs": (LABS + "CCT111 - Python/Screenshot.png", FULL),
     "my-mcp-server": ("AI/My MCP Server/Screenshot.png", FULL),
     "vercel-ai-chat": ("AI/Vercel-AI-Chat/Screenshot.png", FULL),
     "langchain-practice": ("AI/LangChain-Practice/Youtube Assistant/YouTube-Assistant.png", (0, 0.04, 1, 1)),
-    "hono-practice": ("Backend/Hono-Practice/Screenshot.png", FULL),
-    "redis-learning": ("Backend/Redis-Learning/Screenshot.png", FULL),
-    "web-scrapers": ("Backend/Scrapers/Bookstore/Screenshot.png", FULL),
-    "opentelemetry-demo": ("Experiments/OpenTelemetry-Demo/Screenshot.png", FULL),
-    "n8n-workflows": ("Experiments/N8N Workflows/Screenshot.png", (0.17, 0.28, 0.98, 0.86)),
-    "github-actions-reference": ("Experiments/Github-Actions-Reference/Screenshot.png", FULL),
-    "vitest-testing": ("Experiments/VitestTesting/Screenshot.png", FULL),
     "recurrly": ("Mobile/Recurrly/Screenshot.jpg", FULL),
-    "screen-recorder": ("Desktop Apps/Screen Recorder/Screenshot.png", FULL),
-    # Cropped above the line that shows a folder path
-    "image-resizer": ("Desktop Apps/Image Resizer/assets/screen.png", (0, 0.09, 1, 0.75)),
-    "gallery-bookmark-viewer": ("Chrome Extensions/Gallery Bookmark Viewer/images/Screenshot 1.png", FULL),
 }
 
 # slug -> (file, text the excerpt starts at, number of lines)
@@ -63,16 +53,6 @@ CODE = {
     "software-design": (LABS + "CSC207 - Java/Lab07/lab07/Evaluator.java", "    public void VisitBinOp", 13),
     "introduction-to-computer-science": (LABS + "CSC148 - Python/lab8/tree.py", "        if self.is_empty():\n            return 0, 0", 10),
     "cli-chat": ("AI/Cli-Chat/chatOllam.ts", "type Role", 6),
-    "bullmq-demo": ("Experiments/BullMQ-Demo/src/workerFail.js", "const worker", 14),
-    "webhook-demo": ("Experiments/Webhook-Demo/server.js", "  const expectedSignature", 12),
-    "next-js-oauth": ("Experiments/Nextjs-OAuth/auth.ts", "import NextAuth", 11),
-    "bots-and-hooks": ("Experiments/Bots-And-Hooks/.github/dependabot.yml", "version", 6),
-}
-
-TERMINAL = {
-    "pino-demo": ("pino.txt", "node after-pretty.js", 13),
-    "bun-playground": ("bun.txt", "bun test", 8),
-    "git-practice": ("git.txt", "git log --graph --oneline", 12),
 }
 
 STYLE = """
@@ -80,8 +60,7 @@ STYLE = """
   font-family: Inter, "Segoe UI", sans-serif; color: #1b2a3a }
 pre { margin: 0; font-family: "Cascadia Code", Consolas, monospace; font-weight: 500; line-height: 1.52; white-space: pre;
   font-variant-ligatures: none }
-.code, .term { height: 500px; padding: 0 36px; display: flex; align-items: center }
-.code { background: #f8fbfe } .term { background: #1b2a3a; color: #dfe9f2 } .term .cmd { color: #7fe3dc }
+.code { height: 500px; padding: 0 36px; display: flex; align-items: center; background: #f8fbfe }
 """
 
 
@@ -128,23 +107,6 @@ def code_html(slug: str) -> str:
     lexer = get_lexer_for_filename("x.asm" if path.endswith(".s") else path)
     css = HtmlFormatter(style="friendly").get_style_defs("pre")
     return f"<style>{css} pre {{ background: none }}</style><div class='code'><pre style='font-size:{text_size(text.splitlines())}px'>{highlight(text, lexer, formatter)}</pre></div>"
-
-
-ANSI = {"31": "#ff8a80", "32": "#8fe3a4", "33": "#ffd479", "35": "#d9a8ff", "36": "#7fe3dc", "2": "#8fa3b5"}
-
-
-def terminal_html(slug: str) -> str:
-    name, command, count = TERMINAL[slug]
-    raw = (CAPTURES / name).read_text(encoding="utf-8")
-    plain = [f"$ {command}", *re.sub(r"\x1b\[[\d;]*m", "", raw).splitlines()[:count]]
-    out, colour = [], None
-    for piece in re.split(r"(\x1b\[[\d;]*m)", "\n".join(raw.splitlines()[:count])):
-        code = re.fullmatch(r"\x1b\[([\d;]*)m", piece)
-        if code:
-            colour = next((ANSI[c] for c in code[1].split(";") if c in ANSI), None)
-        elif piece:
-            out.append(f"<span style='color:{colour or 'inherit'}'>{html.escape(piece)}</span>")
-    return f"<div class='term'><pre style='font-size:{text_size(plain)}px'><span class='cmd'>$ {command}</span>\n{''.join(out)}</pre></div>"
 
 
 def puzzle_html() -> str:
@@ -298,23 +260,6 @@ def ascii_frame() -> Image.Image:
     return image
 
 
-def script_valley() -> Image.Image:
-    """What the Images Combine script does: many pictures in, one sheet out."""
-    names = ["space-invaders", "recurrly", "vercel-ai-chat", "map-plotting-search", "web-scrapers", "databases", "todoist", "reddit-housing-research", "hono-practice"]
-    sheet = Image.new("RGB", (1200, 750), "white")
-    for i, name in enumerate(names):
-        sheet.paste(ImageOps.fit(photo(name), (400, 250)), (i % 3 * 400, i // 3 * 250))
-    return sheet
-
-
-def android_codelabs() -> Image.Image:
-    shot = Image.open(ROOT / "Mobile/Android Codelabs/Happy Birthday/Happy Birthday Screenshot.png").convert("RGB")
-    canvas = Image.new("RGB", (1200, 750), "#dfe8f7")
-    shot = ImageOps.contain(shot, (1200, 690))
-    canvas.paste(shot, ((1200 - shot.width) // 2, 30))
-    return canvas
-
-
 HTML = {
     "artificial-intelligence": puzzle_html,
     "turing-machines": machine_html,
@@ -325,8 +270,6 @@ HTML = {
 IMAGES = {
     "machine-learning": plots,
     "ascii-terminal-player": ascii_frame,
-    "script-valley": script_valley,
-    "android-codelabs": android_codelabs,
 }
 
 
@@ -369,8 +312,8 @@ def main() -> None:
             save(IMAGES[slug](), slug, width)
         elif slug in CODE:
             pages.append((slug, code_html(slug), width))
-        elif slug in TERMINAL:
-            pages.append((slug, terminal_html(slug), width))
+        elif slug in DRAWINGS:
+            pages.append((slug, drawing_html(slug), width))
         elif slug in HTML:
             pages.append((slug, HTML[slug](), width))
         else:
@@ -386,6 +329,7 @@ def main() -> None:
             tab = browser.new_page(viewport={"width": 800, "height": 500}, device_scale_factor=2)
             for slug, body, width in pages:
                 tab.set_content(f"<!doctype html><meta charset='utf-8'><style>{STYLE}</style>{body}")
+                tab.evaluate("document.fonts.ready.then(() => true)")
                 save(Image.open(io.BytesIO(tab.screenshot())), slug, width)
             browser.close()
     print(f"{len(items)} entries done")

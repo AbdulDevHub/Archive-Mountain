@@ -6,7 +6,7 @@ import type { PanelLayout } from "../camera/CameraRig.ts"
 import type { Project } from "../data/projects.ts"
 import type { Section } from "../data/sections.ts"
 import { renderCardGridHtml } from "./directory.ts"
-import { valleySceneHtml } from "./valleyScene.ts"
+import { boardTrimHtml, valleySceneHtml } from "./valleyScene.ts"
 import { byId, prefersReducedMotion } from "./dom.ts"
 
 const SHEET_QUERY = matchMedia("(max-width: 860px)")
@@ -26,6 +26,7 @@ export class Panel {
     /** A card is hovered or focused (its slug), or no longer is (null) */
     onPreview: (slug: string | null) => void,
   ) {
+    byId("panel-trim").innerHTML = boardTrimHtml()
     byId("panel-close").addEventListener("click", () => this.onClose())
     const slugOf = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>(".card")?.dataset.slug ?? null
     this.content.addEventListener("pointerover", (e) => e.pointerType === "mouse" && onPreview(slugOf(e)))

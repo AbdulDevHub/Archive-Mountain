@@ -4,7 +4,7 @@
  * only adds the paper reader and the highlighted layer in the menu.
  */
 import { audioUrl, fileUrl, folderUrl, isPaper, pageUrl, pictureUrl, type InsideItem, type InsideLayer, type InsidePaper } from "../data/inside.ts"
-import { ledgeHtml, renderEntrance } from "./cavern.ts"
+import { ledgeHtml, renderEntrance, renderTrack } from "./cavern.ts"
 import { escapeHtml } from "./directory.ts"
 import { facetsSvg } from "./strata.ts"
 
@@ -17,6 +17,16 @@ const ROCK: Record<string, { base: string; light: string; dark: string; accent: 
   ai: { base: "#2f4a51", light: "#44666e", dark: "#22383e", accent: "#23724a" },
   backend: { base: "#28465a", light: "#3b6078", dark: "#1d3545", accent: "#1f6f8b" },
   installable: { base: "#223b56", light: "#345475", dark: "#192c42", accent: "#b1482f" },
+}
+/** The gem the mine cart picks up in each layer */
+const GEMS: Record<string, [light: string, dark: string]> = {
+  "course-projects": ["#8fb9ff", "#3f7ff0"],
+  papers: ["#ffd76b", "#f0a92e"],
+  essays: ["#ffb08a", "#e8693a"],
+  labs: ["#c9a7ff", "#8a5be0"],
+  ai: ["#9df0b4", "#36b06a"],
+  backend: ["#9be8ff", "#45b5dd"],
+  installable: ["#ff9fb4", "#e0567a"],
 }
 const ROOF = { base: "#3b2a21", light: "#5b4434", dark: "#2b1e18" }
 const LAKE = { base: "#176478", light: "#48b6c4", dark: "#1b7488" }
@@ -101,3 +111,11 @@ export const renderCaveHtml = () => `<div class="roof">${renderRoof()}</div>${re
 
 export const renderLakeHtml = () =>
   `${ledgeHtml("lake")}<div class="layer__edge">${facetsSvg({ id: "lake", ...LAKE, width: 1440, height: 96, columns: 22, rows: 2, ridge: (_u, random) => 0.45 + random() * 0.12 })}</div>`
+
+export const renderTrackHtml = (layers: readonly InsideLayer[]) =>
+  renderTrack(
+    layers.map(({ id }) => {
+      if (!GEMS[id]) throw new Error(`insidePage.ts has no gem for the layer "${id}"`)
+      return GEMS[id]
+    }),
+  )

@@ -32,6 +32,14 @@ export function resolveMoment({ time, season }: Moment, now: Date): { hour: numb
   return { hour: hours[time], season: shown }
 }
 
+/** Which of the four looks a clock hour belongs to, for the parts of the page that are drawn flat */
+export function timeOf(hour: number, season: Season): Time {
+  const { sunrise, sunset } = LOOKS[season]
+  if (hour < sunrise - 0.6 || hour > sunset + 0.4) return "night"
+  if (hour < sunrise + 1.2) return "dawn"
+  return hour > sunset - 1.3 ? "sunset" : "day"
+}
+
 function loadSaved(): Moment {
   try {
     return parseMoment(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") ?? {})
@@ -61,8 +69,10 @@ export function createSkyMenu(onChange: (hour: number, season: Season) => void) 
 
   const apply = () => {
     const { hour, season } = resolveMoment(moment, new Date())
-    const { sunrise, sunset } = LOOKS[season]
-    document.documentElement.classList.toggle("is-night", hour < sunrise - 0.6 || hour > sunset + 0.4)
+    const page = document.documentElement
+    page.dataset.time = timeOf(hour, season)
+    page.dataset.season = season
+    page.classList.toggle("is-night", page.dataset.time === "night")
     onChange(hour, season)
   }
   const setOpen = (open: boolean) => {

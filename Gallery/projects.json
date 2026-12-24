@@ -111,7 +111,7 @@
   {
     "name": "Design Museum",
     "category": "design",
-    "description": "Walk through ten rooms where each saved design idea is a live piece you can touch, from a black hole to a pouring drink",
+    "description": "Walk through rooms where each saved design idea is a live piece you can touch, from a black hole to a pouring drink",
     "tags": [
       "JavaScript",
       "WebGL",
@@ -302,7 +302,7 @@
       "Web Audio"
     ],
     "href": "/projects/xianxia-ascension/",
-    "image": "Websites/Xianxia Ascension/docs/screenshot.png"
+    "image": "Websites/Xianxia Ascension/docs/cover.webp"
   },
   {
     "name": "The Interview",

@@ -1,6 +1,9 @@
 /** Small extras for the pre-rendered Inside The Mountain page: the paper reader and the menu highlight */
 import { pageUrl } from "../data/insideUrls.ts"
 import { byId } from "../ui/dom.ts"
+import { startMineCart } from "./mineCart.ts"
+
+startMineCart()
 
 const reader = byId<HTMLDialogElement>("reader")
 const pages = byId("reader-pages")

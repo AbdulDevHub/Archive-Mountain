@@ -1,6 +1,0 @@
-[0m[1mbun test [0m[2mv1.3.14 (0d9b296a)[0m
-
-[0m[32m 4 pass[0m
-[0m[2m 0 fail[0m
- 4 expect() calls
-Ran 4 tests across 1 file. [0m[2m[[1m1175.00ms[0m[2m][0m

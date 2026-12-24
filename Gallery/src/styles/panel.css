@@ -5,7 +5,12 @@
   --plank-line: #b17f4c;
   --post: #8a5f3c;
   --sign: #f6dcb4;
-  --scene-sky: #a9dcf7;
+  --sky-top: #7cc4f0;
+  --sky-low: #cdeafb;
+  --disc: #fff6cf;
+  --disc-at: 818px, 34px;
+  --light: none;
+  --cloud: #fff;
   position: absolute;
   top: calc(var(--gutter) + 60px);
   right: var(--gutter);
@@ -23,12 +28,78 @@
   z-index: 3;
 }
 
-.is-night .panel {
+/* ---------- The hour: skyMenu.ts keeps data-time and data-season on <html> ---------- */
+[data-time="dawn"] .panel {
+  --plank: #cf9a72;
+  --plank-line: #b8835d;
+  --post: #8f5f47;
+  --sign: #fbdcc4;
+  --sky-top: #8fa6dc;
+  --sky-low: #ffcdbb;
+  --disc: #fff0d6;
+  --disc-at: 772px, 84px;
+  --light: brightness(0.97) sepia(0.16) saturate(1.1) hue-rotate(-12deg);
+  --cloud: #ffe3da;
+}
+
+[data-time="sunset"] .panel {
+  --plank: #c78449;
+  --plank-line: #ad6d38;
+  --post: #7d4a2b;
+  --sign: #fbd09a;
+  --sky-top: #6f74c4;
+  --sky-low: #ffad72;
+  --disc: #ffe08a;
+  --disc-at: 772px, 88px;
+  --light: brightness(0.88) sepia(0.3) saturate(1.3) hue-rotate(-14deg);
+  --cloud: #ffc9a6;
+}
+
+[data-time="night"] .panel {
   --plank: #8d633f;
   --plank-line: #774f30;
   --post: #573a25;
   --sign: #ecd0a4;
-  --scene-sky: #22396b;
+  --sky-top: #101a44;
+  --sky-low: #2f4a85;
+  --disc: #e8efff;
+  --light: brightness(0.62) saturate(0.85);
+}
+
+/* ---------- The season: colours from world/seasons.ts ---------- */
+.panel {
+  --pine: #4f9a5f;
+  --pine-shade: #3b7f50;
+  --far-pine: #3f7d54;
+  --far-pine-shade: #2f6545;
+  --leaf-1: #86c25e;
+  --leaf-2: #6fb35a;
+  --meadow: transparent;
+  --frost: transparent;
+}
+
+[data-season="spring"] .panel {
+  --leaf-1: #f7b7d0;
+  --leaf-2: #fbd3e1;
+  --meadow: rgb(165 218 108 / 0.4);
+}
+
+[data-season="autumn"] .panel {
+  --pine: #5a8450;
+  --pine-shade: #456b41;
+  --leaf-1: #e8862e;
+  --leaf-2: #d9542b;
+  --meadow: rgb(210 176 82 / 0.72);
+  --frost: rgb(201 180 92 / 0.55);
+}
+
+[data-season="winter"] .panel {
+  --pine: #3d7455;
+  --pine-shade: #2c5c42;
+  --leaf-1: #a08a6c;
+  --leaf-2: #8f9a78;
+  --meadow: rgb(243 249 255 / 0.9);
+  --frost: rgb(226 238 248 / 0.85);
 }
 
 .panel.is-open {
@@ -50,8 +121,9 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  height: 178px;
-  padding: 0 14px 0 26px;
+  /* Grows with a long tagline, and keeps the sign clear of what lies on the beam */
+  min-height: 178px;
+  padding: 0 14px 24px 26px;
   border-bottom: 8px solid var(--post);
 }
 
@@ -63,16 +135,141 @@
   height: 100%;
 }
 
-.scene__sky {
-  fill: var(--scene-sky);
+.scene__sky-top {
+  stop-color: var(--sky-top);
+}
+
+.scene__sky-low {
+  stop-color: var(--sky-low);
+}
+
+.scene__disc {
+  fill: var(--disc);
+  transform: translate(var(--disc-at));
+}
+
+.scene__crater {
+  fill: #c3d0ec;
+}
+
+.scene__stars,
+.scene__crater,
+.scene__snow,
+.scene__air,
+.trim {
+  display: none;
+}
+
+[data-time="night"] :is(.scene__stars, .scene__crater),
+[data-season="winter"] .scene__snow,
+[data-season="spring"] :is(.scene__air--spring, .trim--spring),
+[data-season="summer"] .trim--summer,
+[data-season="summer"]:is([data-time="night"], [data-time="sunset"]) .scene__air--summer,
+[data-season="autumn"] :is(.scene__air--autumn, .trim--autumn),
+[data-season="winter"] :is(.scene__air--winter, .trim--winter) {
+  display: block;
+}
+
+.scene__snow {
+  fill: #f7fbff;
+}
+
+.scene__pine {
+  fill: var(--pine);
+}
+
+.scene__pine-shade {
+  fill: var(--pine-shade);
+}
+
+.scene__far-pine {
+  fill: var(--far-pine);
+}
+
+.scene__far-pine-shade {
+  fill: var(--far-pine-shade);
+}
+
+.scene__leaf-1 {
+  fill: var(--leaf-1);
+}
+
+.scene__leaf-2 {
+  fill: var(--leaf-2);
+}
+
+.scene__meadow {
+  fill: var(--meadow);
+}
+
+.scene__frost {
+  fill: var(--frost);
+}
+
+.scene__cloud {
+  fill: var(--cloud);
+}
+
+.scene__land {
+  filter: var(--light);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel.is-open .scene__air g g {
+    animation: scene-fall 9s linear infinite;
+  }
+
+  .panel.is-open .scene__air--summer g g {
+    animation: scene-glow 5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes scene-fall {
+  from {
+    opacity: 0;
+    transform: translate(26px, -60px);
+  }
+
+  20%,
+  80% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-26px, 70px);
+  }
+}
+
+@keyframes scene-glow {
+  from {
+    opacity: 0.15;
+    transform: translate(0, 8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(10px, -8px);
+  }
+}
+
+/* Lies on the beam, over the top of the photos' planks */
+.panel__trim {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: 0;
+  pointer-events: none;
+}
+
+.trim {
+  position: absolute;
+  top: -16px;
+  left: 0;
 }
 
 .scene__window {
   fill: #5b7f9c;
-}
-
-.is-night .scene__land {
-  filter: brightness(0.62) saturate(0.85);
 }
 
 .is-night .scene__cloud {
@@ -245,8 +442,8 @@
   }
 
   .panel__header {
-    height: 132px;
-    padding: 0 10px 0 16px;
+    min-height: 132px;
+    padding: 0 10px 22px 16px;
     touch-action: none;
   }
 
