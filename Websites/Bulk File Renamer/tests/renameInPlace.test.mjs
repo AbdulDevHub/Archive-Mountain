@@ -1,7 +1,7 @@
 // Run with: npm test (Node 22.18 or newer reads the TypeScript file directly)
 import assert from "node:assert/strict"
 import test from "node:test"
-import { findBadName, findClash, renameAll, RenameError } from "../src/renameInPlace.ts"
+import { findBadName, findClash, findMissing, renameAll, RenameError } from "../src/renameInPlace.ts"
 
 /** A pretend Windows folder: names ignore case, and move() overwrites silently like the real one */
 function fakeFolder(names, { failOn = [], failAfterMoving = [], subfolders = [] } = {}) {
@@ -83,6 +83,14 @@ test("an error after the file has moved counts as moved", async () => {
   const f = fakeFolder(["a", "b"], { failAfterMoving: [1] })
   await renameAll(f, pairs({ a: "1", b: "2" }))
   assert.deepEqual(f.list(), { 1: "a", 2: "b" })
+})
+
+test("a file deleted since doesn't stop the others from getting their names back", async () => {
+  const f = fakeFolder(["1", "3"])
+  const { here, gone } = await findMissing(f, pairs({ 1: "a", 2: "b", 3: "c" }))
+  assert.deepEqual(gone, [{ from: "2", to: "b" }])
+  await renameAll(f, here)
+  assert.deepEqual(f.list(), { a: "1", c: "3" })
 })
 
 test("finds clashes and names Windows refuses", () => {

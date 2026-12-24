@@ -1,44 +1,98 @@
-import {
-  useState,
-  useRef,
-  useMemo,
-  useCallback,
-  useEffect,
-  type ChangeEvent,
-  type KeyboardEvent,
-  type MouseEvent,
-} from "react"
 import JSZip from "jszip"
-import FileCard from "./components/FileCard.tsx"
-import { canOpenFolders, findBadName, findClash, openFolder, renameAll, RenameError, type MovableHandle } from "./renameInPlace.ts"
-import type { FileItem, SortMode, SortDirection } from "./types.ts"
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type DragEvent } from "react"
+import FileRow, { type RowActions } from "./components/FileRow.tsx"
+import { FilesIcon, FolderIcon, UndoIcon } from "./components/icons.tsx"
+import RulePanel from "./components/RulePanel.tsx"
+import { forgetThumbs } from "./components/thumbs.ts"
+import { clearedRule, EMPTY_RULE, findProblems, isActive, moveTo, planNames, sortItems } from "./naming.ts"
+import { canOpenFolders, findMissing, pickFolder, readFolder, renameAll, RenameError, type MovableHandle } from "./renameInPlace.ts"
+import type { Item, Rule, SortBy } from "./types.ts"
 import "./App.css"
 
+/** Windows marks a ZIP from the internet, then gives every file it extracts from it today's date */
 const marksDownloads = /Windows/.test(navigator.userAgent) && !["localhost", "127.0.0.1"].includes(location.hostname)
+const files = (n: number) => `${n.toLocaleString()} ${n === 1 ? "File" : "Files"}`
 
-function App() {
-  const [files, setFiles] = useState<FileItem[]>([])
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
-  const [pivotIndex, setPivotIndex] = useState<number | null>(null)
-  const [focusedIndex, setFocusedIndex] = useState<number>(0)
-  const [sortMode, setSortMode] = useState<SortMode>("name")
-  const [sortDirection, setSortDirection] = useState<SortDirection>("asc")
-  const [renameTab, setRenameTab] = useState<"rename" | "prefix">("rename")
-  const [renameInput, setRenameInput] = useState("")
-  const [prefixInput, setPrefixInput] = useState("")
-  const [startFrom, setStartFrom] = useState<number | "">(1)
-  const [compactView, setCompactView] = useState(false)
-  const [draggingIds, setDraggingIds] = useState<Set<string>>(new Set())
-  const [dropTarget, setDropTarget] = useState<{ id: string; position: "before" | "after" } | null>(null)
-  const [dragOverlay, setDragOverlay] = useState<{ x: number; y: number; label: string } | null>(null)
+interface Move {
+  id: string
+  from: string
+  to: string
+}
 
+/** Everything Undo can bring back without touching a file */
+interface List {
+  items: Item[]
+  ticked: Set<string>
+  sort: { by: SortBy; down: boolean }
+}
+
+/** A list as it was, and which files the next step ticked by itself */
+interface Step {
+  list: List
+  autoTicked: string[]
+}
+
+const EMPTY_LIST: List = { items: [], ticked: new Set(), sort: { by: "name", down: false } }
+let lastId = 0
+
+/** The files that move together: every ticked one, unless that is the whole list or this one isn't ticked */
+const group = ({ items, ticked }: List, id: string) => (ticked.has(id) && ticked.size < items.length ? ticked : new Set([id]))
+
+export default function App() {
+  const [{ list, past }, setDoc] = useState<{ list: List; past: Step[] }>({ list: EMPTY_LIST, past: [] })
+  const [folder, setFolder] = useState<FileSystemDirectoryHandle | null>(null)
+  /** Every name in the opened folder, also of files taken off the list */
+  const [folderNames, setFolderNames] = useState<string[]>([])
+  /** How to take back the last rename of real files. Kept until it has worked, whatever messages come and go. */
+  const [lastRename, setLastRename] = useState<{ folder: FileSystemDirectoryHandle; moves: Move[] } | null>(null)
+  const [rule, setRule] = useState<Rule>(EMPTY_RULE)
+  const [view, setView] = useState<"list" | "pictures">("list")
   const [freshDates, setFreshDates] = useState(false)
-  const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null)
+  const [notice, setNotice] = useState<{ text: string; isError?: boolean } | null>(null)
   const [isWorking, setIsWorking] = useState(false)
+  const [isOpening, setIsOpening] = useState(false)
+  const isBusy = isWorking || isOpening
+  /** An emptied list still has steps to take back, so only a clean slate shows the start page */
+  const isStart = list.items.length === 0 && past.length === 0 && !lastRename
+  const [drag, setDrag] = useState<{ id: string; over: { id: string; side: "before" | "after" } | null } | null>(null)
+  const [isDropping, setIsDropping] = useState(false)
 
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const folderInputRef = useRef<HTMLInputElement>(null)
-  const openedFolder = useRef<FileSystemDirectoryHandle | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const folderInput = useRef<HTMLInputElement>(null)
+  const rows = useRef<HTMLOListElement>(null)
+  const lastTicked = useRef<string | null>(null)
+
+  const { items, ticked, sort } = list
+  // With thousands of files the list may trail the typing a little; nothing can be saved until it has caught up
+  const shownRule = useDeferredValue(rule)
+  const isCatchingUp = shownRule !== rule
+  const plan = useMemo(() => planNames(items, ticked, shownRule), [items, ticked, shownRule])
+  const others = useMemo(() => {
+    const listed = new Set(items.map((item) => item.savedName))
+    return folderNames.filter((name) => !listed.has(name))
+  }, [items, folderNames])
+  const problems = useMemo(() => findProblems(items, ticked, plan, others), [items, ticked, plan, others])
+  const waiting = useMemo(() => items.filter((item) => !ticked.has(item.id) && plan.get(item.id) !== item.savedName), [items, ticked, plan])
+  const changed = useMemo(() => items.filter((item) => ticked.has(item.id) && plan.get(item.id) !== item.savedName), [items, ticked, plan])
+  const canKeep = items.some((item) => plan.get(item.id) !== item.name)
+
+  /** Changes the list and remembers how it was */
+  const change = useCallback((next: (list: List) => List) => setDoc(({ list, past }) => {
+      const now = next(list)
+      return { list: now, past: [...past.slice(-49), { list, autoTicked: [...now.ticked].filter((id) => !list.ticked.has(id)) }] }
+    }), [])
+  /** Changes the list and forgets the steps before it */
+  const reset = useCallback((next: (list: List) => List) => setDoc(({ list }) => ({ list: next(list), past: [] })), [])
+  /** Ticking isn't worth an undo step */
+  const tick = useCallback((next: (list: List) => Set<string>) => setDoc((old) => ({ ...old, list: { ...old.list, ticked: next(old.list) } })), [])
+  /** Takes back the last step but leaves the ticks as they are now, so nothing gets renamed that was unticked since */
+  const undo = useCallback(() => setDoc(({ list, past }) => {
+    const step = past.at(-1)
+    if (!step) return { list, past }
+    const listed = new Set(list.items.map((item) => item.id))
+    const ticked = new Set(step.list.items.map((item) => item.id).filter((id) => (listed.has(id) ? list.ticked.has(id) && !step.autoTicked.includes(id) : step.list.ticked.has(id))))
+    return { list: { ...step.list, ticked }, past: past.slice(0, -1) }
+  }), [])
 
   // Closing the tab halfway through would leave some files renamed and others not
   useEffect(() => {
@@ -48,538 +102,213 @@ function App() {
     return () => window.removeEventListener("beforeunload", warn)
   }, [isWorking])
 
-  // ── Derived / memoized values ────────────────────────────────────────────
-  const sortedFiles = useMemo(() => {
-    const sorted = [...files]
-    if (sortMode === "name") {
-      sorted.sort((a, b) => {
-        const na = a.currentName.toLowerCase()
-        const nb = b.currentName.toLowerCase()
-        return sortDirection === "asc"
-          ? na.localeCompare(nb, undefined, { numeric: true, sensitivity: "base" })
-          : nb.localeCompare(na, undefined, { numeric: true, sensitivity: "base" })
-      })
-    } else if (sortMode === "date") {
-      sorted.sort((a, b) =>
-        sortDirection === "asc" ? a.dateModified - b.dateModified : b.dateModified - a.dateModified,
-      )
-    } else if (sortMode === "custom") {
-      sorted.sort((a, b) => a.order - b.order)
-    }
-    return sorted
-  }, [files, sortMode, sortDirection])
+  // ---------- Bringing files in ----------
 
-  // Track cursor position globally during drag to position our 100% solid drag badge
-  useEffect(() => {
-    if (draggingIds.size === 0) return
-
-    const handleWindowDragOver = (e: DragEvent) => {
-      e.preventDefault()
-      if (e.clientX === 0 && e.clientY === 0) return
-      setDragOverlay((prev) => (prev ? { ...prev, x: e.clientX, y: e.clientY } : null))
-    }
-
-    window.addEventListener("dragover", handleWindowDragOver)
-    return () => window.removeEventListener("dragover", handleWindowDragOver)
-  }, [draggingIds])
-
-  // ── Drag & Drop Handlers ─────────────────────────────────────────────────
-  const handleDragStart = useCallback(
-    (id: string, e: React.DragEvent) => {
-      let idsToDrag: Set<string>
-      if (selectedIds.has(id)) {
-        idsToDrag = new Set(selectedIds)
-      } else {
-        idsToDrag = new Set([id])
-        setSelectedIds(idsToDrag)
-      }
-      setDraggingIds(idsToDrag)
-
-      const count = idsToDrag.size
-      const sampleFile = files.find((f) => f.id === id)
-      const displayName = count === 1 ? sampleFile?.currentName || "File" : `${count} Files`
-
-      // Pass a 1x1 transparent canvas to setDragImage to suppress Chrome's default faded ghost
-      const canvas = document.createElement("canvas")
-      canvas.width = 1
-      canvas.height = 1
-      const ctx = canvas.getContext("2d")
-      if (ctx) ctx.clearRect(0, 0, 1, 1)
-
-      if (e.dataTransfer) {
-        e.dataTransfer.effectAllowed = "move"
-        e.dataTransfer.setData("text/plain", id)
-        e.dataTransfer.setDragImage(canvas, 0, 0)
-      }
-
-      setDragOverlay({
-        x: e.clientX,
-        y: e.clientY,
-        label: displayName,
-      })
-    },
-    [selectedIds, files],
-  )
-
-  const handleDragOver = useCallback(
-    (id: string, e: React.DragEvent) => {
-      e.preventDefault()
-      if (e.dataTransfer) {
-        e.dataTransfer.dropEffect = "move"
-      }
-
-      if (draggingIds.has(id)) {
-        setDropTarget((prev) => (prev !== null ? null : prev))
-        return
-      }
-
-      const cardElement = e.currentTarget as HTMLElement
-      const rect = cardElement.getBoundingClientRect()
-      const midX = rect.left + rect.width / 2
-      const position: "before" | "after" = e.clientX < midX ? "before" : "after"
-
-      setDropTarget((prev) => {
-        if (prev && prev.id === id && prev.position === position) return prev
-        return { id, position }
-      })
-    },
-    [draggingIds],
-  )
-
-  const handleDragLeave = useCallback((id: string, e: React.DragEvent) => {
-    const related = e.relatedTarget as Node | null
-    if (e.currentTarget.contains(related)) return
-    setDropTarget((prev) => (prev?.id === id ? null : prev))
-  }, [])
-
-  const handleDrop = useCallback(
-    (targetId: string, e: React.DragEvent) => {
-      e.preventDefault()
-      if (draggingIds.size === 0 || !dropTarget) return
-
-      const position = dropTarget.position
-
-      setFiles(() => {
-        // Base reordering on current visible list (sortedFiles)
-        const currentList = [...sortedFiles]
-        const draggedFiles = currentList.filter((f) => draggingIds.has(f.id))
-        const unselectedFiles = currentList.filter((f) => !draggingIds.has(f.id))
-
-        let targetIndex = unselectedFiles.findIndex((f) => f.id === targetId)
-        if (targetIndex === -1) {
-          targetIndex = unselectedFiles.length
-        } else if (position === "after") {
-          targetIndex += 1
-        }
-
-        const reordered = [
-          ...unselectedFiles.slice(0, targetIndex),
-          ...draggedFiles,
-          ...unselectedFiles.slice(targetIndex),
-        ]
-
-        return reordered.map((file, idx) => ({ ...file, order: idx }))
-      })
-
-      setSortMode("custom")
-      setDraggingIds(new Set())
-      setDropTarget(null)
-      setDragOverlay(null)
-    },
-    [draggingIds, dropTarget, sortedFiles],
-  )
-
-  const handleDragEnd = useCallback(() => {
-    setDraggingIds(new Set())
-    setDropTarget(null)
-    setDragOverlay(null)
-  }, [])
-
-  const renamedCount = useMemo(() => files.filter((f) => f.isRenamed).length, [files])
-
-  // Preview uses startFrom for multi-file numbering
-  const preview = useMemo(() => {
-    if (selectedIds.size === 0 || !renameInput.trim()) {
-      return "Select files and enter a name to see preview"
-    }
-    const sanitized = renameInput.replace(/[<>:"/\\|?*]/g, "")
-    const sortedSelected = sortedFiles.filter((f) => selectedIds.has(f.id))
-    if (selectedIds.size === 1) {
-      return `${sanitized}${sortedSelected[0]?.extension ?? ""}`
-    }
-    const start = Math.max(1, Number(startFrom) || 1)
-    const previews = sortedSelected
-      .slice(0, 3)
-      .map((file, idx) => `${sanitized} (${start + idx})${file.extension}`)
-    if (sortedSelected.length > 3) previews.push(`... and ${sortedSelected.length - 3} more`)
-    return previews.join(", ")
-  }, [selectedIds, renameInput, sortedFiles, startFrom])
-
-  // Preview for the "append prefix" action
-  const prefixPreview = useMemo(() => {
-    if (selectedIds.size === 0 || !prefixInput.trim()) {
-      return "Select files and enter a prefix to see preview"
-    }
-    const sortedSelected = sortedFiles.filter((f) => selectedIds.has(f.id))
-    const previews = sortedSelected.slice(0, 3).map((file) => `${prefixInput}${file.currentName}`)
-    if (sortedSelected.length > 3) previews.push(`... and ${sortedSelected.length - 3} more`)
-    return previews.join(", ")
-  }, [selectedIds, prefixInput, sortedFiles])
-
-  const addFiles = useCallback((added: { file: File; handle?: MovableHandle }[]) => {
-    setFiles((prev) => {
-      const newFiles: FileItem[] = added.map(({ file, handle }, index) => {
-        const nameParts = file.name.split(".")
-        const extension = nameParts.length > 1 ? "." + nameParts.pop() : ""
-        return {
-          id: `file-${Date.now()}-${index}`,
-          originalFile: file,
-          handle,
-          originalName: file.name,
-          currentName: file.name,
-          nameWithoutExt: nameParts.join("."),
-          extension,
-          size: file.size,
-          dateModified: file.lastModified,
-          isRenamed: false,
-          order: prev.length + index,
-        }
-      })
-      return [...prev, ...newFiles]
-    })
-  }, [])
-
-  const handleFileUpload = useCallback(
-    (fileList: FileList | null) => {
-      if (fileList) addFiles(Array.from(fileList, (file) => ({ file })))
-    },
-    [addFiles],
-  )
-
-  // Opens a folder with permission to rename inside it; its files replace the list
-  const handleOpenFolder = useCallback(async () => {
-    try {
-      const { folder, found } = await openFolder()
-      openedFolder.current = folder
-      setFiles([])
-      setSelectedIds(new Set())
-      addFiles(found)
-      setNotice(found.length ? null : { text: "That folder has no files in it.", isError: true })
-    } catch (error) {
-      if ((error as Error).name !== "AbortError") setNotice({ text: `The folder didn't open: ${(error as Error).message}`, isError: true })
-    }
-  }, [addFiles])
-
-  const handleSort = useCallback(
-    (mode: SortMode) => {
-      if (sortMode === mode) {
-        setSortDirection((d) => (d === "asc" ? "desc" : "asc"))
-      } else {
-        setSortMode(mode)
-        setSortDirection(mode === "date" ? "desc" : "asc")
-      }
-    },
-    [sortMode],
-  )
-
-  const handleCardClick = useCallback(
-    (id: string, index: number, e: React.MouseEvent) => {
-      setFocusedIndex(index)
-
-      if (e.shiftKey && sortedFiles.length > 0) {
-        const anchor = pivotIndex !== null ? pivotIndex : focusedIndex
-        const start = Math.min(anchor, index)
-        const end = Math.max(anchor, index)
-        const rangeIds = sortedFiles.slice(start, end + 1).map((f) => f.id)
-
-        setSelectedIds((prev) => {
-          const next = new Set(prev)
-          rangeIds.forEach((rid) => next.add(rid))
-          return next
-        })
-      } else if (e.metaKey || e.ctrlKey) {
-        setPivotIndex(index)
-        setSelectedIds((prev) => {
-          const next = new Set(prev)
-          if (next.has(id)) {
-            next.delete(id)
-          } else {
-            next.add(id)
-          }
-          return next
-        })
-      } else {
-        setPivotIndex(index)
-        setSelectedIds((prev) => {
-          const next = new Set(prev)
-          if (next.has(id)) {
-            next.delete(id)
-          } else {
-            next.add(id)
-            if (next.size === 1) {
-              const file = files.find((f) => f.id === id)
-              if (file) setRenameInput((r) => (r.trim() ? r : file.nameWithoutExt))
-            }
-          }
-          return next
-        })
-      }
-    },
-    [sortedFiles, pivotIndex, focusedIndex, files],
-  )
-
-  const selectAll = useCallback(() => {
-    if (files.length === 0) return
-    setSelectedIds((prev) => {
-      if (prev.size === files.length) {
-        return new Set()
-      } else {
-        if (!renameInput.trim()) {
-          setRenameInput(files[0].nameWithoutExt)
-        }
-        return new Set(files.map((f) => f.id))
+  const show = (added: { file: File; handle?: MovableHandle }[], opened: FileSystemDirectoryHandle | null, names: string[] = []) => {
+    const fresh = added.map(({ file, handle }): Item => ({ id: `file-${++lastId}`, file, handle, savedName: file.name, name: file.name }))
+    // Files from an opened folder never mix with loose ones: only the first kind can be renamed in place
+    const adds = !opened && !folder
+    reset((old) => {
+      const all = adds ? [...old.items, ...fresh] : fresh
+      const by = adds ? old.sort : EMPTY_LIST.sort
+      return {
+        items: by.by === "custom" ? all : sortItems(all, by.by, by.down),
+        ticked: new Set([...(adds ? old.ticked : []), ...fresh.map((item) => item.id)]),
+        sort: by,
       }
     })
-  }, [files, renameInput])
-
-  const deselectAll = useCallback(() => setSelectedIds(new Set()), [])
-
-  useEffect(() => {
-    const handleKeyDown = (e: globalThis.KeyboardEvent) => {
-      const active = document.activeElement
-      if (
-        active &&
-        (active.tagName === "INPUT" ||
-          active.tagName === "TEXTAREA" ||
-          (active as HTMLElement).isContentEditable)
-      ) {
-        return
-      }
-
-      if (sortedFiles.length === 0) return
-
-      const isArrowKey = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)
-      const isSelectAll = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a"
-
-      if (isSelectAll) {
-        e.preventDefault()
-        selectAll()
-        return
-      }
-
-      if (!isArrowKey && e.key !== " ") return
-
-      if (isArrowKey) {
-        e.preventDefault()
-        let nextIndex = focusedIndex
-
-        const container = document.querySelector(".file-list")
-        let columns = 1
-        if (container) {
-          const gridComputedStyle = window.getComputedStyle(container)
-          const gridTemplateColumns = gridComputedStyle.getPropertyValue("grid-template-columns")
-          if (gridTemplateColumns) {
-            columns = Math.max(1, gridTemplateColumns.split(" ").filter(Boolean).length)
-          }
-        }
-
-        switch (e.key) {
-          case "ArrowLeft":
-            nextIndex = Math.max(0, focusedIndex - 1)
-            break
-          case "ArrowRight":
-            nextIndex = Math.min(sortedFiles.length - 1, focusedIndex + 1)
-            break
-          case "ArrowUp":
-            nextIndex = Math.max(0, focusedIndex - columns)
-            break
-          case "ArrowDown":
-            nextIndex = Math.min(sortedFiles.length - 1, focusedIndex + columns)
-            break
-          case "Home":
-            nextIndex = 0
-            break
-          case "End":
-            nextIndex = sortedFiles.length - 1
-            break
-        }
-
-        setFocusedIndex(nextIndex)
-
-        if (e.shiftKey) {
-          const anchor = pivotIndex !== null ? pivotIndex : focusedIndex
-          const start = Math.min(anchor, nextIndex)
-          const end = Math.max(anchor, nextIndex)
-          const rangeIds = sortedFiles.slice(start, end + 1).map((f) => f.id)
-          setSelectedIds((prev) => {
-            const next = new Set(prev)
-            rangeIds.forEach((rid) => next.add(rid))
-            return next
-          })
-        } else {
-          setPivotIndex(nextIndex)
-          const nextId = sortedFiles[nextIndex]?.id
-          if (nextId) {
-            setSelectedIds(new Set([nextId]))
-          }
-        }
-
-        const el = document.querySelector(`[data-index="${nextIndex}"]`)
-        if (el) {
-          el.scrollIntoView({ block: "nearest", behavior: "smooth" })
-        }
-      } else if (e.key === " ") {
-        e.preventDefault()
-        const currentFile = sortedFiles[focusedIndex]
-        if (currentFile) {
-          setSelectedIds((prev) => {
-            const next = new Set(prev)
-            if (next.has(currentFile.id)) {
-              next.delete(currentFile.id)
-            } else {
-              next.add(currentFile.id)
-            }
-            return next
-          })
-          setPivotIndex(focusedIndex)
-        }
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [sortedFiles, focusedIndex, pivotIndex, selectAll])
-
-  const handleRename = useCallback(() => {
-    setFiles((prevFiles) => {
-      if (!renameInput.trim() || selectedIds.size === 0) return prevFiles
-      const sanitized = renameInput.replace(/[<>:"/\\|?*]/g, "")
-      const start = Math.max(1, Number(startFrom) || 1)
-
-      const sorted = [...prevFiles]
-      if (sortMode === "name") {
-        sorted.sort((a, b) =>
-          sortDirection === "asc"
-            ? a.currentName
-                .toLowerCase()
-                .localeCompare(b.currentName.toLowerCase(), undefined, { numeric: true, sensitivity: "base" })
-            : b.currentName.toLowerCase().localeCompare(a.currentName.toLowerCase(), undefined, {
-                numeric: true,
-                sensitivity: "base",
-              }),
-        )
-      } else if (sortMode === "date") {
-        sorted.sort((a, b) =>
-          sortDirection === "asc" ? a.dateModified - b.dateModified : b.dateModified - a.dateModified,
-        )
-      } else {
-        sorted.sort((a, b) => a.order - b.order)
-      }
-      const sortedSelected = sorted.filter((f) => selectedIds.has(f.id))
-      return prevFiles.map((file) => {
-        const selectedIndex = sortedSelected.findIndex((f) => f.id === file.id)
-        if (selectedIndex === -1) return file
-        // Single file: no number suffix; multiple: use start + index
-        const newName =
-          selectedIds.size === 1
-            ? `${sanitized}${file.extension}`
-            : `${sanitized} (${start + selectedIndex})${file.extension}`
-        return {
-          ...file,
-          currentName: newName,
-          nameWithoutExt: selectedIds.size === 1 ? sanitized : `${sanitized} (${start + selectedIndex})`,
-          isRenamed: true,
-        }
-      })
-    })
-    setRenameInput("")
-  }, [renameInput, selectedIds, sortMode, sortDirection, startFrom])
-
-  const handlePrefix = useCallback(() => {
-    setFiles((prevFiles) => {
-      if (!prefixInput.trim() || selectedIds.size === 0) return prevFiles
-      const sanitized = prefixInput.replace(/[<>:"/\\|?*]/g, "")
-      return prevFiles.map((file) => {
-        if (!selectedIds.has(file.id)) return file
-        const newNameWithoutExt = `${sanitized}${file.nameWithoutExt}`
-        return {
-          ...file,
-          currentName: `${newNameWithoutExt}${file.extension}`,
-          nameWithoutExt: newNameWithoutExt,
-          isRenamed: true,
-        }
-      })
-    })
-    setPrefixInput("")
-  }, [prefixInput, selectedIds])
-
-  const moveFile = useCallback(
-    (id: string, direction: "left" | "right") => {
-      setFiles(() => {
-        const sorted = [...sortedFiles]
-        const index = sorted.findIndex((f) => f.id === id)
-        if (index === -1) return sorted
-        const newIndex = direction === "left" ? index - 1 : index + 1
-        if (newIndex < 0 || newIndex >= sorted.length) return sorted
-        ;[sorted[index], sorted[newIndex]] = [sorted[newIndex], sorted[index]]
-        return sorted.map((file, idx) => ({ ...file, order: idx }))
-      })
-      setSortMode("custom")
-    },
-    [sortedFiles],
-  )
-
-  const moveToIndex = useCallback(
-    (targetIndex: number) => {
-      if (selectedIds.size === 0) return
-      setFiles(() => {
-        const sorted = [...sortedFiles]
-        const selectedFiles = sorted.filter((f) => selectedIds.has(f.id))
-        const unselectedFiles = sorted.filter((f) => !selectedIds.has(f.id))
-        const clampedIndex = Math.max(0, Math.min(targetIndex - 1, sorted.length - selectedFiles.length))
-        const reordered = [
-          ...unselectedFiles.slice(0, clampedIndex),
-          ...selectedFiles,
-          ...unselectedFiles.slice(clampedIndex),
-        ]
-        return reordered.map((file, idx) => ({ ...file, order: idx }))
-      })
-      setSortMode("custom")
-    },
-    [selectedIds, sortedFiles],
-  )
-
-  // Selected files from an opened folder whose name has changed
-  const pendingRenames = useMemo(
-    () => files.filter((f) => f.handle && selectedIds.has(f.id) && f.currentName !== f.handle.name),
-    [files, selectedIds],
-  )
-
-  // Stops names that would be refused, or that two files would share
-  const nameProblem = (names: string[], otherNames: string[] = []) => {
-    const bad = findBadName(names)
-    if (bad) return `Windows doesn't allow the name "${bad}". Change it first.`
-    const clash = findClash(names, otherNames)
-    return clash ? `Two files would be called "${clash}". Change one of them first.` : null
+    if (!adds) forgetThumbs(items.map((item) => item.id))
+    if (!adds) setRule(clearedRule)
+    setFolder(opened)
+    setFolderNames(names)
+    setLastRename(null)
   }
 
-  const renameInFolder = async () => {
-    const folder = openedFolder.current
-    if (!folder) return
-    const renames = pendingRenames.map((f) => ({ id: f.id, from: f.handle!.name, to: f.currentName }))
-    const renaming = new Set(renames.map((r) => r.id))
-    const problem = nameProblem(
-      renames.map((r) => r.to),
-      files.filter((f) => f.handle && !renaming.has(f.id)).map((f) => f.handle!.name),
-    )
-    if (problem) {
-      setNotice({ text: problem, isError: true })
+  const openFolder = async (choose: () => Promise<FileSystemDirectoryHandle>) => {
+    setIsOpening(true)
+    try {
+      const { folder: opened, found, subfolders, names } = await readFolder(await choose())
+      if (found.length === 0) {
+        setNotice({ text: "That folder has no files in it.", isError: true })
+        return
+      }
+      show(found, opened, names)
+      setNotice(subfolders ? { text: `The ${subfolders === 1 ? "folder" : `${subfolders} folders`} inside "${opened.name}" will be left alone.` } : null)
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") setNotice({ text: `The folder didn't open: ${(error as Error).message}`, isError: true })
+    } finally {
+      setIsOpening(false)
+    }
+  }
+
+  const addFiles = (chosen: File[]) => {
+    if (chosen.length === 0) return
+    show(chosen.map((file) => ({ file })), null)
+    setNotice(null)
+  }
+
+  const onPageDrop = async (e: DragEvent) => {
+    if (!e.dataTransfer.types.includes("Files")) return
+    e.preventDefault()
+    setIsDropping(false)
+    if (isBusy) return
+    // Everything has to be read from the event before the first wait
+    const dropped = [...e.dataTransfer.items].filter((entry) => entry.kind === "file")
+    const loose = dropped.filter((entry) => !entry.webkitGetAsEntry()?.isDirectory).flatMap((entry) => entry.getAsFile() ?? [])
+    const folders = dropped.filter((entry) => entry.webkitGetAsEntry()?.isDirectory)
+    if (folders.length === 0) return addFiles(loose)
+    if (folders.length > 1 || loose.length > 0 || !canOpenFolders) {
+      setNotice({ text: canOpenFolders ? "Drop one folder at a time, or only files." : "This browser can't open a dropped folder. Use Choose A Folder.", isError: true })
       return
     }
+    const handle = (folders[0] as unknown as { getAsFileSystemHandle: () => Promise<FileSystemDirectoryHandle> }).getAsFileSystemHandle()
+    await openFolder(async () => {
+      const dir = (await handle) as FileSystemDirectoryHandle & { requestPermission: (o: { mode: "readwrite" }) => Promise<PermissionState> }
+      if ((await dir.requestPermission({ mode: "readwrite" })) !== "granted") throw new Error("Chrome needs your permission to change files in it.")
+      return dir
+    })
+  }
+
+  // ---------- Changing the list ----------
+
+  const actions = useMemo<RowActions>(
+    () => ({
+      tick: (id, range) => {
+        const from = lastTicked.current
+        lastTicked.current = id
+        tick((old) => {
+          const next = new Set(old.ticked)
+          const start = old.items.findIndex((item) => item.id === from)
+          const end = old.items.findIndex((item) => item.id === id)
+          if (range && start >= 0) for (const item of old.items.slice(Math.min(start, end), Math.max(start, end) + 1)) next.add(item.id)
+          else if (!next.delete(id)) next.add(id)
+          return next
+        })
+      },
+      type: (id, name) =>
+        change((old) => ({
+          ...old,
+          items: old.items.map((item) => (item.id === id ? { ...item, typed: name || undefined } : item)),
+          ticked: new Set(old.ticked).add(id),
+        })),
+      move: (id, by) =>
+        change((old) => ({
+          ...old,
+          items: moveTo(old.items, new Set([id]), old.items.findIndex((item) => item.id === id) + by),
+          sort: { by: "custom", down: false },
+        })),
+      place: (id, position) =>
+        change((old) => ({ ...old, items: moveTo(old.items, group(old, id), position - 1), sort: { by: "custom", down: false } })),
+      remove: (id) =>
+        change((old) => {
+          const next = new Set(old.ticked)
+          next.delete(id)
+          return { ...old, items: old.items.filter((item) => item.id !== id), ticked: next }
+        }),
+      dragStart: (id, e) => {
+        e.dataTransfer.effectAllowed = "move"
+        e.dataTransfer.setData("text/plain", "")
+        setDrag({ id, over: null })
+      },
+      dragOver: (id, e) => {
+        if (e.dataTransfer.types.includes("Files")) return
+        e.preventDefault()
+        const box = e.currentTarget.getBoundingClientRect()
+        const across = e.currentTarget.closest(".rows--pictures")
+        const side = (across ? e.clientX < box.left + box.width / 2 : e.clientY < box.top + box.height / 2) ? "before" : "after"
+        setDrag((old) => (!old || (old.over?.id === id && old.over.side === side) ? old : { ...old, over: { id, side } }))
+      },
+    }),
+    [change, tick],
+  )
+  const moving = useMemo(() => (drag ? group(list, drag.id) : new Set<string>()), [list, drag])
+
+  const onRowsDrop = (e: DragEvent) => {
+    if (!drag) return
+    e.preventDefault()
+    const { id, over } = drag
+    setDrag(null)
+    if (!over || moving.has(over.id)) return
+    change((old) => {
+      const ids = group(old, id)
+      const rest = old.items.filter((item) => !ids.has(item.id))
+      const at = rest.findIndex((item) => item.id === over.id) + (over.side === "after" ? 1 : 0)
+      return { ...old, items: moveTo(old.items, ids, at), sort: { by: "custom", down: false } }
+    })
+  }
+
+  const sortBy = (by: "name" | "date") =>
+    change((old) => {
+      const down = old.sort.by === by ? !old.sort.down : by === "date"
+      return { ...old, items: sortItems(old.items, by, down), sort: { by, down } }
+    })
+
+  const tickAll = useCallback((on: boolean) => tick((old) => new Set(on ? old.items.map((item) => item.id) : [])), [tick])
+
+  /** Settles the names shown now, so another rule can be used on top or on other files */
+  const keepNames = () => {
+    change((old) => ({ ...old, items: old.items.map((item) => ({ ...item, name: plan.get(item.id)!, typed: undefined })) }))
+    setRule(clearedRule)
+  }
+
+  const startOver = () => {
+    forgetThumbs(items.map((item) => item.id))
+    reset(() => EMPTY_LIST)
+    setFolder(null)
+    setFolderNames([])
+    setLastRename(null)
+    setNotice(null)
+    setRule(clearedRule)
+  }
+
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      const inText = (e.target as HTMLElement).matches?.("input:not([type=checkbox]):not([type=radio]), select, textarea")
+      if (isBusy || inText || isStart || !(e.ctrlKey || e.metaKey)) return
+      if (e.key.toLowerCase() === "a") tickAll(true)
+      else if (e.key.toLowerCase() === "z" && !e.shiftKey) undo()
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [isBusy, isStart, tickAll, undo])
+
+  /** Arrow keys walk the list, with Shift they tick along the way, and Space ticks as usual */
+  useEffect(() => {
+    const onArrow = (e: globalThis.KeyboardEvent) => {
+      const from = e.target as HTMLElement
+      const boxes = [...(rows.current?.querySelectorAll<HTMLInputElement>(".row__tick input") ?? [])]
+      const now = boxes.indexOf(from as HTMLInputElement)
+      if (isBusy || boxes.length === 0 || e.altKey || e.ctrlKey || e.metaKey || (now < 0 && from !== document.body)) return
+      const across = view === "pictures" ? getComputedStyle(rows.current!).gridTemplateColumns.split(" ").length : 1
+      const step = { ArrowDown: across, ArrowUp: -across, ArrowRight: 1, ArrowLeft: -1, Home: -boxes.length, End: boxes.length }[e.key]
+      if (step === undefined) return
+      e.preventDefault()
+      const next = now < 0 ? 0 : Math.max(0, Math.min(boxes.length - 1, now + step))
+      boxes[next].focus()
+      if (!e.shiftKey || now < 0) return
+      const ids = items.slice(Math.min(now, next), Math.max(now, next) + 1).map((item) => item.id)
+      tick((old) => new Set([...old.ticked, ...ids]))
+    }
+    window.addEventListener("keydown", onArrow)
+    return () => window.removeEventListener("keydown", onArrow)
+  }, [isBusy, items, tick, view])
+
+  // ---------- Saving ----------
+
+  /** Renames real files. On success the new names become the current ones. */
+  const renameFiles = async (folder: FileSystemDirectoryHandle, wanted: Move[], isUndo = false) => {
+    let moves = wanted
+    let gone: Move[] = []
+    if (isBusy || moves.length === 0) return
     setIsWorking(true)
+    setNotice(null)
     let failure: unknown = null
     try {
-      await renameAll(folder, renames)
+      // A file deleted or moved away since must not stop the others
+      ;({ here: moves, gone } = await findMissing(folder, moves))
+      await renameAll(folder, moves)
     } catch (error) {
       console.error(error)
       failure = error
@@ -587,411 +316,303 @@ function App() {
     const stranded = failure instanceof RenameError ? failure.stranded : []
 
     // Moving a file makes the old File objects unreadable, even when it was moved back
-    const fresh = new Map<string, { handle: MovableHandle; originalFile: File }>()
-    for (const r of renames) {
-      const name = failure ? (stranded.find((s) => s.was === r.from)?.now ?? r.from) : r.to
+    const nowCalled = new Map(moves.map((move) => [move.id, failure ? (stranded.find((s) => s.was === move.from)?.now ?? move.from) : move.to]))
+    const fresh = new Map<string, Pick<Item, "handle" | "file">>()
+    for (const move of moves) {
       try {
-        const handle = (await folder.getFileHandle(name)) as MovableHandle
-        fresh.set(r.id, { handle, originalFile: await handle.getFile() })
+        const handle = (await folder.getFileHandle(nowCalled.get(move.id)!)) as MovableHandle
+        fresh.set(move.id, { handle, file: await handle.getFile() })
       } catch (error) {
         console.error(error)
       }
     }
-    setFiles((prev) =>
-      prev.map((f) => {
-        const now = fresh.get(f.id)
-        if (!now) return f
-        return failure ? { ...f, ...now } : { ...f, ...now, originalName: f.currentName, isRenamed: false }
-      }),
-    )
-    if (!failure) {
-      setNotice({
-        text: `Renamed ${renames.length} ${renames.length === 1 ? "file" : "files"} in your folder. The created date stays the same, but Windows may show today as the modified date.`,
-        isError: false,
+    const freed = new Set([...moves, ...gone].map((move) => move.from))
+    setFolderNames((old) => [...old.filter((name) => !freed.has(name)), ...nowCalled.values()])
+    if (failure) {
+      // What can still be taken back starts from the names the files have now
+      setLastRename((old) => {
+        const left = old?.moves.map((move) => ({ ...move, from: nowCalled.get(move.id) ?? move.from })).filter((move) => move.from !== move.to)
+        return old && left?.length ? { ...old, moves: left } : null
       })
+    } else setLastRename(isUndo || moves.length === 0 ? null : { folder, moves: moves.map(({ id, from, to }) => ({ id, from: to, to: from })) })
+    // Older steps point at files that have moved since, so they are forgotten
+    const goneIds = new Set(gone.map((move) => move.id))
+    reset((old) => ({
+      ...old,
+      ticked: new Set([...old.ticked].filter((id) => !goneIds.has(id))),
+      items: old.items.filter((item) => !goneIds.has(item.id)).map((item) => {
+        const savedName = nowCalled.get(item.id)
+        if (savedName === undefined) return item
+        const now = { ...item, ...fresh.get(item.id), savedName }
+        return failure ? now : { ...now, name: savedName, typed: undefined }
+      }),
+    }))
+    const skipped = gone.length ? ` No longer in the folder, so skipped: ${gone.map((move) => `"${move.from}"`).join(", ")}.` : ""
+    if (!failure) {
+      setRule(clearedRule)
+      setNotice(
+        isUndo
+          ? { text: `${files(moves.length).toLowerCase()} got the old ${moves.length === 1 ? "name" : "names"} back.${skipped}` }
+          : {
+              text: `Renamed ${files(moves.length).toLowerCase()}. The created dates stay the same, but Windows may show today as the modified date.${skipped}`,
+            },
+      )
     } else if (stranded.length > 0) {
       setNotice({
-        text: `Renaming stopped, and these files couldn't get their old names back: ${stranded.map((s) => `"${s.was}" is now "${s.now}"`).join(", ")}. Nothing was deleted. (${(failure as Error).message})`,
+        text: `Renaming stopped, and these files couldn't get their names back: ${stranded.map((s) => `"${s.was}" is now "${s.now}"`).join(", ")}. Nothing was deleted. (${(failure as Error).message})`,
         isError: true,
       })
+    } else if (isUndo) {
+      setNotice({ text: `The old names couldn't come back, so every file keeps its new name for now. (${(failure as Error).message}) Fix that, then press Undo Rename again.`, isError: true })
     } else {
-      setNotice({
-        text: `Renaming stopped, and every file has its old name. (${(failure as Error).message}) You can use Download instead.`,
-        isError: true,
-      })
+      setNotice({ text: `Renaming stopped, and every file has the name it had before. (${(failure as Error).message}) You can download copies instead.`, isError: true })
     }
     setIsWorking(false)
   }
 
-  const downloadSelected = useCallback(async () => {
-    const selectedFiles = files.filter((f) => selectedIds.has(f.id))
-    if (selectedFiles.length === 0) return
-    // A ZIP keeps only the last of two files with the same name
-    const problem = nameProblem(selectedFiles.map((f) => f.currentName))
-    if (problem) {
-      setNotice({ text: problem, isError: true })
-      return
-    }
+  const download = async () => {
+    const chosen = items.filter((item) => ticked.has(item.id))
+    setIsWorking(true)
     let content: Blob
     let name: string
-    if (freshDates && selectedFiles.length === 1) {
-      content = selectedFiles[0].originalFile
-      name = selectedFiles[0].currentName
-    } else {
-      const zip = new JSZip()
-      selectedFiles.forEach((file) => {
-        const date = new Date(freshDates ? Date.now() : file.dateModified)
-        // JSZip writes the UTC clock into the ZIP, but unzipping reads it as local time
-        date.setMinutes(date.getMinutes() - date.getTimezoneOffset())
-        zip.file(file.currentName, file.originalFile, { date })
-      })
-      try {
+    try {
+      if (freshDates && chosen.length === 1) {
+        content = chosen[0].file
+        name = plan.get(chosen[0].id)!
+      } else {
+        const zip = new JSZip()
+        for (const item of chosen) {
+          const date = new Date(freshDates ? Date.now() : item.file.lastModified)
+          // JSZip writes the UTC clock into the ZIP, but unzipping reads it as local time
+          date.setMinutes(date.getMinutes() - date.getTimezoneOffset())
+          zip.file(plan.get(item.id)!, item.file, { date })
+        }
         content = await zip.generateAsync({ type: "blob" })
-      } catch (error) {
-        console.error(error)
-        setNotice({ text: "A file couldn't be read, so nothing was downloaded. It may have changed since you chose it. Choose your files again.", isError: true })
-        return
+        name = "Renamed Files.zip"
       }
-      name = `renamed-files-${Date.now()}.zip`
+    } catch (error) {
+      console.error(error)
+      setNotice({ text: "A file couldn't be read, so nothing was downloaded. It may have changed since you chose it. Choose your files again.", isError: true })
+      return
+    } finally {
+      setIsWorking(false)
     }
     const url = URL.createObjectURL(content)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = name
-    a.click()
+    const link = document.createElement("a")
+    link.href = url
+    link.download = name
+    link.click()
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
-    // Windows marks a ZIP from the internet, then gives every file it extracts from it today's date
-    if (!freshDates && marksDownloads) {
-      setNotice({
-        text: "To keep the dates: right-click the ZIP, choose Properties, tick Unblock and press OK. Then extract it.",
-        isError: false,
-      })
-    }
-  }, [files, selectedIds, freshDates])
+    setNotice({
+      text:
+        !freshDates && marksDownloads
+          ? "Downloaded. To keep the dates, right-click the ZIP, choose Properties, tick Unblock and press OK. Then extract it."
+          : `Downloaded ${files(chosen.length).toLowerCase()}.`,
+    })
+  }
 
-  // ── Render ───────────────────────────────────────────────────────────────
+  const showProblem = () => {
+    const row = rows.current?.querySelector(`[data-id="${problems.keys().next().value}"]`)
+    row?.scrollIntoView({ block: "center" })
+    row?.querySelector<HTMLElement>(".tape")?.focus()
+  }
+
+  // ---------- The page ----------
+
+  const pickers = (
+    <>
+      <button type="button" className="button button--big" onClick={() => (canOpenFolders ? openFolder(pickFolder) : folderInput.current?.click())}>
+        <FolderIcon />
+        {canOpenFolders ? "Open A Folder" : "Choose A Folder"}
+      </button>
+      <button type="button" className="button button--big button--plain" onClick={() => fileInput.current?.click()}>
+        <FilesIcon />
+        Choose Files
+      </button>
+    </>
+  )
+  const hasProblems = problems.size > 0
+  const canDownload = ticked.size > 0 && !hasProblems && !isWorking && !isCatchingUp
+
   return (
-    <div className="app-container">
-      <header>
-        <div className="header-title">
-          <h1>File Renamer</h1>
-          <p className="subtitle">Batch rename files with precision and ease</p>
-        </div>
-        <div className="upload-buttons">
-          <button className="btn btn-primary" onClick={() => fileInputRef.current?.click()}>
-            📄 Select Files
-          </button>
-          <button className="btn btn-secondary" onClick={() => folderInputRef.current?.click()}>
-            📂 Select Folder
-          </button>
+    <div
+      className={`app ${isStart ? "" : "has-files"} ${isDropping ? "is-dropping" : ""}`}
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes("Files")) return
+        e.preventDefault()
+        setIsDropping(true)
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsDropping(false)
+      }}
+      onDrop={onPageDrop}
+    >
+      <input ref={fileInput} type="file" multiple hidden onChange={(e) => (addFiles([...(e.target.files ?? [])]), (e.target.value = ""))} />
+      <input ref={folderInput} type="file" multiple hidden {...{ webkitdirectory: "" }} onChange={(e) => (addFiles([...(e.target.files ?? [])]), (e.target.value = ""))} />
+
+      {isStart ? (
+        <main className="start">
+          <h1>Bulk File Renamer</h1>
+          <p className="start__lead">Drop a folder or some files here, type one name, and see every new name before anything changes.</p>
+          <div className="start__buttons">{pickers}</div>
           {canOpenFolders && (
-            <button className="btn btn-secondary" onClick={handleOpenFolder} title="Rename the real files, so they keep their created date">
-              ✏️ Rename In My Folder
+            <button type="button" className="text-button start__nested" onClick={() => folderInput.current?.click()}>
+              Copy A Folder With Its Subfolders
             </button>
           )}
-        </div>
-      </header>
-
-      {notice && (
-        <p className={`notice ${notice.isError ? "notice-error" : ""}`} role="status">
-          {notice.text}
-        </p>
-      )}
-
-      <input ref={fileInputRef} type="file" multiple onChange={(e) => handleFileUpload(e.target.files)} />
-
-      <input
-        ref={folderInputRef}
-        type="file"
-        {...({ webkitdirectory: "", directory: "" } as React.InputHTMLAttributes<HTMLInputElement>)}
-        multiple
-        onChange={(e) => handleFileUpload(e.target.files)}
-      />
-
-      {files.length > 0 && (
-        <>
-          <div className="controls">
-            <div className="controls-group">
-              <span style={{ color: "var(--text-secondary)" }}>Sort:</span>
-              <button
-                className={`btn ${sortMode === "name" ? "btn-sort-active" : "btn-secondary"}`}
-                onClick={() => handleSort("name")}
-              >
-                Name {sortMode === "name" && (sortDirection === "asc" ? "↑" : "↓")}
-              </button>
-              <button
-                className={`btn ${sortMode === "date" ? "btn-sort-active" : "btn-secondary"}`}
-                onClick={() => handleSort("date")}
-              >
-                Date {sortMode === "date" && (sortDirection === "asc" ? "↑" : "↓")}
-              </button>
-              <span className={`sort-badge ${sortMode === "custom" ? "active" : ""}`}>
-                {sortMode === "custom" ? "✓ Custom Order" : "Custom"}
-              </span>
-            </div>
-
-            <div className="controls-group">
-              <button className="btn btn-secondary" onClick={selectAll}>
-                Select All
-              </button>
-              <button className="btn btn-secondary" onClick={deselectAll}>
-                Deselect All
-              </button>
-              <button className="btn btn-secondary" onClick={() => setCompactView((v) => !v)}>
-                {compactView ? "⊟ Compact" : "⊞ Normal"} View
-              </button>
-            </div>
-
-            <div className="stats">
-              <div className="stat">
-                <div className="stat-label">Total:</div>
-                <div className="stat-value">{files.length}</div>
-              </div>
-              <div className="stat">
-                <div className="stat-label">Selected:</div>
-                <div className="stat-value">{selectedIds.size}</div>
-              </div>
-              <div className="stat">
-                <div className="stat-label">Renamed:</div>
-                <div className="stat-value">{renamedCount}</div>
-              </div>
-            </div>
-          </div>
-
-          <div
-            className="file-list"
-            style={{
-              gridTemplateColumns: compactView
-                ? "repeat(auto-fill, minmax(120px, 1fr))"
-                : "repeat(auto-fill, minmax(200px, 1fr))",
-            }}
-          >
-            {sortedFiles.map((file, index) => (
-              <FileCard
-                key={file.id}
-                file={file}
-                index={index}
-                isSelected={selectedIds.has(file.id)}
-                isFocused={focusedIndex === index}
-                isLast={index === sortedFiles.length - 1}
-                compactView={compactView}
-                isDragging={draggingIds.has(file.id)}
-                dropIndicator={dropTarget?.id === file.id ? dropTarget.position : null}
-                onClick={handleCardClick}
-                onMove={moveFile}
-                onDragStart={handleDragStart}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-                onDragEnd={handleDragEnd}
-              />
+          {notice && <p className={`notice ${notice.isError ? "is-error" : ""}`} role="status">{notice.text}</p>}
+          <ul className="sample" aria-label="Example">
+            {["IMG_4021.jpg", "IMG_4022.jpg", "DSC00317.jpg"].map((old, i) => (
+              <li key={old}>
+                <span>{old}</span>
+                <b className="tape is-changed">Beach Trip ({i + 1}).jpg</b>
+              </li>
             ))}
-          </div>
-
-          <div className="rename-section-spacer"></div>
-
-          <div className="rename-section">
-            <div className="rename-section-inner">
-              {/* ── Tab switcher ─────────────────────────────── */}
-              <div className="rename-tabs">
-                <button
-                  className={`rename-tab ${renameTab === "rename" ? "active" : ""}`}
-                  onClick={() => setRenameTab("rename")}
-                >
-                  Rename
+          </ul>
+          <p className="start__note">
+            {canOpenFolders ? "Open A Folder renames the real files. Choose Files gives you renamed copies in a ZIP. " : "You get renamed copies in a ZIP. To rename the real files, use Chrome or Edge. "}
+            Nothing leaves your computer.
+          </p>
+        </main>
+      ) : (
+        <>
+          <aside className="panel" inert={isBusy}>
+            <header className="panel__top">
+              <h1>Bulk File Renamer</h1>
+              <p>
+                <b>{folder ? folder.name : files(items.length)}</b>
+                <button type="button" className="text-button" onClick={startOver}>
+                  Start Over
                 </button>
-                <button
-                  className={`rename-tab ${renameTab === "prefix" ? "active" : ""}`}
-                  onClick={() => setRenameTab("prefix")}
-                >
-                  Add Prefix
-                </button>
-              </div>
+              </p>
+            </header>
 
-              {/* ── Active tab inputs + preview (stacked vertically) ── */}
-              <div className="rename-main">
-                {renameTab === "rename" ? (
-                  <>
-                    <div className="rename-input-group">
-                      <input
-                        type="text"
-                        className="rename-input"
-                        placeholder="Enter new filename..."
-                        value={renameInput}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) => setRenameInput(e.target.value)}
-                        onKeyPress={(e: KeyboardEvent<HTMLInputElement>) => {
-                          if (e.key === "Enter") handleRename()
-                        }}
-                      />
-                      <span
-                        className="start-from-label"
-                        title="First number used when renaming multiple files (e.g. set to 6 to get Photo (6), Photo (7)…)"
-                      >
-                        Start #
-                      </span>
-                      <input
-                        type="number"
-                        className="rename-input"
-                        min="1"
-                        value={startFrom}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                          setStartFrom(e.target.value === "" ? "" : Math.max(1, parseInt(e.target.value) || 1))
-                        }
-                        style={{ width: "60px", flex: "none" }}
-                        title="Starting number for the incrementer"
-                      />
-                      <button
-                        className="btn btn-primary"
-                        onClick={handleRename}
-                        disabled={!renameInput.trim() || selectedIds.size === 0}
-                        style={{ padding: "0.5rem 1rem" }}
-                      >
-                        Rename
-                      </button>
-                    </div>
-                    <div className="preview-text">
-                      <strong>Preview:</strong> {preview}
-                    </div>
-                  </>
+            <section>
+              <h2>New Names</h2>
+              <RulePanel rule={rule} onChange={(changes) => setRule((old) => ({ ...old, ...changes }))} tickedCount={ticked.size} />
+              <button type="button" className="button button--plain" disabled={!canKeep || hasProblems || isCatchingUp} onClick={keepNames} title="Keep these names in the list, then change them again or tick other files">
+                Keep And Change More
+              </button>
+            </section>
+
+            <section className="save">
+              <p className="save__count" role="status">
+                {hasProblems ? (
+                  <button type="button" className="text-button is-wrong" onClick={showProblem}>
+                    {problems.size === 1 ? "1 name needs fixing" : `${problems.size.toLocaleString()} names need fixing`}
+                  </button>
+                ) : ticked.size === 0 ? (
+                  "Tick the files you want to rename"
+                ) : changed.length > 0 ? (
+                  `${changed.length.toLocaleString()} of ${files(items.length).toLowerCase()} will change`
+                ) : isActive(rule) ? (
+                  "Every name is already right"
                 ) : (
-                  <>
-                    <div className="rename-input-group">
-                      <input
-                        type="text"
-                        className="rename-input"
-                        placeholder="Enter prefix, e.g. Food - ..."
-                        value={prefixInput}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) => setPrefixInput(e.target.value)}
-                        onKeyPress={(e: KeyboardEvent<HTMLInputElement>) => {
-                          if (e.key === "Enter") handlePrefix()
-                        }}
-                      />
-                      <button
-                        className="btn btn-primary"
-                        onClick={handlePrefix}
-                        disabled={!prefixInput.trim() || selectedIds.size === 0}
-                        style={{ padding: "0.5rem 1rem" }}
-                      >
-                        Append
-                      </button>
-                    </div>
-                    <div className="preview-text">
-                      <strong>Preview:</strong> {prefixPreview}
-                    </div>
-                  </>
+                  "No new names yet"
                 )}
-              </div>
-
-              {/* ── Always-visible actions ───────────────────── */}
-              <div className="rename-actions">
-                <div className="rename-input-group move-group">
-                  <input
-                    type="number"
-                    className="rename-input"
-                    placeholder="Move to index..."
-                    min="1"
-                    max={files.length}
-                    onKeyPress={(e: KeyboardEvent<HTMLInputElement>) => {
-                      const target = e.target as HTMLInputElement
-                      if (e.key === "Enter" && target.value) {
-                        moveToIndex(parseInt(target.value))
-                        target.value = ""
-                      }
-                    }}
-                    disabled={selectedIds.size === 0}
-                  />
-                  <button
-                    className="btn btn-primary"
-                    onClick={(e: MouseEvent<HTMLButtonElement>) => {
-                      const input = (e.target as HTMLElement).previousElementSibling as HTMLInputElement | null
-                      if (input?.value) {
-                        moveToIndex(parseInt(input.value))
-                        input.value = ""
-                      }
-                    }}
-                    disabled={selectedIds.size === 0}
-                    style={{ padding: "0.5rem 1rem" }}
-                    title="Move selected files to this position"
-                  >
-                    Move
+              </p>
+              {waiting.length > 0 && (
+                <p className="save__waiting">
+                  {waiting.length.toLocaleString()} more with a new name {waiting.length === 1 ? "is" : "are"} not ticked
+                  <button type="button" className="text-button" onClick={() => tick((old) => new Set([...old.ticked, ...waiting.map((item) => item.id)]))}>
+                    Tick {waiting.length === 1 ? "It" : "Them"}
                   </button>
-                </div>
-
-                <div className="dates-choice" role="radiogroup" aria-label="Dates of downloaded files">
-                  <span aria-hidden="true">Dates</span>
-                  <div className="rename-tabs">
-                    {[false, true].map((fresh) => (
-                      <button
-                        key={String(fresh)}
-                        role="radio"
-                        aria-checked={freshDates === fresh}
-                        className={`rename-tab ${freshDates === fresh ? "active" : ""}`}
-                        onClick={() => {
-                          setFreshDates(fresh)
-                          setNotice(null)
-                        }}
-                        title={fresh ? "Every downloaded file gets today's date" : "Every downloaded file keeps its own date"}
-                      >
-                        {fresh ? "Set To Now" : "Keep"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {files.some((f) => f.handle) && (
-                  <button
-                    className="btn btn-primary"
-                    onClick={renameInFolder}
-                    disabled={pendingRenames.length === 0 || isWorking}
-                    style={{ padding: "0.5rem 1rem", whiteSpace: "nowrap" }}
-                  >
-                    {isWorking ? "Renaming…" : `✏️ Rename In Folder (${pendingRenames.length})`}
-                  </button>
-                )}
-
+                </p>
+              )}
+              {folder && (
                 <button
-                  className="btn btn-primary download-btn"
-                  onClick={downloadSelected}
-                  disabled={selectedIds.size === 0}
-                  style={{ padding: "0.5rem 1rem", whiteSpace: "nowrap" }}
+                  type="button"
+                  className="button button--big"
+                  disabled={changed.length === 0 || hasProblems || isWorking || isCatchingUp}
+                  onClick={() => renameFiles(folder, changed.map((item) => ({ id: item.id, from: item.savedName, to: plan.get(item.id)! })))}
                 >
-                  📦 Download ({selectedIds.size})
+                  {isWorking ? "Working…" : changed.length ? `Rename ${files(changed.length)}` : "Rename"}
                 </button>
+              )}
+              <button type="button" className={`button ${folder ? "button--plain" : "button--big"}`} disabled={!canDownload} onClick={download}>
+                {isWorking && !folder ? "Working…" : folder ? "Download Copies" : `Download ${files(ticked.size)}`}
+              </button>
+              <div className="dates">
+                <span id="dates">Dates on downloads</span>
+                <div className="choices choices--two" role="radiogroup" aria-labelledby="dates">
+                  {[false, true].map((fresh) => (
+                    <label key={String(fresh)}>
+                      <input type="radio" name="dates" checked={freshDates === fresh} onChange={() => setFreshDates(fresh)} />
+                      <span>{fresh ? "Set To Now" : "Keep"}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </aside>
+
+          <main className="files" inert={isBusy}>
+            <div className="tools">
+              <label className="tools__all">
+                <input
+                  type="checkbox"
+                  checked={items.length > 0 && ticked.size === items.length}
+                  ref={(box) => {
+                    if (box) box.indeterminate = ticked.size > 0 && ticked.size < items.length
+                  }}
+                  onChange={() => tickAll(ticked.size < items.length)}
+                />
+                {ticked.size.toLocaleString()} of {items.length.toLocaleString()} ticked
+              </label>
+              <div className="tools__sort">
+                <span>Sort</span>
+                {(["name", "date"] as const).map((by) => (
+                  <button key={by} type="button" className="chip" aria-pressed={sort.by === by} onClick={() => sortBy(by)}>
+                    {by === "name" ? (sort.by === by && sort.down ? "Name Z–A" : "Name A–Z") : sort.by === by && !sort.down ? "Oldest First" : "Newest First"}
+                  </button>
+                ))}
+              </div>
+              <div className="tools__end">
+                <button type="button" className="chip" aria-pressed={view === "pictures"} onClick={() => setView(view === "list" ? "pictures" : "list")}>
+                  Big Pictures
+                </button>
+                <button type="button" className="chip" disabled={past.length === 0} onClick={undo} title="Ctrl+Z">
+                  <UndoIcon />
+                  Undo
+                </button>
+                {!folder && (
+                  <button type="button" className="chip" onClick={() => fileInput.current?.click()}>
+                    Add Files
+                  </button>
+                )}
               </div>
             </div>
-          </div>
+
+            {(notice || lastRename) && (
+              <p className={`notice ${notice?.isError ? "is-error" : ""}`} role="status">
+                {notice?.text ?? "You can still take back the last rename."}
+                {lastRename && (
+                  <button type="button" className="text-button" onClick={() => renameFiles(lastRename.folder, lastRename.moves, true)}>
+                    Undo Rename
+                  </button>
+                )}
+              </p>
+            )}
+
+            <ol ref={rows} className={`rows rows--${view}`} onDragOver={(e) => drag && e.preventDefault()} onDrop={onRowsDrop} onDragEnd={() => setDrag(null)}>
+              {items.map((item, i) => (
+                <FileRow
+                  key={item.id}
+                  item={item}
+                  position={i + 1}
+                  isLast={i === items.length - 1}
+                  isTicked={ticked.has(item.id)}
+                  isMoving={moving.has(item.id)}
+                  drop={drag?.over?.id === item.id && !moving.has(item.id) ? drag.over.side : null}
+                  planned={plan.get(item.id)!}
+                  problem={problems.get(item.id)}
+                  actions={actions}
+                />
+              ))}
+            </ol>
+          </main>
         </>
-      )}
-
-      {files.length === 0 && (
-        <div className="empty-state">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
-            <polyline points="13 2 13 9 20 9"></polyline>
-          </svg>
-          <h3>No Files Yet</h3>
-          <p>Select files or a folder to get started. Nothing leaves your computer.</p>
-          <p className="empty-note">
-            Renamed files keep their dates. On Windows, unblock the ZIP before you extract it
-            {canOpenFolders ? ", or choose Rename In My Folder." : "."}
-          </p>
-        </div>
-      )}
-
-      {dragOverlay && (
-        <div
-          className="custom-drag-overlay"
-          style={{
-            left: `${dragOverlay.x + 16}px`,
-            top: `${dragOverlay.y + 16}px`,
-          }}
-        >
-          <span className="ghost-icon">📄</span>
-          <span className="ghost-text">Moving {dragOverlay.label}</span>
-        </div>
       )}
     </div>
   )
 }
-
-export default App

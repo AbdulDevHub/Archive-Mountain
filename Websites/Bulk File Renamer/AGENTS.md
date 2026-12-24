@@ -1,12 +1,12 @@
-# AGENTS.md
+# Bulk File Renamer
 
-## Repository Architecture & Deployment
+React, TypeScript and Vite. The owner uses this on real files, so safety comes before anything else.
 
-- **Mono-Repo Project Structure**: The `vite-source-code/` directory contains the source code for this Vite-based project within a larger mono-repository.
-- **Automated Netlify Build Workflow**: Netlify automatically builds all Vite-based projects into their parent output directories upon pushing to `main`.
-- **No Compiled `dist` Commits**: Because Netlify compiles and places build outputs in the parent directory automatically upon deployment, compiled `dist` files must not be committed to version control.
+Verify: npm test && npx tsc -b && npm run lint
 
-## Guidelines for AI Agents
-
-1. **Source Code Location**: All source files, configuration, and dependencies for this application reside inside `vite-source-code/`. When developing, testing, or modifying code, work inside the `vite-source-code/` directory.
-2. **Build Outputs**: Do not commit compiled build artifacts or `dist` directories to Git. For reference, the dist folder is produced as `file-renamer/` instead of `dist/` to give the acutal website a cleaner URL path.
+- `src/renameInPlace.ts` is the only code that changes files. It must never overwrite one, and it must undo every step when something fails. Keep its tests passing, and add one for any new case.
+- `src/naming.ts` works out the new names and finds problems. It touches no files.
+- `src/App.tsx` holds the list, the undo steps and saving. New names are always shown before anything happens; Rename and Download stay off while a name has a problem.
+- Only ticked files are renamed or downloaded.
+- To try renaming without real files, replace `showDirectoryPicker` with a folder from `navigator.storage.getDirectory()`; its files can be renamed the same way.
+- The build goes to `file-renamer/` (gitignored). Netlify builds it through the repo's `build.sh`.

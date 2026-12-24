@@ -1,97 +1,41 @@
 # 📁 Bulk File Renamer
 
-A fast, responsive, and privacy-focused web application built with **React**, **TypeScript**, and **Vite** for batch renaming files and folders directly in the browser.
+Rename a whole folder of files at once. You see every new name before anything changes, and nothing leaves your computer.
 
-![Screenshot](Screenshot.png)
+**[Use it in your browser →](https://archive-mountain.netlify.app/Websites/Bulk%20File%20Renamer/file-renamer/index.html)**
 
----
+![A folder of photos with their new names beside the old ones](Screenshot.png)
 
-## ✨ Features
+## Features
 
-* 📄 **Batch File & Folder Uploads:** Select multiple files or entire folder hierarchies using standard browser picker APIs.
-* 🖼️ **Live Asset Previews:** Instant visual previews for image formats (including static frame extraction for GIFs) and file-type badges for standard documents.
-* 🔢 **Flexible Renaming Rules:** Bulk rename with custom prefix patterns, dynamic sequence numbers, and customizable start indices.
-* 🔀 **Manual & Automatic Sorting:** Order files by **Name**, **Date Modified**, or drag/shift into a custom order using inline controls.
-* 📦 **ZIP Export:** Download all renamed assets cleanly packaged into a single `.zip` file using `jszip`. Files keep their dates. Windows marks a ZIP from the internet and resets the modified dates when extracting it, so unblock it first (right-click, **Properties**, **Unblock**).
-* ✏️ **Rename In My Folder:** In Chrome and Edge, rename the real files where they are, so they keep their created date (Windows may show today as the modified date). It never replaces an existing file. If a rename fails, the files get their old names back, and any that can't are listed.
-* 🕒 **Set Dates To Now:** Choose **Set To Now** next to **Dates** to save copies with today's dates (this replaced the separate File Redownloader tool).
-* ⚡ **Client-Side Privacy:** All file processing and previews happen locally on your device—zero files are ever uploaded to an external server.
+- **Two ways in**: open a folder to rename the real files (Chrome and Edge), or choose files and download renamed copies in a ZIP. You can also drop a folder or files on the page.
+- **Four kinds of change**: one name with numbers, text added before or after, find and replace, or capital letters. Keep the result and add another change on top.
+- **One file at a time too**: click any new name to type your own.
+- **Your order**: sort by name or date, drag files, or type a position. Big Pictures helps with photos.
+- **Problems first**: two files with the same name, or a name Windows refuses, are marked before you can rename.
+- **Undo**: `Ctrl+Z` for the list, and Undo Rename for the real files.
+- **Safe renaming**: it never replaces an existing file. If a rename fails, the files get their old names back, and any that can't are listed.
+- **Dates**: copies keep their dates or get today's. Windows marks a ZIP from the internet and resets the modified dates when extracting it, so unblock it first (right-click, **Properties**, **Unblock**). Files renamed in their folder keep their created date.
 
----
+Files inside subfolders are left alone when you open a folder. To get renamed copies of those too, use Copy A Folder With Its Subfolders.
 
-## 🛠️ Tech Stack
+On the keyboard, the arrow keys, `Home` and `End` walk the list, `Space` ticks a file, and `Shift` with an arrow ticks along the way.
 
-* **Framework:** [React](https://react.dev/)
-* **Build Tool:** [Vite](https://vitejs.dev/)
-* **Language:** [TypeScript](https://www.typescriptlang.org/)
-* **Libraries:** `jszip` (for ZIP generation)
-* **Styling:** Custom CSS with dark mode variables & flexible grid layouts
+## Run it
 
----
+Needs [Node.js](https://nodejs.org/) 22.18 or newer.
 
-## 🚀 Getting Started
-
-### Prerequisites
-
-Ensure you have [Node.js](https://nodejs.org/) installed on your machine.
-
-### Installation
-
-1. **Clone the repository:**
-
-   ```bash
-   git clone <repo-url>
-   cd file-renamer
-
-```
-
-2. **Install dependencies:**
 ```bash
 npm install
-
-```
-
-1. **Start the development server:**
-
-```bash
 npm run dev
-
 ```
 
-1. Open your browser and navigate to `http://localhost:5173`.
+`npm test` checks the naming and the renaming, `npm run lint` runs Oxlint and `npm run build` writes the page to `file-renamer/`.
 
----
+## How it's made
 
-## 📜 Available Scripts
+React, TypeScript, Vite and JSZip.
 
-In the project directory, you can run:
-
-* `npm run dev`: Starts the local development server with Hot Module Replacement (HMR).
-* `npm run build`: Compiles and bundles production-ready static assets into the `dist` directory.
-* `npm run preview`: Locally previews the production build.
-* `npm run lint`: Runs Oxlint checks against project files.
-
----
-
-## 📁 Project Structure
-
-```text
-file-renamer/
-├── public/
-├── src/
-│   ├── components/
-│   │   ├── FileCard.tsx       # Individual card view & layout controls
-│   │   └── FilePreview.tsx    # Asset preview loader & cache renderer
-│   ├── App.tsx                # Main app layout & state management
-│   ├── App.css                # Global styles & theme variables
-│   ├── main.tsx               # Application entry point
-│   └── types.ts               # Shared TypeScript interfaces & types
-├── index.html                 # Main HTML root
-├── package.json
-├── package-lock.json
-├── README.md
-├── tsconfig.app.json
-├── tsconfig.node.json
-├── vite.config.ts
-├── .oxlintrc.json
-└── tsconfig.json
+- `src/naming.ts` works out new names and finds problems
+- `src/renameInPlace.ts` renames real files and undoes a failed attempt
+- `src/App.tsx` and `src/components/` draw the page

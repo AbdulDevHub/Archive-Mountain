@@ -12,13 +12,31 @@ interface PickerWindow {
 
 export const canOpenFolders = "showDirectoryPicker" in globalThis
 
-export async function openFolder(): Promise<{ folder: FileSystemDirectoryHandle; found: { handle: MovableHandle; file: File }[] }> {
-  const folder = await (globalThis as PickerWindow).showDirectoryPicker!({ mode: "readwrite" })
-  const found: { handle: MovableHandle; file: File }[] = []
+export interface OpenedFolder {
+  folder: FileSystemDirectoryHandle
+  found: { handle: MovableHandle; file: File }[]
+  /** How many folders inside it were left alone */
+  subfolders: number
+  /** Every name in use, folders and hidden system files included */
+  names: string[]
+}
+
+export const pickFolder = () => (globalThis as PickerWindow).showDirectoryPicker!({ mode: "readwrite" })
+
+/** Files the system keeps for itself and hides */
+const SYSTEM_FILES = /^(desktop\.ini|thumbs\.db|\.ds_store)$/i
+
+export async function readFolder(folder: FileSystemDirectoryHandle): Promise<OpenedFolder> {
+  const handles: MovableHandle[] = []
+  const names: string[] = []
+  let subfolders = 0
   for await (const entry of folder.values()) {
-    if (entry.kind === "file") found.push({ handle: entry as MovableHandle, file: await (entry as FileSystemFileHandle).getFile() })
+    names.push(entry.name)
+    if (entry.kind === "directory") subfolders++
+    else if (!SYSTEM_FILES.test(entry.name)) handles.push(entry as MovableHandle)
   }
-  return { folder, found }
+  const found = await Promise.all(handles.map(async (handle) => ({ handle, file: await handle.getFile() })))
+  return { folder, found, subfolders, names }
 }
 
 export interface Rename {
@@ -75,6 +93,14 @@ async function exists(folder: FileSystemDirectoryHandle, name: string): Promise<
     if (kind === "TypeMismatchError") return true
     throw error
   }
+}
+
+/** Splits renames into files that are still there and files that were deleted or moved away since */
+export async function findMissing<T extends Rename>(folder: FileSystemDirectoryHandle, renames: T[]): Promise<{ here: T[]; gone: T[] }> {
+  const here: T[] = []
+  const gone: T[] = []
+  for (const r of renames) (await exists(folder, r.from) ? here : gone).push(r)
+  return { here, gone }
 }
 
 /** `move` replaces an existing file without asking, so look first, every time */
