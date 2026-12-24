@@ -6,6 +6,7 @@ The source of truth is `Gallery/src/styles/theme.css` (`:root`) and `Gallery/src
 ## Base
 - Text: `--ink #1b2a3a`, `--ink-soft #4d5f71`, `--ink-faint #7b8a99`
 - Glass surfaces: `--glass rgba(255,255,255,.7)`, `--glass-strong .9`, 14px backdrop blur, `--glass-border rgba(255,255,255,.75)`
+- `<html>` carries `data-time` (dawn, day, sunset, night) and `data-season`; the notice board's colours for each are in `Gallery/src/styles/panel.css`
 - After dark `<html>` gets `is-night`: `--glass rgba(240,245,255,.86)`, `--glass-strong .95`, darker `--ink-faint #5d6c7c`
 - Chosen option in the time and season menu: `#0b6a96` with white text
 - Sky accent: `--summit #38bdf8`. The summit flag is white with a dark GitHub mark

@@ -17,7 +17,7 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - All 39 issues from the merged repos are transferred here (#33–#71, labels re-applied since transfers drop them). The owner deletes the 6 old repos by hand.
 
 ## Next steps
-- **First**: the owner's first three lists of changes are done; they will review everything again and send more.
+- **First**: the owner's first four lists of changes are done. The Interview then got their first three points: lines wait for the voices, you sit down, clearer recordings. They may have more.
 - **Dev Mountain**: the owner is thinking of moving the tooling experiments there as guides, and wants an Angular guide.
 - **Later, the owner's idea**: once the effects are sorted, use the favourites (Fluid Flame first) as design references for the AI on future websites.
 - **Pay Card**: its look may be reused for a checkout page in another project.
@@ -28,6 +28,8 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 - CareerFlow (full app): deploy on Vercel once the owner provides env vars (`DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth).
 
 ## Session log
+- **2026-12-24 (The Interview, seen from your eyes)**: Every line now appears when it is spoken, with a Skip Ahead button. The room has real perspective: you walk in, step around your chair and sit down, and stand up to leave. The recordings were cleaned (less boom, much clearer high tones, even loudness); the originals are kept.
+- **2026-12-23 (Third review round)**: Inside The Mountain got a mine cart that shows how far you have scrolled and collects a gem per layer. The island's notice board now follows the time of day and the season. Twenty cards inside the mountain got drawn pictures (`Gallery/tools/inside_drawings.py`), and Xianxia Ascension and the Effects Playground got new cover pictures. The Design Museum is ready for more rooms and is now the place for extracted design ideas.
 - **2026-12-23 (Design Valley grows)**: Pastel moved over from Tools Valley. Added the Design Museum (ten rooms you walk through, each with one saved design idea as a live piece) and the Type And Colour Studio (a map of twelve moods that gives matching fonts and readable colours on three samples). 26 projects.
 - **2026-12-23 (Second review round)**: Bulk File Renamer was rebuilt around live new names beside the old ones (four kinds of rule, typed names, warnings before renaming, undo, folders dropped on the page). DupeHunt now lights up repeats as you type, finds likely typos and compares two lists. The Interview got a drawn interview room whose light follows the mood, and an ending that shows how each candidate was scored; the Twine original is still there. The island's side panel is now a wooden notice board, and Inside The Mountain is a cave that ends at an underground lake.
 - **2026-12-23 (First review round)**: The island lost its "All Projects" label, and the summit flag now opens GitHub. Anime Vault was rebuilt (round 3D wall, week of episodes, search, saved list, AniList data). The QR Code Generator was rebuilt (draws as you type, Wi-Fi codes, six colours, three shapes; scans tested). War is now two lands with a front line that moves with the score. Gitmoji Helper uses both sides of the screen and is light unless dark is picked. Pay Card moved to `Effects/` and the Playground. Apple Homepage and GSAP Drinks were deleted; their ideas are in `Designs/Inspiration/`. Console Wars' picture now shows its opening page.
