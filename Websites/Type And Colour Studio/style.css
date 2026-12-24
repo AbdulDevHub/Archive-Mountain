@@ -1,0 +1,618 @@
+/* The studio itself stays neutral, so the colours on the sheet are judged fairly */
+:root {
+  --chrome: #e4e6e9;
+  --chrome-ink: #17191d;
+  --chrome-soft: #50555e;
+  --chrome-line: #c6cad0;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  display: grid;
+  grid-template-columns: 404px minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 640px;
+  margin: 0;
+  background: var(--chrome);
+  color: var(--chrome-ink);
+  font: 500 1rem/1.4 "Albert Sans", system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--chrome-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* ---------- Left side ---------- */
+.tools {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 18px 20px;
+  background: #fff;
+  overflow: auto;
+}
+
+.tools h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.map {
+  position: relative;
+  height: clamp(260px, 41dvh, 460px);
+  border-radius: 14px;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.map__moods {
+  position: absolute;
+  /* Keeps the outer names inside the map */
+  inset: 0;
+}
+
+.map__moods button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: none;
+  font-size: 1.125rem;
+  line-height: 1;
+  white-space: nowrap;
+  /* Above its spot, so the pin never covers the name */
+  transform: translate(-50%, calc(-50% - 24px));
+}
+
+.pin {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--fill);
+  box-shadow: 0 0 0 2px var(--chrome-ink), 0 4px 10px rgb(0 0 0 / 0.35);
+  cursor: grab;
+  transform: translate(-50%, -50%);
+}
+
+.map__edge {
+  position: absolute;
+  padding: 1px 9px;
+  border-radius: 9px;
+  background: var(--chrome-ink);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.map__edge--top {
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.map__edge--bottom {
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 50%);
+}
+
+.map__edge--left {
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.map__edge--right {
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%) rotate(90deg);
+}
+
+.hint {
+  margin-top: 6px;
+  color: var(--chrome-soft);
+  font-size: 0.9375rem;
+}
+
+.group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.group h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.lock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.lock input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--chrome-ink);
+}
+
+.pairs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pairs button {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+  height: 92px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #f0f1f3;
+  line-height: 1.15;
+}
+
+.pairs b {
+  overflow: hidden;
+  height: 40px;
+  font-size: 1.875rem;
+  line-height: 40px;
+}
+
+.pairs span {
+  overflow: hidden;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pairs [aria-pressed="true"] {
+  background: #fff;
+  box-shadow: inset 0 0 0 3px var(--chrome-ink);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--chrome-line);
+}
+
+.swatches button {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  height: 74px;
+  padding: 8px 5px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 0.5px rgb(23 25 29 / 0.25);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.swatches button:focus-visible {
+  outline-offset: -4px;
+  outline-color: currentColor;
+}
+
+.swatches small {
+  font-size: 0.875rem;
+}
+
+.tune {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.tune label {
+  display: grid;
+}
+
+.tune input {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--chrome-ink);
+  cursor: pointer;
+}
+
+.tune button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #f0f1f3;
+  font-weight: 600;
+}
+
+.tune button[aria-pressed="true"] {
+  background: var(--chrome-ink);
+  color: #fff;
+}
+
+/* ---------- Right side ---------- */
+.proof {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  padding: 16px 24px;
+}
+
+.bar,
+.bar__end,
+.tabs,
+.saved,
+.saved ul {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar {
+  gap: 16px;
+}
+
+.bar__end {
+  margin-left: auto;
+}
+
+.proof button:not(.chip, .chip__drop) {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabs {
+  gap: 0;
+  padding: 3px;
+  border-radius: 14px;
+  background: #cfd3d8;
+}
+
+.proof .tabs button {
+  min-height: 40px;
+  background: none;
+}
+
+.proof .tabs [aria-pressed="true"] {
+  background: #fff;
+}
+
+.proof .is-strong.is-strong {
+  background: var(--chrome-ink);
+  color: #fff;
+}
+
+.words {
+  flex: 0 1 300px;
+  min-width: 120px;
+}
+
+.words span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.words input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1.500px solid #868c96;
+  border-radius: 12px;
+  background: #fff;
+}
+
+/* A printer's proof: the sheet sits between crop marks */
+.sheet {
+  --mark: linear-gradient(var(--chrome-ink), var(--chrome-ink));
+  min-height: 0;
+  padding: 14px;
+  background:
+    var(--mark) 14px 0 / 1.500px 9px,
+    var(--mark) 0 14px / 9px 1.500px,
+    var(--mark) calc(100% - 14px) 0 / 1.500px 9px,
+    var(--mark) 100% 14px / 9px 1.500px,
+    var(--mark) 14px 100% / 1.500px 9px,
+    var(--mark) 0 calc(100% - 14px) / 9px 1.500px,
+    var(--mark) calc(100% - 14px) 100% / 1.500px 9px,
+    var(--mark) 100% calc(100% - 14px) / 9px 1.500px;
+  background-repeat: no-repeat;
+}
+
+.sample {
+  height: 100%;
+  overflow: hidden;
+  box-shadow: 0 14px 34px -14px rgb(23 25 29 / 0.5);
+  container-type: size;
+}
+
+.saved {
+  min-height: 52px;
+  gap: 14px;
+}
+
+.saved ul {
+  min-width: 0;
+  overflow-x: auto;
+  gap: 10px;
+  padding: 4px;
+  scrollbar-width: thin;
+}
+
+.saved li {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.chip {
+  display: grid;
+  grid-template-columns: 52px 16px 16px;
+  align-items: center;
+  overflow: hidden;
+  height: 44px;
+  padding: 0;
+  border-radius: 10px 0 0 10px;
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px rgb(23 25 29 / 0.25);
+}
+
+.chip b {
+  font: var(--head-weight) 1.25rem/1 var(--head);
+}
+
+.chip i {
+  height: 44px;
+  background: var(--main);
+}
+
+.chip i + i {
+  background: var(--second);
+}
+
+.chip__drop {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 44px;
+  padding: 0;
+  border-radius: 0 10px 10px 0;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(23 25 29 / 0.25);
+}
+
+.chip__drop svg {
+  width: 14px;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.toast {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: var(--chrome-ink);
+  color: #fff;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .map__moods button:hover {
+    background: rgb(255 255 255 / 0.3);
+  }
+
+  .pairs button:hover:not([aria-pressed="true"]),
+  .tune button:hover:not([aria-pressed="true"]) {
+    background: #e0e3e7;
+  }
+
+  .proof .bar__end button:hover:not(:disabled, .is-strong),
+  .proof #save:hover {
+    background: #f4f5f7;
+  }
+
+  .proof .is-strong.is-strong:hover {
+    background: #3a3f48;
+  }
+
+  .chip__drop:hover {
+    background: #dfe2e6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* Room for a finger */
+@media (pointer: coarse) {
+  .pin::after {
+    content: "";
+    position: absolute;
+    inset: -13px;
+  }
+
+  .lock,
+  .tune input {
+    min-height: 44px;
+  }
+
+  .chip__drop {
+    width: 44px;
+  }
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1180px) {
+  .bar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .words {
+    flex: 1 1 160px;
+  }
+}
+
+@media (max-width: 860px) {
+  /* Keeps whatever has the focus clear of the sheet at the top */
+  html {
+    scroll-padding-top: calc(42dvh + 16px);
+  }
+
+  body {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  /* The result comes first, so a tap on the map shows its effect right above it */
+  .proof {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: contents;
+  }
+
+  .bar {
+    order: 3;
+    padding: 0 16px;
+  }
+
+  .bar__end {
+    width: 100%;
+    margin: 0;
+  }
+
+  .bar__end button {
+    flex: 1;
+    padding: 0 8px !important;
+  }
+
+  .sheet {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    order: 1;
+    height: 42dvh;
+    padding: 0;
+    background: none;
+  }
+
+  .tools {
+    order: 2;
+    overflow: visible;
+    padding: 16px;
+  }
+
+  .map {
+    height: 330px;
+  }
+
+  .map__moods button {
+    font-size: 1rem;
+  }
+
+  .saved {
+    order: 4;
+    padding: 0 16px 20px;
+  }
+
+  body {
+    row-gap: 14px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    z-index: 3;
+    width: max-content;
+    max-width: 90vw;
+  }
+}

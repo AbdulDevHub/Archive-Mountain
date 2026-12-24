@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Type And Colour Studio</title>
+    <meta name="description" content="Pick a mood on a map and see matching fonts and readable colours on a website, a poster and an app." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 6a4 4 0 0 1 4-4h10v28H6a4 4 0 0 1-4-4z' fill='%23f6c517'/%3E%3Cpath d='M16 2h10a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H16z' fill='%23322a86'/%3E%3Cpath d='m9 23 7-16 7 16M12 18h8' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="sample.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <section class="tools" aria-label="Choose a look">
+      <h1>Type And Colour Studio</h1>
+      <div class="map" id="map">
+        <canvas width="150" height="150" aria-hidden="true"></canvas>
+        <div class="map__moods" id="moods"></div>
+        <button type="button" class="pin" id="pin" aria-label="Your spot. Move it with the arrow keys."></button>
+        <span class="map__edge map__edge--top">Modern</span><span class="map__edge map__edge--bottom">Classic</span>
+        <span class="map__edge map__edge--left">Calm</span><span class="map__edge map__edge--right">Loud</span>
+      </div>
+      <p class="hint" id="hint">Pick a mood, or drop the pin between two.</p>
+
+      <div class="group"><h2>Fonts</h2><label class="lock"><input type="checkbox" id="lock-type" /><span>Keep These</span></label></div>
+      <div class="pairs" id="pairs" role="group" aria-label="Font pairs"></div>
+
+      <div class="group"><h2>Colours</h2><label class="lock"><input type="checkbox" id="lock-colour" /><span>Keep These</span></label></div>
+      <div class="swatches" id="swatches"></div>
+      <div class="tune">
+        <label><span>Turn The Hue</span><input type="range" id="turn" min="-180" max="180" step="2" value="0" /></label>
+        <button type="button" id="flip" aria-pressed="false">Swap Light And Dark</button>
+      </div>
+    </section>
+
+    <main class="proof">
+      <div class="bar">
+        <div class="tabs" id="tabs" role="group" aria-label="Sample"></div>
+        <label class="words"><span>Your Headline</span><input id="words" type="text" maxlength="60" autocomplete="off" /></label>
+        <div class="bar__end">
+          <button type="button" id="undo" disabled>Undo</button>
+          <button type="button" id="surprise">Surprise Me</button>
+          <button type="button" id="copy" class="is-strong">Copy CSS</button>
+        </div>
+      </div>
+      <div class="sheet"><div class="sample" id="sample"></div></div>
+      <div class="saved"><button type="button" id="save">Save This Look</button><ul id="saved" aria-label="Saved looks"></ul></div>
+      <p class="toast" id="toast" role="status"></p>
+    </main>
+  </body>
+</html>
