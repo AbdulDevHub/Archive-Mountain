@@ -11,12 +11,12 @@
 
 This repo holds all of my projects in one place: web apps, browser tools, designs and effects, AI tools, mobile apps, automation scripts, backend experiments and university coursework. It used to be seven repos (Web Mountain, University Mountain, Automation Mountain, Mobile Mountain, Case-Cobra, Modern-AliExpress and the original Archive Mountain). They were merged with their full commit history, so every commit keeps its original author and date.
 
-The front page is a **low-poly 3D island** built with TypeScript and Three.js. It follows your own time of day and season, and every project has a small object on it that you can click. It shows only the projects worth opening in a browser, across four valleys:
+The front page is a **low-poly 3D island** built with TypeScript and Three.js. It follows your own time of day and season (in winter a snowman stands in a snow bank along the bottom and throws snowballs when you click him), and every project has a small object on it that you can click. It shows only the projects worth opening in a browser, across four valleys:
 
 | Valley | What's there |
 | --- | --- |
 | **Tools Valley** | Browser tools that do one job well: a bulk file renamer, a duplicate finder, a Gitmoji matcher, a file zipper that draws its Huffman tree, a Discord thread extractor, a links-to-bookmarks converter, QR codes and more |
-| **Design Valley** | The Effects Playground (28 effects in one site), the Design Museum, the Type And Colour Studio, Pastel gradients and the Console Wars exhibit |
+| **Design Valley** | The Effects Playground (29 effects in one site), the Design Museum, the Type And Colour Studio, Pastel gradients and the Console Wars exhibit |
 | **App Valley** | CareerFlow (a job application tracker, as a demo with sample data), Midnight Chronicles (a bookcase and page-turning reader that can read aloud), Many Hands (watch processor cores share the work, then try locks, memory and your graphics card), Anime Vault (a round wall of trending anime, this week's episodes and your own list) and a Pokédex |
 | **Game Valley** | Chess against a neural network, a horror game running real RISC-V assembly, Boggle, UNO, War, a typing trainer, a story game about job interviews and a Flappy-style arcade game |
 
