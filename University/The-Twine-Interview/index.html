@@ -31,8 +31,10 @@
             <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b8" stop-opacity=".9" /><stop offset="1" stop-color="#fff4b8" stop-opacity="0" /></linearGradient>
             <clipPath id="pane"><rect x="150" y="150" width="330" height="330" rx="6" /></clipPath>
           </defs>
-          <rect class="wall" x="-300" width="2200" height="900" />
-          <rect class="skirting" x="-300" y="640" width="2200" height="60" />
+          <!-- data-depth is how far away a piece is, in centimetres; camera.js moves it -->
+          <g data-depth="400">
+          <rect class="wall" x="-3000" y="-2000" width="7600" height="2800" />
+          <rect class="skirting" x="-3000" y="640" width="7600" height="60" />
           <!-- Window -->
           <g transform="translate(-130 30)">
           <rect class="frame" x="132" y="132" width="366" height="366" rx="14" />
@@ -63,38 +65,45 @@
             <path d="M1226 180h78l-78 96zM1320 180h78l-78 96z" fill="#fff" opacity=".28" />
             <circle cx="1213" cy="420" r="10" fill="#14213d" />
           </g>
-          <path class="beam" transform="translate(-130 30)" d="M150 150h330l560 550H440Z" fill="url(#beam)" />
+          <path class="beam" transform="translate(-130 30)" d="M150 150h330l560 520H440Z" fill="url(#beam)" />
+          </g>
+          <rect class="floor" id="floor" x="-1000" y="700" width="3600" height="1200" />
           <!-- Plant -->
-          <g transform="translate(1720 700)">
+          <g data-depth="340"><g transform="translate(1720 700)">
             <g class="leaf leaf--1"><path d="M0-70C-70-120-90-210-60-280-10-220 14-150 0-70Z" /></g>
             <g class="leaf leaf--2"><path d="M0-70c-8-90 20-170 70-210 24 80 0 160-70 210Z" /></g>
             <g class="leaf leaf--3"><path d="M0-70c-60-20-120-60-136-120 70 0 120 40 136 120Z" /></g>
             <path d="M-54-84H54L40 0h-80Z" fill="#ff5757" /><path d="M-60-92H60v24H-60Z" fill="#e23f43" />
-          </g>
+          </g></g>
           <!-- Two chairs. Nobody is drawn in them: you only hear them. -->
+          <g data-depth="205">
           <g class="chair" id="chair-thompson" transform="translate(430 0)">
             <g><rect x="-112" y="396" width="224" height="330" rx="46" fill="#14213d" /><rect x="-90" y="418" width="180" height="290" rx="32" fill="#24365f" /><path d="M-90 520H90M-90 612H90" stroke="#14213d" stroke-width="6" /><rect x="-146" y="600" width="40" height="110" rx="18" fill="#0b1428" /><rect x="106" y="600" width="40" height="110" rx="18" fill="#0b1428" /></g>
           </g>
           <g class="chair" id="chair-rodriguez" transform="translate(1100 0)">
             <g><rect x="-112" y="396" width="224" height="330" rx="46" fill="#14213d" /><rect x="-90" y="418" width="180" height="290" rx="32" fill="#24365f" /><path d="M-90 520H90M-90 612H90" stroke="#14213d" stroke-width="6" /><rect x="-146" y="600" width="40" height="110" rx="18" fill="#0b1428" /><rect x="106" y="600" width="40" height="110" rx="18" fill="#0b1428" /></g>
           </g>
-          <!-- Table -->
-          <path d="M60 690h1480l360 210H-300Z" fill="#e9b684" />
-          <path d="M60 690h1480l20 12H40Z" fill="#f8d3ab" />
-          <g font-family="'Barlow Condensed', sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#fff">
+          </g>
+          <!-- Table: camera.js draws it, because its shape changes when you stand -->
+          <path id="table-front" fill="#c98f5c" />
+          <path id="table-top" fill="#e9b684" />
+          <path id="table-edge" fill="#f8d3ab" />
+          <g data-depth="172" font-family="'Barlow Condensed', sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#fff">
             <path d="M306 700h248l10 58H296Z" fill="#0049ad" /><text x="430" y="742">Mr. Thompson</text>
             <path d="M966 700h268l10 58H956Z" fill="#0049ad" /><text x="1100" y="742">Mr. Rodriguez</text>
           </g>
           <!-- Their notes fill up as you answer -->
-          <g id="notes-thompson" class="notes" transform="translate(400 782) skewX(-12)"><rect width="150" height="96" rx="4" /><path d="M16 20h112M16 38h84M16 56h100M16 74h60" pathLength="100" /></g>
-          <g id="notes-rodriguez" class="notes" transform="translate(1020 782) skewX(12)"><rect width="150" height="96" rx="4" /><path d="M16 20h90M16 38h112M16 56h70M16 74h96" pathLength="100" /></g>
+          <g data-lies="782 878"><g id="notes-thompson" class="notes" transform="translate(400 782) skewX(-12)"><rect width="150" height="96" rx="4" /><path d="M16 20h112M16 38h84M16 56h100M16 74h60" pathLength="100" /></g></g>
+          <g data-lies="782 878"><g id="notes-rodriguez" class="notes" transform="translate(1020 782) skewX(12)"><rect width="150" height="96" rx="4" /><path d="M16 20h90M16 38h112M16 56h70M16 74h96" pathLength="100" /></g></g>
           <!-- Your folder -->
-          <g class="folder">
+          <g data-lies="792 900"><g class="folder">
             <path d="M664 792h70l14 16h128l22 92H640Z" fill="#e23f43" /><path d="M652 822h236l12 78H636Z" fill="#ff5757" />
             <text id="folder-name" x="769" y="872" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="700" font-size="36" fill="#14213d">Candidate 1</text>
-          </g>
+          </g></g>
+          <!-- Your chair, from behind. One unit is a centimetre. -->
+          <g id="my-chair"><rect x="-27" width="54" height="62" rx="11" fill="#e23f43" /><rect x="-22" y="5" width="44" height="50" rx="8" fill="#ff5757" /><path d="M-22 28h44" stroke="#e23f43" stroke-width="1.500" /><path d="M-34 44h9v26h-9zM25 44h9v26h-9z" fill="#14213d" /></g>
         </svg>
-        <div class="talk" id="talk"></div>
+        <div class="talk" id="talk" aria-live="polite"></div>
       </div>
       <section class="table" id="table" aria-live="polite"></section>
     </main>

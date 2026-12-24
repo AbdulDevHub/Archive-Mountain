@@ -2,6 +2,7 @@
 import assert from "node:assert/strict"
 import { existsSync, readFileSync } from "node:fs"
 import test from "node:test"
+import { onTable, PLACES, project } from "../camera.js"
 import { CANDIDATES, FIRST, marksNeeded, QUESTIONS, resultFor, REVEAL } from "../rules.js"
 import { STORY } from "../story.js"
 
@@ -17,6 +18,23 @@ test("every choice leads somewhere and every recording exists", () => {
     }
     assert.ok(existsSync(new URL(encodeURI(voice), root)), voice)
   }
+})
+
+test("every line waits for the one before it", () => {
+  for (const [name, { lines }] of Object.entries(STORY)) {
+    let end = 0
+    for (const { from, to, text } of lines) {
+      assert.ok(from >= end && to > from, `${name}: ${text}`)
+      end = to
+    }
+  }
+})
+
+test("sitting shows the room as it is drawn, and standing shows more of the table", () => {
+  const seat = project(205, PLACES.seat)
+  assert.ok(seat.scale === 1 && Math.abs(seat.x) + Math.abs(seat.y) < 1e-9)
+  const depthOfTable = (cam) => (onTable(800, 900, cam)[1] - onTable(800, 690, cam)[1]) / project(140, cam).scale
+  assert.ok(depthOfTable({ ...PLACES.seat, up: 42 }) > depthOfTable(PLACES.seat) * 1.5)
 })
 
 test("no Twine code is left in the words", () => {

@@ -207,6 +207,15 @@ main {
   transition: fill 0.9s;
 }
 
+.floor {
+  fill: #a9b9cf;
+}
+
+#my-chair,
+#table-front {
+  pointer-events: none;
+}
+
 .frame {
   fill: #fff;
 }
@@ -330,6 +339,15 @@ main {
   pointer-events: auto;
 }
 
+/* The chairs stand closer together while you are further away */
+.bubble--thompson {
+  translate: calc((1 - var(--near, 1)) * 212px) 0;
+}
+
+.bubble--rodriguez {
+  translate: calc((1 - var(--near, 1)) * -212px) 0;
+}
+
 .bubble b {
   color: var(--cobalt);
 }
@@ -375,6 +393,42 @@ main {
 .story {
   max-width: 68ch;
   text-wrap: balance;
+}
+
+.story span {
+  display: block;
+  transition: opacity 0.4s;
+}
+
+/* Keeps its place on the page until it is said */
+.is-coming {
+  visibility: hidden;
+}
+
+.story .is-coming {
+  opacity: 0;
+}
+
+.next {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.skip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.6);
+  font-weight: 700;
+  visibility: visible;
+  transform: translate(-50%, -50%);
 }
 
 .story em {
@@ -465,6 +519,10 @@ kbd {
 
   .button--plain:hover {
     background: #fff6d8;
+  }
+
+  .skip:hover {
+    background: var(--paper);
   }
 
   .leave:hover {
@@ -707,11 +765,25 @@ kbd {
 
 @media (prefers-reduced-motion: no-preference) {
   .bubble {
-    animation: speak 0.35s calc(var(--turn) * 0.35s) var(--ease) backwards;
+    animation: speak 0.35s var(--ease) backwards;
+  }
+
+  .room.is-new {
+    animation: enter 0.9s ease-out backwards;
+  }
+
+  .next:not(.is-coming) {
+    animation: enter 0.35s ease-out backwards;
   }
 
   .stamp {
     animation: stamp 0.3s 0.35s var(--ease) backwards;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
   }
 }
 
@@ -816,6 +888,7 @@ kbd {
   .bubble--thompson,
   .bubble--rodriguez {
     grid-area: auto;
+    translate: none;
   }
 
   .bubble::after {

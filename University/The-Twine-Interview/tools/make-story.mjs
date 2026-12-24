@@ -1,10 +1,12 @@
 /**
  * Reads the original Twine game ("The Interview.html") and writes its story as data to story.js.
+ * line-times.json says when each line is spoken in its recording: [start, end] in seconds, or null if it isn't.
  * Run after changing the Twine file:  node tools/make-story.mjs
  */
 import { readFileSync, writeFileSync } from "node:fs"
 
 const root = new URL("../", import.meta.url)
+const times = JSON.parse(readFileSync(new URL("tools/line-times.json", root), "utf8"))
 const html = readFileSync(new URL("The Interview.html", root), "utf8")
 const decode = (t) => t.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll("&amp;", "&")
 
@@ -40,7 +42,7 @@ function parse(name, source) {
   const final = source.match(/FinalInterviewAtmosphere to (\d+)/)
   if (final) passage.finalAtmosphere = Number(final[1])
   const voice = source.match(/<audio src="([^"]+)"/)
-  if (voice) passage.voice = voice[1]
+  if (voice) passage.voice = voice[1].replace("Scene Recordings/", "Voices/") // cleaned by clean-voices.py
 
   passage.lines = []
   passage.choices = []
@@ -56,6 +58,13 @@ function parse(name, source) {
     if (speech) passage.lines.push({ who: speech[1].replace("Mr.R", "Mr. R").replace("Mr R", "Mr. R"), text: tidy(speech[2]) })
     else passage.lines.push({ text: tidy(line) })
   }
+  // Lines nobody recorded come a moment after the one before, for as long as they take to read
+  let end = 0
+  passage.lines.forEach((line, i) => {
+    const [from, to] = times[voice[1]][i] ?? [end + 0.8, end + 0.8 + line.text.length * 0.055]
+    line.from = from
+    line.to = end = to
+  })
   return passage
 }
 

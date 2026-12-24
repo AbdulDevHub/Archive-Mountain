@@ -1,3 +1,4 @@
+import { makeCamera } from "./camera.js"
 import { CANDIDATES, FIRST, marksNeeded, QUESTIONS, resultFor, REVEAL, TOP_MARK } from "./rules.js"
 import { STORY } from "./story.js"
 
@@ -31,9 +32,17 @@ function showVoices() {
 
 function say(file) {
   player.pause()
+  isBlocked = false
   if (!file) return player.removeAttribute("src")
   player.src = encodeURI(file)
-  if (voices) player.play().catch(() => {}) // the browser may want a click first
+  if (voices) play()
+}
+
+/** The browser may want a click first, or the file may be missing; then the lines simply appear in time */
+let isBlocked = false
+function play() {
+  isBlocked = false
+  player.play().catch((error) => (isBlocked = error.name !== "AbortError"))
 }
 
 $("voice").addEventListener("click", () => {
@@ -46,12 +55,49 @@ $("voice").addEventListener("click", () => {
   showVoices()
   if (!voices) player.pause()
   else if (player.hasAttribute("src")) {
-    player.currentTime = 0
-    player.play().catch(() => {})
+    // Carry on from the line you are at; once everything is said, hear it again
+    if (cues.length && clock >= player.duration) return
+    player.currentTime = cues.length ? clock : 0
+    play()
   }
 })
 
+// ---------- Timing: every line waits for its moment in the recording ----------
+
+let cues = [] // what is still to come: { at, run }, in order
+let clock = 0
+let ticking = 0
+
+function follow(list) {
+  cancelAnimationFrame(ticking)
+  cues = list.sort((a, b) => a.at - b.at)
+  clock = 0
+  let last = performance.now()
+  const tick = (now) => {
+    const passed = (now - last) / 1000
+    last = now
+    const isSpeaking = voices && player.hasAttribute("src") && !player.ended && !player.error && !isBlocked
+    // Never ahead of the voice, even while it loads or something else has paused it. Skip Ahead still works.
+    if (isSpeaking) clock = Math.max(clock, player.currentTime)
+    else clock += voices ? passed : passed * 1.5 // reading is quicker than listening
+    while (cues.length && cues[0].at <= clock) cues.shift().run()
+    if (cues.length) ticking = requestAnimationFrame(tick)
+  }
+  ticking = requestAnimationFrame(tick)
+}
+
+function skip() {
+  if (!cues.length) return
+  player.pause()
+  player.removeAttribute("src")
+  cancelAnimationFrame(ticking)
+  while (cues.length) cues.shift().run(true)
+}
+
 // ---------- The room ----------
+
+const camera = makeCamera($("room"), (nearness) => talk.style.setProperty("--near", nearness))
+let level = 0
 
 function setMood(mood) {
   document.body.dataset.mood = mood ?? "positive"
@@ -87,37 +133,94 @@ function show(name) {
   setMood(passage.walkOut ? "confusion" : passage.mood)
   setProgress(passage.level, run.walkedOut ? QUESTIONS : run.marks.length)
 
-  // Each interviewer speaks from above their own chair
-  const speeches = new Map()
-  const narration = []
-  for (const { who, text } of passage.lines) {
-    if (who?.startsWith("Mr.")) speeches.set(who, [...(speeches.get(who) ?? []), text])
-    else narration.push(who ? `<em>"${escape(text)}"</em>` : escape(text))
-  }
-  const last = [...speeches.keys()].at(-1)
+  // Each interviewer speaks from above their own chair; everything starts out of sight
   const seat = (who) => (who === "Mr. Thompson" ? "thompson" : "rodriguez")
-  talk.innerHTML = [...speeches]
-    .map(([who, texts], i) => `<div class="bubble bubble--${seat(who)} ${who === last ? "is-last" : ""}" style="--turn:${i}"><b>${who}</b>${texts.map((t) => `<p>${escape(t)}</p>`).join("")}</div>`)
+  const speakers = [...new Set(passage.lines.filter((l) => l.who?.startsWith("Mr.")).map((l) => l.who))]
+  talk.innerHTML = speakers
+    .map((who) => `<div class="bubble bubble--${seat(who)}" hidden><b>${who}</b>${passage.lines.map((l, i) => (l.who === who ? `<p id="line-${i}" hidden>${escape(l.text)}</p>` : "")).join("")}</div>`)
     .join("")
-  for (const id of ["thompson", "rodriguez"]) $(`chair-${id}`).classList.toggle("is-talking", last ? seat(last) === id : false)
+  const narration = passage.lines.map((l, i) => (speakers.includes(l.who) ? "" : `<span id="line-${i}" class="is-coming">${l.who ? `<em>"${escape(l.text)}"</em>` : escape(l.text)}</span>`))
 
   const leave = passage.choices.find((c) => STORY[c.to]?.walkOut)
   const answers = passage.choices.filter((c) => c !== leave)
-  $("door").onclick = leave ? () => show(leave.to) : null
-  document.body.classList.toggle("can-leave", Boolean(leave))
+  $("door").onclick = null
 
-  const title = passage.question || passage.walkOut || passage.mark ? "" : passage.lines.some((l) => l.who) ? `<h1>Candidate ${passage.level} Of 3</h1>` : ""
+  const isArrival = !passage.question && !passage.walkOut && !passage.mark && passage.lines.some((l) => l.who)
   table.innerHTML = `
-    ${title}
-    <p class="story">${narration.join("<br />")}</p>
-    ${
-      answers.length > 1
-        ? `<ol class="answers">${answers.map((c, i) => `<li><button type="button" class="answer" data-to="${escape(c.to)}"><kbd>${i + 1}</kbd><span>${escape(c.text)}</span></button></li>`).join("")}</ol>`
-        : `<button type="button" class="button" data-to="${escape(answers[0].to)}">${escape(answers[0].text)}</button>`
-    }
-    ${leave ? `<button type="button" class="leave" data-to="${escape(leave.to)}">Walk Out Of This Interview</button>` : ""}`
+    ${isArrival ? `<h1>Candidate ${passage.level} Of 3</h1>` : ""}
+    <p class="story">${narration.filter(Boolean).join("")}</p>
+    <div class="next is-coming" id="next">
+      ${
+        answers.length > 1
+          ? `<ol class="answers">${answers.map((c, i) => `<li><button type="button" class="answer" data-to="${escape(c.to)}"><kbd>${i + 1}</kbd><span>${escape(c.text)}</span></button></li>`).join("")}</ol>`
+          : `<button type="button" class="button" ${isArrival ? "data-sit " : ""}data-to="${escape(answers[0].to)}">${escape(answers[0].text)}</button>`
+      }
+      ${leave ? `<button type="button" class="leave" data-to="${escape(leave.to)}">Walk Out Of This Interview</button>` : ""}
+      <button type="button" class="skip" id="skip">Skip Ahead</button>
+    </div>`
+
+  const list = passage.lines.flatMap((line, i) => [
+    { at: Math.max(0.05, line.from - 0.1), run: () => speak(line, i, speakers.includes(line.who) && seat(line.who)) },
+    { at: line.to, run: () => $("room").querySelectorAll(".is-talking").forEach((c) => c.classList.remove("is-talking")) },
+  ])
+  const end = passage.lines.at(-1).to
+  list.push({ at: end + 0.25, run: () => answer(leave) })
+
+  // Where you are: coming in, sitting, or getting up to go
+  const lines = passage.lines
+  if (isArrival) {
+    camera.go("door")
+    if (level !== passage.level) enter()
+    const walk = Math.max(3, lines[0].to - 1.4)
+    list.push({ at: 1, run: (isQuick) => camera.go("beside", isQuick ? 700 : walk * 1000, isQuick ? 0 : 9) })
+  } else if (passage.walkOut) {
+    list.push({ at: lines[0].from + 2.6, run: (isQuick) => camera.go("risen", isQuick ? 0 : 1500) })
+    list.push({ at: lines[1].from, run: (isQuick) => camera.go("door", isQuick ? 700 : 4500, isQuick ? 0 : 8) })
+  } else if (!passage.question && !passage.mark) {
+    list.push({ at: lines.at(-1).from, run: (isQuick) => camera.go("risen", isQuick ? 700 : 1700) })
+  } else camera.go("seat")
+  level = passage.level
+
+  document.body.classList.remove("can-leave")
   say(passage.voice)
   arrive()
+  follow(list)
+}
+
+function speak(line, i, chair) {
+  const words = $(`line-${i}`)
+  words.hidden = false
+  words.classList.remove("is-coming")
+  for (const id of ["thompson", "rodriguez"]) $(`chair-${id}`).classList.toggle("is-talking", chair === id)
+  if (chair) words.closest(".bubble").hidden = false
+}
+
+/** They have finished: your turn */
+function answer(leave) {
+  const hadFocus = document.activeElement === $("skip")
+  $("skip").remove()
+  $("next").classList.remove("is-coming")
+  document.body.classList.toggle("can-leave", Boolean(leave))
+  $("door").onclick = leave ? () => show(leave.to) : null
+  if (hadFocus) $("next").querySelector("button").focus({ preventScroll: true })
+}
+
+/** Fade in, so walking into a new interview doesn't jump */
+function enter() {
+  $("room").classList.remove("is-new")
+  void $("room").offsetWidth
+  $("room").classList.add("is-new")
+}
+
+/** Lower yourself into the chair, then the interview goes on */
+async function sit(to) {
+  say("")
+  talk.innerHTML = ""
+  $("next").classList.add("is-coming")
+  table.focus({ preventScroll: true })
+  const here = $("next")
+  await camera.sit(2900)
+  if (here.isConnected) show(to)
 }
 
 /** Put the reader at the start of the new screen */
@@ -130,7 +233,10 @@ function arrive() {
 // ---------- Start and end ----------
 
 function start() {
+  follow([])
   runs = freshRuns()
+  level = 0
+  camera.go("door")
   document.body.dataset.screen = "start"
   document.body.classList.remove("can-leave")
   setMood(null)
@@ -212,15 +318,20 @@ function openFile(button) {
 table.addEventListener("click", (e) => {
   const button = e.target.closest("button")
   if (!button) return
-  if (button.dataset.to) show(button.dataset.to)
+  if (button.id === "skip") skip()
+  else if ("sit" in button.dataset) sit(button.dataset.to)
+  else if (button.dataset.to) show(button.dataset.to)
   else if (button.dataset.open) openFile(button)
   else if ("again" in button.dataset) start()
 })
 
-// 1, 2 and 3 pick an answer
+// 1, 2 and 3 pick an answer, and the space bar skips ahead
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
-  table.querySelectorAll(".answer")[Number(e.key) - 1]?.click()
+  if (e.key === " " && cues.length && !e.target.closest("button, a")) {
+    e.preventDefault()
+    skip()
+  } else if (!cues.length) table.querySelectorAll(".answer")[Number(e.key) - 1]?.click()
 })
 
 showVoices()
