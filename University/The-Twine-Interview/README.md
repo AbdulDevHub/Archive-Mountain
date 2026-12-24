@@ -12,9 +12,9 @@ A story about bias in hiring. You answer the same job interview as three candida
 ## Features
 
 - **A room that reacts**: the light, the sky and the plant follow the interviewers' mood, and their notes fill up as you answer.
-- **You are in the room**: walk in from the door, step around your chair and sit down, and get up to leave.
+- **You are in the room**: start in the hallway, walk in when the door opens, step around your chair and sit down. Every interview ends back outside, with the door shut.
 - **Voices**: every line appears as it is spoken. Skip ahead with the space bar, or turn the voices off.
-- **Walk out**: leave any interview through the door or the button.
+- **Walk out**: leave any interview early.
 - **The reveal**: three folders, then a chart of the points each candidate could earn and had to beat.
 
 ## Technologies Used

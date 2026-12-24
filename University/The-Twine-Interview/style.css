@@ -212,6 +212,8 @@ main {
 }
 
 #my-chair,
+#hall,
+#door-leaf,
 #table-front {
   pointer-events: none;
 }
@@ -301,14 +303,6 @@ main {
   stroke-dasharray: 100;
   stroke-dashoffset: calc(100 * (1 - var(--written, 0)));
   transition: stroke-dashoffset 0.9s;
-}
-
-.can-leave .door {
-  cursor: pointer;
-}
-
-.door__leaf {
-  transition: fill 0.2s;
 }
 
 [data-screen="out"] .folder {
@@ -532,13 +526,67 @@ kbd {
   .chip:hover {
     background: #cfdff6;
   }
+}
 
-  .can-leave .door:hover .door__leaf {
-    fill: #dfe5ee;
+/* ---------- Start: outside the door ---------- */
+[data-screen="start"] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+[data-screen="start"] .bar {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  background: none;
+}
+
+[data-screen="start"] .chip {
+  background: var(--paper);
+}
+
+/* On a wide screen the hallway fills the page and the title hangs on its wall */
+@media (min-width: 900px) and (min-height: 501px) and (min-aspect-ratio: 6/5) {
+  /* Clear of the sign above the door */
+  [data-screen="start"] .bar {
+    inset: auto auto 0 0;
+    padding-left: clamp(40px, 6vw, 110px);
+  }
+
+  [data-screen="start"] :is(.progress, .bar__title) {
+    display: none;
+  }
+
+  [data-screen="start"] main {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  [data-screen="start"] :is(.room, .table) {
+    grid-area: 1 / 1;
+  }
+
+  [data-screen="start"] .table {
+    z-index: 0;
+    align-self: start;
+    justify-self: start;
+    justify-items: start;
+    gap: clamp(8px, 2vh, 18px);
+    width: 62vw;
+    padding: clamp(20px, 7vh, 72px) 0 0 clamp(40px, 6vw, 110px);
+    background: none;
+    text-align: left;
+  }
+
+  [data-screen="start"] .table .title {
+    font-size: min(10.8vw, 21vh);
+    line-height: 0.95;
+  }
+
+  [data-screen="start"] .story {
+    max-width: 46ch;
+    font-size: clamp(1.2rem, 1.5vw, 1.7rem);
   }
 }
 
-/* ---------- Start: the room is waiting ---------- */
 [data-screen="start"] .progress {
   visibility: hidden;
 }

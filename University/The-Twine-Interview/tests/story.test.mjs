@@ -2,7 +2,7 @@
 import assert from "node:assert/strict"
 import { existsSync, readFileSync } from "node:fs"
 import test from "node:test"
-import { onTable, PLACES, project } from "../camera.js"
+import { onTable, PLACES, project, startPlace } from "../camera.js"
 import { CANDIDATES, FIRST, marksNeeded, QUESTIONS, resultFor, REVEAL } from "../rules.js"
 import { STORY } from "../story.js"
 
@@ -35,6 +35,15 @@ test("sitting shows the room as it is drawn, and standing shows more of the tabl
   assert.ok(seat.scale === 1 && Math.abs(seat.x) + Math.abs(seat.y) < 1e-9)
   const depthOfTable = (cam) => (onTable(800, 900, cam)[1] - onTable(800, 690, cam)[1]) / project(140, cam).scale
   assert.ok(depthOfTable({ ...PLACES.seat, up: 42 }) > depthOfTable(PLACES.seat) * 1.5)
+})
+
+test("the door is in the picture on the start screen, whatever its shape", () => {
+  for (const [w, h, isWide] of [[1280, 800, true], [1920, 1000, true], [1024, 768, true], [390, 300, false]]) {
+    const { back, side } = startPlace(w, h, isWide)
+    const at = (cm) => 800 + (1068 * (cm - side)) / (back - 440)
+    const half = Math.min(1100, (400 * w) / h)
+    assert.ok(at(-25) > 800 - half && at(93) < 800 + half, `${w} x ${h}`)
+  }
 })
 
 test("no Twine code is left in the words", () => {

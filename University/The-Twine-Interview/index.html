@@ -57,14 +57,8 @@
             <path class="hand" id="minute" d="M0 8v-46" />
             <circle r="6" fill="#ff5757" />
           </g>
-          <!-- The way out -->
-          <g class="door" id="door" transform="translate(130 0)">
-            <rect x="1180" y="130" width="264" height="570" rx="10" fill="#8a96ab" />
-            <rect class="door__leaf" x="1200" y="150" width="224" height="550" fill="#aeb8c8" />
-            <path d="M1226 180h78v190h-78zM1320 180h78v190h-78zM1226 400h78v230h-78zM1320 400h78v230h-78z" fill="#0cc0df" />
-            <path d="M1226 180h78l-78 96zM1320 180h78l-78 96z" fill="#fff" opacity=".28" />
-            <circle cx="1213" cy="420" r="10" fill="#14213d" />
-          </g>
+          <!-- A board with a plan of the work, where a second window would be -->
+          <g transform="translate(1310 200)"><rect width="330" height="230" rx="12" fill="#fff" /><path d="M34 180V130h40v50zM98 180V96h40v84zM162 180V112h40v68zM226 180V56h40v124z" fill="#0cc0df" /><path d="M226 180V56h40v124z" fill="#ff5757" /><path d="M24 188h270" stroke="#14213d" stroke-width="6" stroke-linecap="round" /></g>
           <path class="beam" transform="translate(-130 30)" d="M150 150h330l560 520H440Z" fill="url(#beam)" />
           </g>
           <rect class="floor" id="floor" x="-1000" y="700" width="3600" height="1200" />
@@ -102,6 +96,27 @@
           </g></g>
           <!-- Your chair, from behind. One unit is a centimetre. -->
           <g id="my-chair"><rect x="-27" width="54" height="62" rx="11" fill="#e23f43" /><rect x="-22" y="5" width="44" height="50" rx="8" fill="#ff5757" /><path d="M-22 28h44" stroke="#e23f43" stroke-width="1.500" /><path d="M-34 44h9v26h-9zM25 44h9v26h-9z" fill="#14213d" /></g>
+          <!-- The door you came through. Points are centimetres from the hinge and from eye level; camera.js swings it. -->
+          <g id="door-leaf">
+            <path data-panel="0 -105 100 105" fill="#aeb8c8" /><path data-panel="11 -92 46 -20" fill="#0cc0df" /><path data-panel="54 -92 89 -20" fill="#0cc0df" /><path data-panel="11 -8 46 78" fill="#0cc0df" /><path data-panel="54 -8 89 78" fill="#0cc0df" />
+            <path data-panel="11 -92 46 -76" fill="#6fdcee" /><path data-panel="54 -92 89 -76" fill="#6fdcee" /><path data-panel="91 -16 98 14" fill="#14213d" />
+          </g>
+          <!-- The hallway outside, in centimetres. The hole in the wall is the doorway. -->
+          <g id="hall" font-family="'Barlow Condensed', sans-serif" font-weight="700">
+            <path fill="#ffdc85" fill-rule="evenodd" d="M-1500-900H1500V106H-1500ZM-16-105V106H84V-105Z" />
+            <path fill="#f6c75f" d="M-1500 92H-24v14h-1476zM92 92h1408v14H92z" />
+            <path fill="#a9b9cf" d="M-1500 105h3000v900h-3000z" /><path fill="#8fa3bd" d="M-1500 105h3000v3h-3000z" />
+            <path fill="#fff" fill-rule="evenodd" d="M-25-114H93V106H84V-105H-16V106H-25Z" />
+            <rect x="-14" y="-144" width="96" height="23" rx="4" fill="#0049ad" /><text x="34" y="-127" text-anchor="middle" font-size="15" fill="#fff">Interview Room</text>
+            <path d="M0 112h68l10 16H-10z" fill="#ff5757" />
+            <g transform="translate(-303 0)"><path d="M-24 64h7v46h-7zM17 64h7v46h-7z" fill="#14213d" /><rect x="-28" y="12" width="56" height="42" rx="9" fill="#0049ad" /><rect x="-31" y="58" width="62" height="13" rx="6" fill="#003a8c" />
+              <g data-waiting="1"><path d="M-21 22h15l3 4h24v32h-42z" fill="#e23f43" /><path d="M-23 30h46l-2 28h-42z" fill="#ff5757" /><text y="51" text-anchor="middle" font-size="20" fill="#14213d">1</text></g></g>
+            <g transform="translate(-229 0)"><path d="M-24 64h7v46h-7zM17 64h7v46h-7z" fill="#14213d" /><rect x="-28" y="12" width="56" height="42" rx="9" fill="#0049ad" /><rect x="-31" y="58" width="62" height="13" rx="6" fill="#003a8c" />
+              <g data-waiting="2"><path d="M-21 22h15l3 4h24v32h-42z" fill="#e23f43" /><path d="M-23 30h46l-2 28h-42z" fill="#ff5757" /><text y="51" text-anchor="middle" font-size="20" fill="#14213d">2</text></g></g>
+            <g transform="translate(-155 0)"><path d="M-24 64h7v46h-7zM17 64h7v46h-7z" fill="#14213d" /><rect x="-28" y="12" width="56" height="42" rx="9" fill="#0049ad" /><rect x="-31" y="58" width="62" height="13" rx="6" fill="#003a8c" />
+              <g data-waiting="3"><path d="M-21 22h15l3 4h24v32h-42z" fill="#e23f43" /><path d="M-23 30h46l-2 28h-42z" fill="#ff5757" /><text y="51" text-anchor="middle" font-size="20" fill="#14213d">3</text></g></g>
+            <g transform="translate(-78 110)"><path d="M0-34C-34-58-42-98-28-128-6-102 6-70 0-34Z" fill="#2f8f5b" /><path d="M0-34c-4-44 10-82 34-100 12 40 0 76-34 100Z" fill="#37a068" /><path d="M0-34c-28-8-50-26-58-50 32 0 52 18 58 50Z" fill="#2f8f5b" /><path d="M-23-36h46L16 0h-32Z" fill="#ff5757" /><path d="M-26-40h52v10h-52Z" fill="#e23f43" /></g>
+          </g>
         </svg>
         <div class="talk" id="talk" aria-live="polite"></div>
       </div>

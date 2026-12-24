@@ -12,7 +12,21 @@ export const PLACES = {
   seat: { back: 0, side: 0, up: 0, tilt: 0 },
   beside: { back: 240, side: 0, up: 42, tilt: -60 },
   risen: { back: 34, side: 0, up: 42, tilt: -70 },
-  door: { back: 420, side: 34, up: 46, tilt: -10 },
+  inside: { back: 400, side: 34, up: 46, tilt: -10 },
+  threshold: { back: 530, side: 34, up: 46, tilt: 0 },
+  outside: { back: 670, side: 14, up: 46, tilt: 0 },
+  hall: { back: 820, side: -60, up: 46, tilt: 10 },
+}
+
+/** The way in: a door in the wall behind your chair, which opens into the room. Measured from eye level when you sit. */
+const DOOR = { back: 440, hinge: -16, width: 100, top: -105, bottom: 105 }
+
+/** The start screen: the door on the right with the title beside it, or in the middle when the picture is narrow */
+export function startPlace(width, height, isWide) {
+  const back = 820
+  if (!isWide) return { back, side: 8, up: 46, tilt: -35 }
+  const half = Math.min(1100, (400 * width) / height)
+  return { back, side: 34 - ((half - 225) * (back - DOOR.back)) / LENS, up: 46, tilt: -35 }
 }
 
 /** How a flat piece at this distance moves in the picture */
@@ -46,8 +60,13 @@ export function makeCamera(room, onMove) {
   const front = room.querySelector("#table-front")
   const floor = room.querySelector("#floor")
   const mine = room.querySelector("#my-chair")
-  let cam = { ...PLACES.door }
+  const hall = room.querySelector("#hall")
+  const leaf = room.querySelector("#door-leaf")
+  const panels = [...leaf.querySelectorAll("[data-panel]")].map((el) => [el, ...el.dataset.panel.split(" ").map(Number)])
+  let cam = { ...PLACES.hall }
   let frame = 0
+  let swing = 0 // 0 is shut, 1 is wide open
+  let swinging = 0
   let done = () => {}
 
   function draw() {
@@ -77,7 +96,25 @@ export function makeCamera(room, onMove) {
     const away = cam.back - 18
     mine.style.display = away > 45 ? "" : "none"
     if (away > 45) mine.setAttribute("transform", `translate(${n(MIDDLE - (LENS * cam.side) / away)} ${n(HORIZON + (LENS * (cam.up + 28)) / away + cam.tilt)}) scale(${n(LENS / away)})`)
+    drawHall()
     onMove(project(205, cam).scale)
+  }
+
+  function drawHall() {
+    const away = cam.back - DOOR.back
+    const isOutside = away > 12
+    hall.style.display = isOutside ? "" : "none"
+    if (isOutside) hall.setAttribute("transform", `translate(${n(MIDDLE - (LENS * cam.side) / away)} ${n(HORIZON + (LENS * cam.up) / away + cam.tilt)}) scale(${n(LENS / away)})`)
+    // The open door stands in the room, so you pass it on your way in
+    const isSeen = isOutside || (swing > 0.9 && away > -DOOR.width + 10)
+    leaf.style.display = isSeen ? "" : "none"
+    if (!isSeen) return
+    const angle = (swing * Math.PI) / 2
+    const point = (u, y) => {
+      const far = Math.max(4, away + u * Math.sin(angle))
+      return `${n(MIDDLE + (LENS * (DOOR.hinge + u * Math.cos(angle) - cam.side)) / far)} ${n(HORIZON + (LENS * (y + cam.up)) / far + cam.tilt)}`
+    }
+    for (const [el, u0, y0, u1, y1] of panels) el.setAttribute("d", `M${point(u0, y0)}L${point(u1, y0)}L${point(u1, y1)}L${point(u0, y1)}Z`)
   }
 
   function run(ms, at) {
@@ -104,10 +141,25 @@ export function makeCamera(room, onMove) {
   }
 
   return {
-    /** Glide to a place. `steps` adds the small rise and fall of walking. */
+    /** Open (1) or shut (0) the door */
+    door(to, ms = 0) {
+      cancelAnimationFrame(swinging)
+      const from = swing
+      let start
+      const step = (now) => {
+        start ??= now
+        const t = isStill.matches || !ms ? 1 : Math.min(1, (now - start) / ms)
+        swing = mix(from, to, ease(t))
+        draw()
+        if (t < 1) swinging = requestAnimationFrame(step)
+      }
+      if (ms) swinging = requestAnimationFrame(step)
+      else step(0)
+    },
+    /** Glide to a place, by name or as numbers. `steps` adds the small rise and fall of walking. */
     go(place, ms = 0, steps = 0) {
       const from = { ...cam }
-      const to = PLACES[place]
+      const to = PLACES[place] ?? place
       return run(ms, (t) => {
         const k = ease(t)
         const calm = Math.sin(Math.PI * t) // no bob at either end

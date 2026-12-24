@@ -1,4 +1,4 @@
-import { makeCamera } from "./camera.js"
+import { makeCamera, startPlace } from "./camera.js"
 import { CANDIDATES, FIRST, marksNeeded, QUESTIONS, resultFor, REVEAL, TOP_MARK } from "./rules.js"
 import { STORY } from "./story.js"
 
@@ -55,6 +55,12 @@ $("voice").addEventListener("click", () => {
   showVoices()
   if (!voices) player.pause()
   else if (player.hasAttribute("src")) {
+    if (clock < 0) {
+      // Still walking up to the door: it plays when you get there, but phones need it started in this click
+      play()
+      player.pause()
+      return
+    }
     // Carry on from the line you are at; once everything is said, hear it again
     if (cues.length && clock >= player.duration) return
     player.currentTime = cues.length ? clock : 0
@@ -68,17 +74,21 @@ let cues = [] // what is still to come: { at, run }, in order
 let clock = 0
 let ticking = 0
 
-function follow(list) {
+/** `lead` is how many seconds pass before the recording starts */
+function follow(list, lead = 0) {
   cancelAnimationFrame(ticking)
   cues = list.sort((a, b) => a.at - b.at)
-  clock = 0
+  clock = -lead
   let last = performance.now()
   const tick = (now) => {
     const passed = (now - last) / 1000
     last = now
     const isSpeaking = voices && player.hasAttribute("src") && !player.ended && !player.error && !isBlocked
     // Never ahead of the voice, even while it loads or something else has paused it. Skip Ahead still works.
-    if (isSpeaking) clock = Math.max(clock, player.currentTime)
+    if (clock < 0) {
+      clock = Math.min(0, clock + passed)
+      if (clock === 0 && voices) play()
+    } else if (isSpeaking) clock = Math.max(clock, player.currentTime)
     else clock += voices ? passed : passed * 1.5 // reading is quicker than listening
     while (cues.length && cues[0].at <= clock) cues.shift().run()
     if (cues.length) ticking = requestAnimationFrame(tick)
@@ -110,6 +120,7 @@ function setProgress(level, answered) {
   const minutes = answered * 15
   $("minute").style.transform = `rotate(${minutes * 6 + (level - 1) * 360}deg)`
   $("hour").style.transform = `rotate(${270 + (level - 1) * 30 + minutes / 2}deg)`
+  document.querySelectorAll("[data-waiting]").forEach((f) => (f.style.display = Number(f.dataset.waiting) < level || (level === Number(f.dataset.waiting) && document.body.dataset.screen !== "start") ? "none" : ""))
   $("folder-name").textContent = `Candidate ${level}`
   for (const id of ["notes-thompson", "notes-rodriguez"]) $(id).style.setProperty("--written", answered / QUESTIONS)
   $("progress").innerHTML = CANDIDATES.map(({ level: l }) => {
@@ -143,7 +154,6 @@ function show(name) {
 
   const leave = passage.choices.find((c) => STORY[c.to]?.walkOut)
   const answers = passage.choices.filter((c) => c !== leave)
-  $("door").onclick = null
 
   const isArrival = !passage.question && !passage.walkOut && !passage.mark && passage.lines.some((l) => l.who)
   table.innerHTML = `
@@ -164,27 +174,38 @@ function show(name) {
     { at: line.to, run: () => $("room").querySelectorAll(".is-talking").forEach((c) => c.classList.remove("is-talking")) },
   ])
   const end = passage.lines.at(-1).to
-  list.push({ at: end + 0.25, run: () => answer(leave) })
+  const isLeaving = !passage.question && !passage.mark && !passage.walkOut && !isArrival
+  list.push({ at: end + (isLeaving ? 3.75 : 0.25), run: answer }) // after the door has shut
 
-  // Where you are: coming in, sitting, or getting up to go
+  // Where you are: coming in, sitting, or getting up to go. The door moves when you hear it in the recording.
+  let lead = 0
+  const goOut = (at, seconds) => list.push({ at, run: (isQuick) => (isQuick ? jump("outside") : camera.go("outside", seconds * 1000, 7)) })
   const lines = passage.lines
   if (isArrival) {
-    camera.go("door")
-    if (level !== passage.level) enter()
-    const walk = Math.max(3, lines[0].to - 1.4)
-    list.push({ at: 1, run: (isQuick) => camera.go("beside", isQuick ? 700 : walk * 1000, isQuick ? 0 : 9) })
+    lead = 1.9
+    camera.door(0)
+    jump("hall")
+    list.push({ at: -1.7, run: (isQuick) => isQuick || camera.go("threshold", 1650, 3) })
+    list.push({ at: 0.15, run: (isQuick) => isQuick || camera.door(1, 550) })
+    list.push({ at: 0.45, run: (isQuick) => isQuick || camera.go("inside", 1150, 2) })
+    list.push({ at: 1.9, run: (isQuick) => (isQuick ? jump("beside") : camera.go("beside", Math.max(3, lines[0].to - 3) * 1000, 5)) })
   } else if (passage.walkOut) {
-    list.push({ at: lines[0].from + 2.6, run: (isQuick) => camera.go("risen", isQuick ? 0 : 1500) })
-    list.push({ at: lines[1].from, run: (isQuick) => camera.go("door", isQuick ? 700 : 4500, isQuick ? 0 : 8) })
-  } else if (!passage.question && !passage.mark) {
-    list.push({ at: lines.at(-1).from, run: (isQuick) => camera.go("risen", isQuick ? 700 : 1700) })
+    camera.door(1)
+    list.push({ at: 2.2, run: (isQuick) => isQuick || camera.go("risen", 1300) })
+    goOut(3.6, 3.2)
+    list.push({ at: 6.8, run: (isQuick) => camera.door(0, isQuick ? 0 : 320) })
+  } else if (isLeaving) {
+    camera.door(1)
+    list.push({ at: lines.at(-1).from, run: (isQuick) => isQuick || camera.go("risen", 1700) })
+    goOut(end - 0.9, 4.1)
+    list.push({ at: end + 3.35, run: (isQuick) => camera.door(0, isQuick ? 0 : 330) })
   } else camera.go("seat")
   level = passage.level
 
-  document.body.classList.remove("can-leave")
   say(passage.voice)
+  if (lead) player.pause() // started and stopped within the click, because phones only allow sound that a click began
   arrive()
-  follow(list)
+  follow(list, lead)
 }
 
 function speak(line, i, chair) {
@@ -196,17 +217,16 @@ function speak(line, i, chair) {
 }
 
 /** They have finished: your turn */
-function answer(leave) {
+function answer() {
   const hadFocus = document.activeElement === $("skip")
   $("skip").remove()
   $("next").classList.remove("is-coming")
-  document.body.classList.toggle("can-leave", Boolean(leave))
-  $("door").onclick = leave ? () => show(leave.to) : null
   if (hadFocus) $("next").querySelector("button").focus({ preventScroll: true })
 }
 
-/** Fade in, so walking into a new interview doesn't jump */
-function enter() {
+/** Be somewhere else at once, with a fade so it doesn't jolt */
+function jump(place) {
+  camera.go(place)
   $("room").classList.remove("is-new")
   void $("room").offsetWidth
   $("room").classList.add("is-new")
@@ -232,13 +252,19 @@ function arrive() {
 
 // ---------- Start and end ----------
 
+/** The door and the title share the picture, whatever its shape */
+const isWide = matchMedia("(min-width: 900px) and (min-height: 501px) and (min-aspect-ratio: 6/5)")
+function waitOutside() {
+  if (document.body.dataset.screen === "start") camera.go(startPlace($("room").clientWidth, $("room").clientHeight, isWide.matches))
+}
+addEventListener("resize", waitOutside)
+
 function start() {
   follow([])
   runs = freshRuns()
   level = 0
-  camera.go("door")
   document.body.dataset.screen = "start"
-  document.body.classList.remove("can-leave")
+  camera.door(0)
   setMood(null)
   setProgress(1, 0)
   talk.innerHTML = ""
@@ -248,11 +274,11 @@ function start() {
     <p class="story">One job, three candidates. You sit in the chair for all of them, but nobody tells you who you are until the end.</p>
     <button type="button" class="button" data-to="${FIRST}">Play Now</button>
     <p class="hint">It has voices, and takes about five minutes.</p>`
+  waitOutside() // once the page has its new height
 }
 
 function reveal() {
   document.body.dataset.screen = "reveal"
-  document.body.classList.remove("can-leave")
   setMood(null)
   setProgress(4, 0)
   talk.innerHTML = ""
