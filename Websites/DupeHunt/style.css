@@ -1,0 +1,532 @@
+/* A bright marigold page with paper on it; every group of repeats gets its own marker colour */
+:root {
+  color-scheme: light;
+  --page: #ffb938;
+  --page-deep: #f5a30f;
+  --paper: #fff;
+  --soft: #fff2d9;
+  --ink: #2c1b52;
+  --ink-soft: #625585;
+  --edge: #8c80a8;
+  accent-color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 620px;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1rem/1.45 "Rubik", system-ui, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--soft);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ---------- Top ---------- */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 18px clamp(16px, 3vw, 40px);
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+h1 svg {
+  width: 38px;
+}
+
+.switch {
+  display: flex;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--page-deep);
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+}
+
+.switch span {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switch input:checked + span {
+  background: var(--ink);
+  color: #fff;
+}
+
+.switch input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.private {
+  margin-left: auto;
+}
+
+/* ---------- Two sides ---------- */
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  min-height: 0;
+  padding: 0 clamp(16px, 3vw, 40px) 24px;
+}
+
+[data-mode="two"] main {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+
+.lists {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+
+[data-mode="one"] [data-list="b"] {
+  display: none;
+}
+
+[data-mode="two"] .lists {
+  grid-template-columns: 1fr 1fr;
+}
+
+.list,
+.found {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--paper);
+}
+
+.list.is-over {
+  outline: 4px dashed var(--ink);
+  outline-offset: -10px;
+}
+
+.list__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 10px 22px;
+}
+
+.list h2 {
+  margin-right: auto;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* The coloured backing sits exactly under the words of the text box */
+.paper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.glow,
+textarea {
+  padding: 6px 22px 20px;
+  border: 0;
+  font-size: 1.125rem;
+  line-height: 1.75;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: transparent;
+}
+
+textarea {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  outline: none;
+  resize: none;
+  scrollbar-color: var(--edge) transparent;
+}
+
+textarea::placeholder {
+  color: var(--ink-soft);
+}
+
+textarea::selection {
+  background: var(--ink);
+  color: #fff;
+}
+
+.list:focus-within {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+mark {
+  border-radius: 6px;
+  color: transparent;
+  box-shadow: 0 0 0 3px var(--colour);
+}
+
+mark,
+.times {
+  background: var(--colour);
+}
+
+.c0 { --colour: #ffd1dc; }
+.c1 { --colour: #bfe8ff; }
+.c2 { --colour: #c9f2c4; }
+.c3 { --colour: #ffe28a; }
+.c4 { --colour: #dfd0ff; }
+.c5 { --colour: #ffcfa8; }
+.c6 { --colour: #b5f0e4; }
+.c7 { --colour: #e6e59a; }
+
+.rules {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+select,
+.custom {
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1.5px solid var(--edge);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.custom {
+  width: 110px;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  float: left;
+  margin-right: 4px;
+  font-weight: 500;
+}
+
+fieldset input {
+  position: absolute;
+  opacity: 0;
+}
+
+fieldset span {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--page-deep);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+fieldset input:checked + span {
+  background: var(--ink);
+  color: #fff;
+}
+
+fieldset input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ---------- What was found ---------- */
+.count {
+  padding: 18px 22px 12px;
+  font-size: 1.25rem;
+}
+
+.count b {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 18px 12px;
+}
+
+[aria-selected="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.tabs span {
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet {
+  flex: 1;
+  min-height: 0;
+  padding: 0 18px 18px;
+  overflow-y: auto;
+  scrollbar-color: var(--edge) transparent;
+}
+
+.sheet:focus-visible {
+  outline-offset: -3px;
+}
+
+.sheet ul,
+.sheet ol {
+  padding: 0;
+  list-style: none;
+}
+
+.repeats button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 8px;
+  background: none;
+  font-size: 1.125rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.times {
+  min-width: 48px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.repeats small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.alike li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 4px 8px 8px;
+  overflow-wrap: anywhere;
+}
+
+.alike b {
+  font-weight: 600;
+}
+
+.plain li {
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.plain li:nth-child(odd) {
+  background: #fff8ea;
+}
+
+.note {
+  padding: 10px 8px;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 18px;
+  height: 100%;
+  min-height: 200px;
+  font-size: 1.125rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.empty p {
+  max-width: 34ch;
+}
+
+.save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 14px 18px;
+  background: var(--soft);
+}
+
+.save__buttons {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.save button,
+.empty button {
+  min-height: 46px;
+  padding: 0 20px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+}
+
+.save .main,
+.empty button {
+  background: var(--ink);
+  box-shadow: none;
+  color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled, [aria-selected="true"], .main):hover {
+    background: #ffe2a8;
+  }
+
+  .repeats button:not(:disabled):hover {
+    background: var(--soft);
+  }
+
+  .main:not(:disabled):hover,
+  .empty button:not(:disabled):hover {
+    background: #46307c;
+  }
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 860px) {
+  body {
+    height: auto;
+  }
+
+  main,
+  [data-mode="two"] main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .private {
+    margin-left: 0;
+  }
+
+  .paper {
+    flex: none;
+    height: 300px;
+  }
+
+  [data-mode="two"] .lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sheet {
+    max-height: 60dvh;
+  }
+
+  .save__buttons {
+    flex-basis: 100%;
+    justify-content: stretch;
+  }
+
+  .save__buttons button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .switch {
+    width: 100%;
+  }
+
+  .switch label {
+    flex: 1;
+  }
+
+  .switch span {
+    padding: 0 8px;
+  }
+}
