@@ -131,6 +131,13 @@ button {
   container-type: size;
 }
 
+.exhibit__picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .exhibit__sorry {
   display: grid;
   place-content: center;
@@ -224,12 +231,12 @@ button {
 
 .salon {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
   align-items: start;
   gap: 16px 20px;
   justify-self: end;
   /* Keeps the last row above the skirting board */
-  width: min(100%, calc((100dvh - var(--floor) - 250px) * 1.300));
+  width: min(100%, calc((100dvh - var(--floor) - 250px) * 0.325 * var(--columns, 4)));
 }
 
 /* A salon hang: two large pieces among the small ones */
@@ -376,7 +383,8 @@ button {
 .map button {
   position: relative;
   display: block;
-  width: 46px;
+  /* The floor plan shrinks to fit when more rooms are added */
+  width: min(46px, calc((100vw - 190px) / var(--stops, 11)));
   height: 44px;
   border: solid var(--ink);
   border-width: 3px 0 3px 3px;

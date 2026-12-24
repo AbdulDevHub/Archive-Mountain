@@ -1,6 +1,6 @@
 # Design Inspiration
 
-Design notes from projects that used to live in this repo. The projects are gone; this keeps what made them look good, so future designs can borrow the ideas. The full code is still in git history. Snowfall, at the end, is a look kept for future designs, and its effect is still in the repo. The [Design Museum](../Design%20Museum/) shows one idea from each as a live piece.
+Design notes from projects that used to live in this repo. The projects are gone; this keeps what made them look good, so future designs can borrow the ideas. The full code is still in git history. Snowfall, at the end, is a look kept for future designs, and its effect is still in the repo. The [Design Museum](../Design%20Museum/) shows one idea from each as a live piece. New notes go here first, then get a room there ([how to add one](../Design%20Museum/README.md#add-a-room)).
 
 ## Techno Explosion
 

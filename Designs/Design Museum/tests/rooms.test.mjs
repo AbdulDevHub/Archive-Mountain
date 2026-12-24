@@ -4,11 +4,10 @@ import { test } from "node:test"
 import { ROOMS } from "../rooms.js"
 
 test("every room has a piece to hang and a full placard", () => {
-  assert.equal(ROOMS.length, 10)
   assert.equal(new Set(ROOMS.map((room) => room.id)).size, ROOMS.length)
   for (const room of ROOMS) {
-    assert.ok(existsSync(new URL(`../exhibits/${room.id}.js`, import.meta.url)), room.id)
-    for (const key of ["title", "from", "idea", "borrow", "avoid", "recipe", "thumb", "wall", "frame"]) assert.ok(room[key], `${room.id} ${key}`)
+    assert.ok(existsSync(new URL(room.picture ? `../${room.picture}` : `../exhibits/${room.id}.js`, import.meta.url)), room.id)
+    for (const key of ["title", "from", "idea", "borrow", "avoid", room.picture ? "alt" : "recipe", "thumb", "wall", "frame"]) assert.ok(room[key], `${room.id} ${key}`)
   }
 })
 

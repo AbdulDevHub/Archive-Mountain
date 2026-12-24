@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id)
 const hall = $("hall")
 const isStill = matchMedia("(prefers-reduced-motion: reduce)")
 const exhibits = new Map()
+const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"]
 let current = -1
 
 hall.insertAdjacentHTML(
@@ -20,7 +21,7 @@ hall.insertAdjacentHTML(
             <div><dt>Borrow</dt><dd>${room.borrow}</dd></div>
             <div><dt>Avoid</dt><dd>${room.avoid}</dd></div>
           </dl>
-          <button type="button" class="button button--plain" data-copy="${i}">Copy The Recipe</button>
+          ${room.recipe ? `<button type="button" class="button button--plain" data-copy="${i}">Copy The Recipe</button>` : ""}
           <p class="placard__from">Saved from ${room.from}${room.credit ? `, ${room.credit}` : ""}.</p>
         </article>
       </div>
@@ -31,6 +32,10 @@ hall.insertAdjacentHTML(
 const rooms = [...hall.querySelectorAll(".room")]
 const stops = [{ title: "Lobby", wall: "#f7a58c" }, ...ROOMS]
 
+$("count").textContent = NUMBERS[ROOMS.length] ?? ROOMS.length
+// Two of the pictures hang large and take four places each, so this keeps the wall at four rows
+$("salon").style.setProperty("--columns", Math.max(4, Math.ceil((ROOMS.length + 6) / 4)))
+$("map").style.setProperty("--stops", stops.length)
 $("salon").innerHTML = ROOMS.map(
   (room, i) => `<li><button type="button" data-room="${i + 1}" style="--frame: ${room.frame}"><svg viewBox="0 0 60 44" aria-hidden="true">${room.thumb}</svg><span>${room.title}</span></button></li>`,
 ).join("")
@@ -71,6 +76,11 @@ async function open(i) {
   if (!room || exhibits.has(i)) return
   exhibits.set(i, null)
   const stage = rooms[i].querySelector(".exhibit")
+  // An idea can hang as a picture until somebody builds the live piece
+  if (room.picture) {
+    stage.innerHTML = `<img class="exhibit__picture" src="${room.picture}" alt="${room.alt}" />`
+    return
+  }
   try {
     const { default: mount } = await import(`./exhibits/${room.id}.js`)
     const exhibit = mount(stage) ?? {}

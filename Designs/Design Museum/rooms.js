@@ -1,4 +1,7 @@
-/** The ten rooms, in walking order. Each `id` has an exhibit of the same name in exhibits/. */
+/**
+ * The rooms, in walking order. Each `id` has an exhibit of the same name in exhibits/, or a `picture`
+ * (with its `alt` text) that hangs in the frame until there is one. README.md says how to add a room.
+ */
 export const ROOMS = [
   {
     id: "light",
