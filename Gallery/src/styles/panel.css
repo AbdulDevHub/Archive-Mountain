@@ -268,6 +268,98 @@
   left: 0;
 }
 
+/* Falling snow that piles up on the beam (ui/boardSnow.ts) */
+/* Down to the foot of the beam. Isolated, so the snow stays behind the sign and its words. */
+.panel__snow {
+  position: absolute;
+  inset: 0 0 -8px;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Where the pile rests: just under the top of the drawn snow, which hides its foot */
+.panel__ledge {
+  position: absolute;
+  inset: -8px 0 auto;
+  height: 1px;
+}
+
+/* Takes the drag that rolls a snowball */
+.panel__grab {
+  position: absolute;
+  inset: -52px 0 auto;
+  height: 56px;
+  touch-action: none;
+}
+
+.panel__snow-hint {
+  position: absolute;
+  bottom: 24px;
+  margin: 0 0 0 28px;
+  padding: 3px 11px 4px;
+  border-radius: 99px;
+  background: #1b2a3a;
+  color: #fff;
+  font: 700 0.875rem / 1.3 var(--font-display);
+  white-space: nowrap;
+}
+
+/* Points at the snowball */
+.panel__snow-hint::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(100% - 3px);
+  border: 6px solid transparent;
+  border-right-color: #1b2a3a;
+  border-left-width: 0;
+  translate: 0 -50%;
+}
+
+:is(.panel__snow, .panel__grab, .panel__snow-hint) {
+  display: none;
+}
+
+[data-season="winter"] .has-snow .panel__grab {
+  display: block;
+  pointer-events: auto;
+}
+
+[data-season="winter"] .panel__snow,
+[data-season="winter"] .has-snow .panel__snow-hint:not([hidden]) {
+  display: block;
+}
+
+/* Comes in once the snowball has stopped beside it */
+@media (prefers-reduced-motion: no-preference) {
+  .panel__snow-hint {
+    animation: snow-hint 0.5s 4s backwards, snow-hint-nudge 1.6s 4.6s ease-in-out infinite;
+  }
+}
+
+@keyframes snow-hint {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes snow-hint-nudge {
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+/* Room for a snowball to roll under the sign */
+[data-season="winter"] .panel__header {
+  padding-bottom: 46px;
+}
+
+/* The real flakes take over from the drawn ones */
+[data-season="winter"] .has-snow .scene__air--winter {
+  display: none;
+}
+
 .scene__window {
   fill: #5b7f9c;
 }

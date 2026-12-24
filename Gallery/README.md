@@ -21,12 +21,12 @@ A cave door in the hillside leads to `/inside/`, a second page for work that has
 
 - The words come from `inside.json`. `ui/insidePage.ts` turns them into plain HTML at build time, so the page needs no JavaScript or WebGL to work.
 - The cave roof and the jagged rock edges are SVG, drawn from a seeded random mesh in `ui/strata.ts`. The mine door, lanterns, crystals and carts are drawn in `ui/cavern.ts`.
-- `tools/make-inside-pictures.py` makes every picture: illustrations of what a project does (`tools/inside_drawings.py`), existing screenshots, excerpts from the real source, small drawings from project data, and paper pages.
+- `tools/make-inside-pictures.py` makes every picture: illustrations of what a project does (`tools/inside_drawings.py`), existing screenshots, and paper pages.
 - A mine cart along the bottom shows how far down you are (`inside/mineCart.ts`). It rolls from the door to the lake as you scroll and picks up one gem per layer. Pull it, or click the track, to jump.
 
 ## Features
 
-- **Fly-to navigation**: valleys, labels, the dock and the arrow keys all move the camera. The side panel (a draggable bottom sheet on phones) is a wooden notice board with a painted view of the valley (`ui/valleyScene.ts`) and that section's cards pinned to it. The view, the wood and the trimmings follow the same time and season as the island, and the camera shifts so the panel never covers what you're looking at.
+- **Fly-to navigation**: valleys, labels, the dock and the arrow keys all move the camera. The side panel (a draggable bottom sheet on phones) is a wooden notice board with a painted view of the valley (`ui/valleyScene.ts`) and that section's cards pinned to it. In winter, snow piles up on its beam and can be rolled into a snowball (`ui/boardSnow.ts`). The view, the wood and the trimmings follow the same time and season as the island, and the camera shifts so the panel never covers what you're looking at.
 - **Deep links and Back**: `#apps` opens a valley and `#tools/dupehunt` also highlights a card. The browser's Back button flies you back out.
 - **Search** (`/` or `Ctrl+K`): ranked across names, blurbs and tech tags. Picking a result flies to the project and highlights its card.
 - **An object for every project**: hover one to see what it is, click it to open the project. On a phone the first tap shows a card. Hovering a card in the panel lights up its object on the island.

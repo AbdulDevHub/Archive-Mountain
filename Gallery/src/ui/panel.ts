@@ -6,6 +6,7 @@ import type { PanelLayout } from "../camera/CameraRig.ts"
 import type { Project } from "../data/projects.ts"
 import type { Section } from "../data/sections.ts"
 import { renderCardGridHtml } from "./directory.ts"
+import { BoardSnow } from "./boardSnow.ts"
 import { boardTrimHtml, valleySceneHtml } from "./valleyScene.ts"
 import { byId, prefersReducedMotion } from "./dom.ts"
 
@@ -20,6 +21,7 @@ export class Panel {
   private highlightTimer = 0
   private hideTimer = 0
   private openFrame = 0
+  private readonly snow: BoardSnow
 
   constructor(
     private readonly onClose: () => void,
@@ -27,6 +29,7 @@ export class Panel {
     onPreview: (slug: string | null) => void,
   ) {
     byId("panel-trim").innerHTML = boardTrimHtml()
+    this.snow = new BoardSnow(this.root, this.scene, byId("panel-trim"))
     byId("panel-close").addEventListener("click", () => this.onClose())
     const slugOf = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>(".card")?.dataset.slug ?? null
     this.content.addEventListener("pointerover", (e) => e.pointerType === "mouse" && onPreview(slugOf(e)))
@@ -69,7 +72,9 @@ export class Panel {
     // Remove it from the page once the slide-out has finished (or after a fallback delay,
     // in case no transition runs); a re-open in the meantime cancels this
     const done = () => {
-      if (!this.root.classList.contains("is-open")) this.root.hidden = true
+      if (this.root.classList.contains("is-open")) return
+      this.root.hidden = true
+      this.snow.setOpen(false)
     }
     if (prefersReducedMotion()) return done()
     const onEnd = (e: TransitionEvent) => {
@@ -102,6 +107,7 @@ export class Panel {
     this.content.scrollTop = 0
     clearTimeout(this.hideTimer)
     this.root.hidden = false
+    this.snow.setOpen(true)
     document.body.classList.add("has-panel")
     // Next frame, so the slide-in transition runs from the hidden state
     cancelAnimationFrame(this.openFrame)
