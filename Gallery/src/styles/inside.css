@@ -1,5 +1,6 @@
-/* Inside The Mountain: one long cross-section, from the snowy peak down to the sea. Colours per layer come from ui/insidePage.ts */
+/* Inside The Mountain: a lantern-lit walk down through the rock, from the mine door to an underground lake. Colours per layer come from ui/insidePage.ts */
 html {
+  background: #3b2a21;
   scroll-padding-top: 88px;
 }
 
@@ -29,6 +30,13 @@ html:has(dialog[open]) {
   left: 16px;
 }
 
+/* Everything printed straight on the rock */
+.inside,
+.lake {
+  --chalk: #fff1da;
+  color: var(--chalk);
+}
+
 /* ---------- Menu ---------- */
 .bar {
   position: sticky;
@@ -41,7 +49,7 @@ html:has(dialog[open]) {
   padding: 6px;
   border: 1px solid var(--glass-border);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 244, 224, 0.94);
   backdrop-filter: blur(14px) saturate(1.3);
   -webkit-backdrop-filter: blur(14px) saturate(1.3);
   box-shadow: var(--shadow);
@@ -89,24 +97,71 @@ html:has(dialog[open]) {
   }
 }
 
-/* ---------- The peak ---------- */
+/* ---------- The way in ---------- */
 .inside {
   position: relative;
   overflow: clip;
+  margin-top: -70px;
+}
+
+/* A lantern's light on the rock, under the cards. main.ts makes it follow the mouse. */
+.lamp {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 1100px;
+  height: 1100px;
+  margin: -550px 0 0 -550px;
+  background: radial-gradient(closest-side, rgba(255, 183, 92, 0.3), rgba(255, 170, 80, 0.12) 45%, transparent);
+  pointer-events: none;
+  transform: translate(var(--lamp-x, 50vw), var(--lamp-y, 45vh));
 }
 
 .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-content: center;
+  column-gap: 32px;
+  min-height: 640px;
+  padding: 190px max(24px, calc((100% - 1152px) / 2)) 96px;
+  background: linear-gradient(#4a372c, #6b5140);
+}
+
+.roof {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: max(1440px, 100%);
+  height: 150px;
+  transform: translateX(-50%) scaleY(-1);
+  pointer-events: none;
+}
+
+.roof svg,
+.layer__edge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.entrance {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: end;
+  width: 100%;
+  margin-bottom: -76px;
+}
+
+.hero h1,
+.hero p {
   position: relative;
-  z-index: 1;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: clamp(48px, 9vh, 104px) 24px 0;
+  z-index: 2;
 }
 
 .hero h1 {
-  max-width: 9ch;
+  align-self: end;
   margin: 0;
-  font: 700 clamp(2.9rem, 7vw, 5.5rem) / 0.98 var(--font-display);
+  font: 700 clamp(2.9rem, 6.4vw, 5.2rem) / 0.98 var(--font-display);
   letter-spacing: -0.03em;
 }
 
@@ -118,29 +173,7 @@ html:has(dialog[open]) {
   text-wrap: pretty;
 }
 
-.peak {
-  position: relative;
-  left: 50%;
-  width: max(1440px, 100%);
-  height: 420px;
-  margin-top: -300px;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.peak svg,
-.layer__edge svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* ---------- Layers ---------- */
-/* Overlap by a pixel, so no hairline shows between them at fractional zoom levels */
-.peak + .layer {
-  margin-top: -1px;
-}
-
 .layer {
   position: relative;
   background: var(--rock);
@@ -156,10 +189,28 @@ html:has(dialog[open]) {
   pointer-events: none;
 }
 
+/* Crystals, lanterns and carts, standing behind the broken edge of the next layer */
+.prop {
+  position: absolute;
+  bottom: calc(100% + 52px);
+  width: 176px;
+  pointer-events: none;
+}
+
+.prop--left {
+  left: max(20px, calc(50% - 610px));
+}
+
+.prop--right {
+  right: max(20px, calc(50% - 610px));
+}
+
 .layer__inner {
+  position: relative;
+  z-index: 2;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 40px 24px 184px;
+  padding: 40px 24px 208px;
 }
 
 .layer__title {
@@ -190,7 +241,8 @@ html:has(dialog[open]) {
 
 .layer .card {
   border-color: transparent;
-  box-shadow: 0 2px 6px rgba(32, 42, 58, 0.1);
+  color: var(--ink);
+  box-shadow: 0 6px 16px rgba(15, 8, 4, 0.34);
 }
 
 .layer .card__image {
@@ -414,7 +466,7 @@ html:has(dialog[open]) {
 }
 
 .reader::backdrop {
-  background: rgba(27, 42, 58, 0.62);
+  background: rgba(29, 20, 18, 0.76);
 }
 
 .reader__bar {
@@ -510,30 +562,30 @@ html:has(dialog[open]) {
   background: #fff;
 }
 
-/* ---------- Sea level ---------- */
-.sea {
-  overflow-x: clip;
+/* ---------- The lake at the bottom ---------- */
+.lake {
   position: relative;
-  padding: 24px 24px 72px;
-  background: #8fdce0;
+  overflow-x: clip;
+  padding: 24px 24px 80px;
+  background: linear-gradient(#176478, #0f4456);
   text-align: center;
 }
 
-.sea p {
+.lake p {
   max-width: 52ch;
   margin: 0 auto;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   line-height: 1.6;
 }
 
-.sea a {
+.lake a {
+  color: #ffdc8f;
   font-weight: 600;
-  color: #084c61;
   text-decoration: none;
 }
 
-.sea a:hover {
-  color: var(--ink);
+.lake a:hover {
+  color: #fff;
 }
 
 /* ---------- Smaller screens ---------- */
@@ -574,18 +626,23 @@ html:has(dialog[open]) {
   }
 
   .layer__inner {
-    padding: 28px 16px 144px;
+    padding: 28px 16px 168px;
   }
 
-  .peak {
-    height: 340px;
-    margin-top: -16px;
-    /* Bring the summit, right of centre on wide screens, into view */
-    transform: translateX(-66%);
+  .prop {
+    width: 128px;
   }
 
   .hero {
-    padding-inline: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 176px 16px 84px;
+  }
+
+  .entrance {
+    grid-area: auto;
+    order: 1;
+    max-width: 520px;
+    margin: 24px auto -64px;
   }
 }
 

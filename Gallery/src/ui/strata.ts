@@ -1,7 +1,7 @@
 /**
- * Low-poly SVG terrain for the Inside The Mountain page: the peak at the top and
+ * Low-poly SVG rock for the Inside The Mountain page: the roof of the cave and
  * the jagged edge where each layer of rock meets the one above it. Seeded, so
- * every build draws the same mountain. Pure strings, no DOM.
+ * every build draws the same cave. Pure strings, no DOM.
  */
 import { lerp, mulberry32 } from "../utils/math.ts"
 

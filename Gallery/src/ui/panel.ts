@@ -6,6 +6,7 @@ import type { PanelLayout } from "../camera/CameraRig.ts"
 import type { Project } from "../data/projects.ts"
 import type { Section } from "../data/sections.ts"
 import { renderCardGridHtml } from "./directory.ts"
+import { valleySceneHtml } from "./valleyScene.ts"
 import { byId, prefersReducedMotion } from "./dom.ts"
 
 const SHEET_QUERY = matchMedia("(max-width: 860px)")
@@ -14,7 +15,7 @@ export class Panel {
   private readonly root = byId("panel")
   private readonly content = byId("panel-content")
   private readonly title = byId("panel-title")
-  private readonly eyebrow = byId("panel-eyebrow")
+  private readonly scene = byId("panel-scene")
   private readonly tagline = byId("panel-tagline")
   private highlightTimer = 0
   private hideTimer = 0
@@ -53,7 +54,8 @@ export class Panel {
   }
 
   showSection(section: Section, projects: readonly Project[]) {
-    this.open(section.accent, `${projects.length} projects`, section.label, section.tagline)
+    this.scene.innerHTML = valleySceneHtml(section)
+    this.open(section.accent, section.label, section.tagline)
     this.content.innerHTML = renderCardGridHtml(projects, section)
   }
 
@@ -92,9 +94,8 @@ export class Panel {
     this.highlightTimer = window.setTimeout(() => card.classList.remove("is-highlighted"), 2600)
   }
 
-  private open(accent: string, eyebrow: string, title: string, tagline: string) {
+  private open(accent: string, title: string, tagline: string) {
     this.root.style.setProperty("--accent", accent)
-    this.eyebrow.textContent = eyebrow
     this.title.textContent = title
     this.tagline.textContent = tagline
     this.content.scrollTop = 0

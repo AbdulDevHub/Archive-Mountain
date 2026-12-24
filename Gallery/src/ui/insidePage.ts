@@ -4,20 +4,22 @@
  * only adds the paper reader and the highlighted layer in the menu.
  */
 import { audioUrl, fileUrl, folderUrl, isPaper, pageUrl, pictureUrl, type InsideItem, type InsideLayer, type InsidePaper } from "../data/inside.ts"
+import { ledgeHtml, renderEntrance } from "./cavern.ts"
 import { escapeHtml } from "./directory.ts"
 import { facetsSvg } from "./strata.ts"
 
-/** The rock each layer is cut through, from the snowy top down to the beach */
+/** The rock each layer is cut through: lantern-lit brown at the door, then slate, then the cold blue around the lake */
 const ROCK: Record<string, { base: string; light: string; dark: string; accent: string }> = {
-  "course-projects": { base: "#edf4fa", light: "#ffffff", dark: "#c3d8ea", accent: "#2f6fe0" },
-  papers: { base: "#d5ccc3", light: "#e6dfd8", dark: "#a99c90", accent: "#8a5f3c" },
-  essays: { base: "#c9beb4", light: "#dbd2ca", dark: "#9c8f84", accent: "#7a5233" },
-  labs: { base: "#bcb1a7", light: "#d0c6bd", dark: "#8f8379", accent: "#5b4bb5" },
-  ai: { base: "#a9c795", light: "#c0d9ab", dark: "#7fa56e", accent: "#23724a" },
-  backend: { base: "#c9e0a0", light: "#dcecb9", dark: "#9cc06f", accent: "#3a7220" },
-  installable: { base: "#f4e0ae", light: "#fbeecb", dark: "#dcbf7c", accent: "#b1482f" },
+  "course-projects": { base: "#5f4838", light: "#7d614c", dark: "#48352a", accent: "#2f6fe0" },
+  papers: { base: "#54413a", light: "#6f584e", dark: "#3f302b", accent: "#8a5f3c" },
+  essays: { base: "#4d3f47", light: "#67565f", dark: "#392e35", accent: "#7a5233" },
+  labs: { base: "#433f58", light: "#5d5876", dark: "#312e43", accent: "#5b4bb5" },
+  ai: { base: "#2f4a51", light: "#44666e", dark: "#22383e", accent: "#23724a" },
+  backend: { base: "#28465a", light: "#3b6078", dark: "#1d3545", accent: "#1f6f8b" },
+  installable: { base: "#223b56", light: "#345475", dark: "#192c42", accent: "#b1482f" },
 }
-const SEA = { base: "#8fdce0", light: "#c4f1ee", dark: "#5bbfd0" }
+const ROOF = { base: "#3b2a21", light: "#5b4434", dark: "#2b1e18" }
+const LAKE = { base: "#176478", light: "#48b6c4", dark: "#1b7488" }
 
 const tagList = (item: InsideItem) => `<ul class="card__tags" aria-label="Built with">${item.tags.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>`
 
@@ -63,6 +65,7 @@ function renderLayer(layer: InsideLayer): string {
 
   return `
     <section class="layer" id="${layer.id}" aria-labelledby="${layer.id}-title" style="--rock:${rock.base};--accent:${rock.accent}">
+      ${ledgeHtml(layer.id)}
       ${edge(layer.id, rock)}
       <div class="layer__inner">
         <h2 class="layer__title" id="${layer.id}-title">${escapeHtml(layer.label)}</h2>
@@ -74,30 +77,27 @@ function renderLayer(layer: InsideLayer): string {
     </section>`
 }
 
-/** The first layer grows out of the peak, so it has no edge of its own */
+/** The broken edge where one layer of rock meets the one above it */
 const edge = (id: string, rock: { base: string; light: string; dark: string }) =>
-  id === "course-projects"
-    ? ""
-    : `<div class="layer__edge">${facetsSvg({ id, ...rock, width: 1440, height: 96, columns: 18, rows: 2, ridge: (_u, random) => random() * 0.5 })}</div>`
+  `<div class="layer__edge">${facetsSvg({ id, ...rock, width: 1440, height: 96, columns: 18, rows: 2, ridge: (_u, random) => random() * 0.5 })}</div>`
 
-/** The snowy summit the page descends from */
-function renderPeak(): string {
-  const ridge = (u: number, random: () => number) => {
-    const main = Math.max(0, 1 - Math.abs(u - 0.7) / 0.34)
-    const shoulder = Math.max(0, 1 - Math.abs(u - 0.34) / 0.3) * 0.24
-    return 0.97 - Math.max(main * 0.95, shoulder) + (u === 0 || u === 1 ? 0 : random() * 0.05) * (1 - main)
-  }
-  return facetsSvg({ id: "peak", ...ROCK["course-projects"], width: 1440, height: 420, columns: 26, rows: 5, ridge })
+/** Stalactites: the same facets hung upside down, with every second point pulled long */
+function renderRoof(): string {
+  let tooth = 0
+  const ridge = (_u: number, random: () => number) => (tooth++ % 2 ? 0.05 + random() * 0.4 : 0.72 + random() * 0.12)
+  return facetsSvg({ id: "roof", ...ROOF, width: 1440, height: 150, columns: 34, rows: 2, ridge })
 }
 
 export function renderInsideHtml(layers: readonly InsideLayer[]): string {
   return `
-    <div class="peak">${renderPeak()}</div>
     ${layers.map(renderLayer).join("")}`
 }
 
 export const renderInsideMenuHtml = (layers: readonly InsideLayer[]) =>
   layers.map((l) => `<a href="#${l.id}">${escapeHtml(l.label)}</a>`).join("")
 
-export const renderSeaHtml = () =>
-  `<div class="layer__edge">${facetsSvg({ id: "sea", ...SEA, width: 1440, height: 96, columns: 22, rows: 2, ridge: (_u, random) => 0.3 + random() * 0.25 })}</div>`
+/** The top of the page: the roof of the cave and the door you came in by */
+export const renderCaveHtml = () => `<div class="roof">${renderRoof()}</div>${renderEntrance()}`
+
+export const renderLakeHtml = () =>
+  `${ledgeHtml("lake")}<div class="layer__edge">${facetsSvg({ id: "lake", ...LAKE, width: 1440, height: 96, columns: 22, rows: 2, ridge: (_u, random) => 0.45 + random() * 0.12 })}</div>`

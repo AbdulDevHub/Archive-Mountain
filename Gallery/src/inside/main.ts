@@ -55,6 +55,18 @@ reader.addEventListener("click", (e) => {
 })
 for (const link of document.querySelectorAll("a[data-paper]")) link.setAttribute("aria-haspopup", "dialog")
 
+// The visitor's mouse carries a lantern along the rock
+const lamp = byId("lamp")
+addEventListener(
+  "pointermove",
+  (e) => {
+    if (e.pointerType !== "mouse") return
+    lamp.style.setProperty("--lamp-x", `${e.clientX}px`)
+    lamp.style.setProperty("--lamp-y", `${e.clientY}px`)
+  },
+  { passive: true },
+)
+
 // Mark the layer being read in the menu, and keep its link in view on narrow screens
 const menu = byId("menu")
 const visible = new IntersectionObserver(

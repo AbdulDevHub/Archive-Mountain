@@ -2,7 +2,7 @@
   {
     "name": "Bulk File Renamer",
     "category": "tools",
-    "description": "Renames whole batches of files in the browser with a live preview, in place or as a ZIP",
+    "description": "Type one name for a whole folder, see every new name first, then rename the real files or save copies",
     "tags": [
       "React",
       "TypeScript",
@@ -14,7 +14,7 @@
   {
     "name": "DupeHunt",
     "category": "tools",
-    "description": "Finds duplicate lines in pasted text with a monospaced, animated interface",
+    "description": "Paste a list and every repeat lights up, then clean it, catch typos or compare two lists",
     "tags": [
       "JavaScript",
       "CSS"
@@ -283,13 +283,13 @@
   {
     "name": "The Interview",
     "category": "games",
-    "description": "Voiced choose-your-own-path story about bias in hiring, told through three job candidates",
+    "description": "Sit through one voiced job interview as three candidates, then see how each was scored",
     "tags": [
+      "JavaScript",
       "Twine",
-      "HTML",
       "CSS"
     ],
-    "href": "University/The-Twine-Interview/The Interview.html",
+    "href": "University/The-Twine-Interview/index.html",
     "image": "University/The-Twine-Interview/Screenshot.png"
   }
 ]

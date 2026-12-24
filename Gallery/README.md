@@ -17,15 +17,15 @@ Every project also has a small object of its own in its valley: a chessboard for
 
 ## Inside The Mountain
 
-A cave door in the hillside leads to `/inside/`, a second page for work that has no live version: coursework, papers, servers, experiments and apps you install. You scroll down a cross-section of the mountain, from the snowy peak to the sea, with one layer of rock per kind of work. Each card has a picture and opens its folder on GitHub. Papers and slides open page by page in a reader, which can also play a recording.
+A cave door in the hillside leads to `/inside/`, a second page for work that has no live version: coursework, papers, servers, experiments and apps you install. You walk in through the mine door and scroll down to an underground lake, with one layer of rock per kind of work. Your mouse carries a lantern's light along the walls. Each card has a picture and opens its folder on GitHub. Papers and slides open page by page in a reader, which can also play a recording.
 
 - The words come from `inside.json`. `ui/insidePage.ts` turns them into plain HTML at build time, so the page needs no JavaScript or WebGL to work.
-- The peak and the jagged rock edges are SVG, drawn from a seeded random mesh in `ui/strata.ts`.
+- The cave roof and the jagged rock edges are SVG, drawn from a seeded random mesh in `ui/strata.ts`. The mine door, lanterns, crystals and carts are drawn in `ui/cavern.ts`.
 - `tools/make-inside-pictures.py` makes every picture: existing screenshots, excerpts from the real source, captured terminal output (`tools/inside-captures/`), small drawings from project data, and paper pages.
 
 ## Features
 
-- **Fly-to navigation**: valleys, labels, the dock and the arrow keys all move the camera. The side panel (a draggable bottom sheet on phones) shows that section's cards, and the camera shifts so the panel never covers what you're looking at.
+- **Fly-to navigation**: valleys, labels, the dock and the arrow keys all move the camera. The side panel (a draggable bottom sheet on phones) is a wooden notice board with a painted view of the valley (`ui/valleyScene.ts`) and that section's cards pinned to it, and the camera shifts so the panel never covers what you're looking at.
 - **Deep links and Back**: `#apps` opens a valley and `#tools/dupehunt` also highlights a card. The browser's Back button flies you back out.
 - **Search** (`/` or `Ctrl+K`): ranked across names, blurbs and tech tags. Picking a result flies to the project and highlights its card.
 - **An object for every project**: hover one to see what it is, click it to open the project. On a phone the first tap shows a card. Hovering a card in the panel lights up its object on the island.

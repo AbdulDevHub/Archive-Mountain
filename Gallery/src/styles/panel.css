@@ -1,5 +1,11 @@
-/* Project panel: side panel on wide screens, bottom sheet on phones */
+/* Project panel: a trailhead notice board. A painted valley on top, a hanging wooden sign, and photos pinned to the planks.
+   Side panel on wide screens, bottom sheet on phones. */
 .panel {
+  --plank: #c9955f;
+  --plank-line: #b17f4c;
+  --post: #8a5f3c;
+  --sign: #f6dcb4;
+  --scene-sky: #a9dcf7;
   position: absolute;
   top: calc(var(--gutter) + 60px);
   right: var(--gutter);
@@ -7,15 +13,22 @@
   width: var(--panel-w);
   display: flex;
   flex-direction: column;
-  border-radius: var(--radius);
-  background: rgba(250, 252, 255, 0.86);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(18px) saturate(1.3);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  overflow: hidden;
+  border: 8px solid var(--post);
+  border-radius: 20px;
+  background: repeating-linear-gradient(var(--plank) 0 85px, var(--plank-line) 85px 88px);
   box-shadow: var(--shadow);
   transform: translateX(calc(100% + 2 * var(--gutter)));
   transition: transform 0.6s var(--ease-out), height 0.4s var(--ease-out);
   z-index: 3;
+}
+
+.is-night .panel {
+  --plank: #8d633f;
+  --plank-line: #774f30;
+  --post: #573a25;
+  --sign: #ecd0a4;
+  --scene-sky: #22396b;
 }
 
 .panel.is-open {
@@ -31,48 +44,165 @@
 }
 
 .panel__header {
+  position: relative;
+  flex: none;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 22px 14px;
-  border-bottom: 1px solid var(--line);
+  height: 178px;
+  padding: 0 14px 0 26px;
+  border-bottom: 8px solid var(--post);
 }
 
-.panel__eyebrow {
-  margin: 0 0 4px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+.panel__scene,
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene__sky {
+  fill: var(--scene-sky);
+}
+
+.scene__window {
+  fill: #5b7f9c;
+}
+
+.is-night .scene__land {
+  filter: brightness(0.62) saturate(0.85);
+}
+
+.is-night .scene__cloud {
+  opacity: 0.4;
+}
+
+.is-night .scene__window {
+  fill: #ffe08a;
+  filter: brightness(1.6);
+}
+
+/* Hangs from the top edge on two ropes */
+.panel__sign {
+  position: relative;
+  max-width: min(400px, calc(100% - 60px));
+  margin-top: 34px;
+  padding: 14px 22px 16px;
+  border-radius: 8px;
+  background: var(--sign);
+  box-shadow: 0 5px 0 var(--post), 0 14px 22px rgba(40, 24, 10, 0.28);
+}
+
+.panel__sign::before,
+.panel__sign::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 28px;
+  width: 5px;
+  height: 34px;
+  background: var(--post);
+}
+
+.panel__sign::after {
+  right: 28px;
+  left: auto;
 }
 
 .panel__title {
   margin: 0;
-  font: 700 clamp(1.4rem, 2.4vw, 1.9rem) / 1.1 var(--font-display);
+  font: 700 clamp(1.5rem, 2.6vw, 2.1rem) / 1.05 var(--font-display);
   letter-spacing: -0.01em;
   outline: none;
 }
 
 .panel__tagline {
   margin: 6px 0 0;
-  color: var(--ink-soft);
-  font-size: 0.92rem;
+  color: #4a3423;
+  font-size: 1rem;
+  line-height: 1.35;
+  text-wrap: pretty;
 }
 
 .panel__close {
+  position: relative;
   flex: none;
-  background: #fff;
+  margin-top: 12px;
+  background: var(--sign);
 }
 
 .panel__content {
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 18px 22px 24px;
+  padding: 24px 22px 28px;
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--accent) 50%, transparent) transparent;
+  scrollbar-color: var(--post) transparent;
+}
+
+.panel .card-grid {
+  gap: 24px 18px;
+}
+
+/* A photo print held by a pin in the valley's colour */
+.panel .card {
+  position: relative;
+  overflow: visible;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: #fffdf8;
+  box-shadow: 0 3px 5px rgba(60, 34, 12, 0.3);
+}
+
+.panel .card::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 14%, transparent 15%), var(--accent);
+  box-shadow: 0 3px 3px rgba(60, 34, 12, 0.45);
+}
+
+.panel .card:hover,
+.panel .card:focus-visible {
+  box-shadow: 0 12px 18px rgba(60, 34, 12, 0.38);
+}
+
+.panel .card:focus-visible {
+  outline-color: var(--ink);
+}
+
+.panel .card__image {
+  border: 0;
+  border-radius: 3px;
+}
+
+.panel .card__body {
+  flex: 1;
+  padding: 12px 6px 6px;
+}
+
+.panel .card__name {
+  font-size: 1.12rem;
+}
+
+.panel .card__description {
+  font-size: 0.95rem;
+}
+
+.panel .card__tags {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.panel .card__tags li {
+  font-size: 0.78rem;
 }
 
 @media (max-width: 860px) {
@@ -83,8 +213,8 @@
     bottom: 0;
     width: auto;
     height: 62dvh;
+    border-width: 6px 0 0;
     border-radius: 22px 22px 0 0;
-    border-bottom: 0;
     transform: translateY(105%);
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -93,10 +223,16 @@
     height: calc(100dvh - 72px);
   }
 
+  /* Lies over the sky of the painted valley */
   .panel__handle {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: calc(50% - 60px);
     display: grid;
     place-items: center;
-    height: 22px;
+    width: 120px;
+    height: 24px;
     cursor: grab;
     touch-action: none;
   }
@@ -105,19 +241,35 @@
     width: 44px;
     height: 5px;
     border-radius: 999px;
-    background: rgba(27, 42, 58, 0.2);
+    background: var(--post);
   }
 
   .panel__header {
-    padding: 4px 16px 12px;
+    height: 132px;
+    padding: 0 10px 0 16px;
     touch-action: none;
   }
 
-  .panel__content {
-    padding: 14px 16px 24px;
+  .panel__sign {
+    max-width: min(300px, calc(100% - 60px));
+    margin-top: 24px;
+    padding: 10px 16px 12px;
   }
 
-  .card-grid {
+  .panel__sign::before,
+  .panel__sign::after {
+    height: 24px;
+  }
+
+  .panel__tagline {
+    font-size: 0.94rem;
+  }
+
+  .panel__content {
+    padding: 22px 16px 24px;
+  }
+
+  .panel .card-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
   }
 }
