@@ -1,5 +1,6 @@
 /**
  * In winter, snow really falls and piles up on the notice board's beam, and dragging across it rolls a snowball.
+ * A snowman stands in it and throws a snowball when clicked, and a passing mouse pushes the snow aside.
  * The pile is the Snow Drift effect from the Effects Playground. Until it has loaded, or if it can't,
  * the drawn snow from valleyScene.ts is there on its own.
  */
@@ -111,6 +112,11 @@ export class BoardSnow {
         ballLow: "#d5e6f4",
         ballEdge: "#b4cde2",
         shadow: "rgba(40, 70, 105, 0.22)",
+        snowman: 0.86,
+        snowmanScale: 0.85,
+        push: true,
+        stick: "#5b4636",
+        coal: "#1b2a3a",
       })
       this.panel.classList.add("has-snow")
       // One snowball rolls in by itself and stops beside the hint, to show what the snow can do
