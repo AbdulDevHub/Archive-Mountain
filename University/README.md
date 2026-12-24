@@ -374,7 +374,7 @@ An **interactive narrative game**, first made in Twine and now played in a drawn
 
 ## 📚 Reference Materials
 
-📁 `CS Documentaion/`
+📁 `CS Documentation/`
 
 Contains reference materials used throughout coursework:
 

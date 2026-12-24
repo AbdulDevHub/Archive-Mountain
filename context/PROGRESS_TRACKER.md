@@ -13,18 +13,17 @@ When old log entries stop being useful, fold them into "Earlier history" instead
 
 ## In progress
 - Netlify site `archive-mountain` now builds from this repo (publish `_site`).
-- CaseCobra and Modern AliExpress are deleted from the repo; any Vercel projects left for them can go too (owner, in the dashboard).
-- All 39 issues from the merged repos are transferred here (#33–#71, labels re-applied since transfers drop them). The owner deletes the 6 old repos by hand.
+- CaseCobra and Modern AliExpress are deleted from the repo and from Vercel.
+- All 39 issues from the merged repos are transferred here (#33–#71, labels re-applied since transfers drop them). The 6 old repos are deleted.
 
 ## Next steps
-- **First**: the owner's lists of changes are all done and live. Waiting for their ear on The Interview: does the cleaned voice sound right, and does the door move with its sound?
+- The owner has no open complaints: The Interview, the War colours and the Bulk File Renamer are all confirmed (2026-12-24).
 - **Dev Mountain**: the owner is thinking of moving the tooling experiments there as guides, and wants an Angular guide.
 - **Later, the owner's idea**: once the effects are sorted, use the favourites (Fluid Flame first) as design references for the AI on future websites.
 - **Pay Card**: its look may be reused for a checkout page in another project.
 - Other points to settle:
-  - The folder name `University/CS Documentaion` has a typo.
   - Goals from the owner's task list: every remaining project cleaned and polished, repo and site SEO. The 3D island polish was done on 2026-12-23.
-- Owner: ask GitHub Support to purge the old unreachable commits (history rewritten 2026-12-21). The gitignored course files were all sorted on 2026-12-23, and `University/Course Assests/` is gone.
+- Decided 2026-12-24: GitHub Support will not be asked to purge the old commits (don't bring it up again). The gitignored course files were all sorted on 2026-12-23, and `University/Course Assests/` is gone.
 - CareerFlow (full app): parked on 2026-12-24. The demo is enough as a showcase; deploy it only if the owner wants to use it (needs `DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, GitHub OAuth).
 
 ## Session log
