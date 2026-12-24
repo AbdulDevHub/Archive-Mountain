@@ -19,9 +19,10 @@ const pile = createSnowPile({
   card: document.querySelector("#card"),    // what the snow settles on
   zone: document.querySelector(".grab-zone"),
   canvas: document.querySelector(".snow"),
-  // optional: flakes, fallRate, maxDepth, maxBall, snow, shade
+  // optional: flakes, fallRate, maxDepth, maxBall, and the colours snow, shade, low, ballLow, ballEdge, shadow
+  // (snow and shade as six-digit hex)
 });
-pile.addSnow(10); // pile.clear(); pile.pause(); pile.resume(); pile.destroy();
+pile.addSnow(10); // pile.roll(0.1, 0.7) sends a snowball along by itself; pile.clear(); pile.pause(); pile.resume(); pile.destroy();
 ```
 
 Leave out `canvas` and it makes its own. Works with a mouse, a pen or a finger.

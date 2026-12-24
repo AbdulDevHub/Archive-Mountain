@@ -10,7 +10,11 @@ function createSnowPile(opts) {
     maxDepth: 44,     // deepest the drift can get, in px
     maxBall: 32,      // largest snowball radius, in px
     snow: '#F3F2ED',
-    shade: '#D9D8D1'
+    shade: '#D9D8D1',
+    low: '#E6E5DF',                  // the foot of the drift
+    ballLow: '#DEDDD6',              // the snowball's dark side, and its edge
+    ballEdge: '#C9C8C1',
+    shadow: 'rgba(0, 0, 0, 0.35)'    // behind the drift
   }, opts);
 
   let canvas = opts.canvas;
@@ -176,6 +180,13 @@ function createSnowPile(opts) {
         rollTo(b, dt);
         continue;
       }
+      if (b.goal !== undefined) {            // rolling along by itself
+        const left = b.goal - b.tx;
+        b.tx += Math.sign(left) * Math.min(Math.abs(left), 130 * dt);
+        rollTo(b, dt);
+        if (Math.abs(b.goal - b.x) < 1) b.goal = undefined;
+        continue;
+      }
       if (!b.falling) {
         const s = surface(b.x);
         if (s === Infinity) {
@@ -239,6 +250,7 @@ function createSnowPile(opts) {
       for (let i = 0; i < 5; i++) crumb(x, s, 0, -30);
     }
     held = b;
+    b.goal = undefined;
     b.tx = x;
     b.ty = y;
     zone.setPointerCapture(e.pointerId);
@@ -319,10 +331,10 @@ function createSnowPile(opts) {
     const g = ctx.createLinearGradient(0, top, 0, base);
     g.addColorStop(0, '#FFFFFF');
     g.addColorStop(0.55, o.snow);
-    g.addColorStop(1, '#E6E5DF');
+    g.addColorStop(1, o.low);
 
     ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    ctx.shadowColor = o.shadow;
     ctx.shadowBlur = 14;
     ctx.shadowOffsetY = 4;
     driftPath();
@@ -334,7 +346,7 @@ function createSnowPile(opts) {
     driftPath();
     ctx.clip();
     const s = ctx.createLinearGradient(0, base - 7, 0, base);
-    s.addColorStop(0, 'rgba(217, 216, 209, 0)');
+    s.addColorStop(0, o.shade + '00');   // the same colour, see-through
     s.addColorStop(1, o.shade);
     ctx.fillStyle = s;
     ctx.fillRect(x0, base - 7, x1 - x0, 7);
@@ -381,8 +393,8 @@ function createSnowPile(opts) {
     const g = ctx.createRadialGradient(b.x - r * 0.38, b.y - r * 0.42, r * 0.05, b.x, b.y, r);
     g.addColorStop(0, '#FFFFFF');
     g.addColorStop(0.45, o.snow);
-    g.addColorStop(0.85, '#DEDDD6');
-    g.addColorStop(1, '#C9C8C1');
+    g.addColorStop(0.85, o.ballLow);
+    g.addColorStop(1, o.ballEdge);
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(b.x, b.y, r, 0, TAU);
@@ -431,6 +443,14 @@ function createSnowPile(opts) {
     addSnow(px) {
       for (let i = 0; i < depth.length; i++) depth[i] += px * (0.6 + Math.random() * 0.8);
       settle();
+    },
+    // A snowball that rolls by itself from one place to another (0 to 1 along the card) and rests there
+    roll(from, to) {
+      const at = (t) => x0 + (x1 - x0) * t;
+      const x = at(still.matches ? to : from);
+      const r = still.matches ? o.maxBall * 0.8 : 6;
+      balls.push({ x: x, y: surface(x) - r * 0.82, r: r, dr: r, vx: 0, vy: 0, spin: 0, falling: false,
+        tx: x, ty: 0, goal: still.matches ? undefined : at(to) });
     },
     clear() {
       depth = depth.map(() => 3);
