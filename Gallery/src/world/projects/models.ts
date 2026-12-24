@@ -152,16 +152,6 @@ export const MODELS: Record<string, Model> = {
       },
     ],
   },
-  pastel: {
-    parts: [
-      [box(0.12, 2.7, 0.12), WOOD, [-0.7, 1.25, 0], [-0.12, 0, -0.14]],
-      [box(0.12, 2.7, 0.12), WOOD, [0.7, 1.25, 0], [-0.12, 0, 0.14]],
-      [box(0.12, 2.6, 0.12), WOOD, [0, 1.2, -0.6], [0.28, 0, 0]],
-      [box(2, 0.14, 0.4), WOOD, [0, 0.72, 0.18]],
-      ...["#ffc9de", "#ffd9c2", "#fff0b8", "#c9f2d0", "#c2e4ff", "#dccbff"].map((c, i): Part => [box(1.9, 0.27, 0.12), c, [0, 2.32 - i * 0.27, 0.12 + i * 0.03]]),
-      ...["#ff9fc4", "#8fd6ff", "#ffe07a"].map((c, i): Part => [cyl(0.2, 0.16, 0.3, 8), c, [-0.8 + i * 0.5, 0.15, 0.95]]),
-    ],
-  },
   "huffman-zip": {
     parts: [
       [cyl(0.55, 0.65, 0.2, 10), DARK_WOOD, [0, 0.1, -0.5]],
@@ -204,6 +194,54 @@ export const MODELS: Record<string, Model> = {
       })),
     ],
     lamp: { color: "#b57bff", at: [0, 1.85, 0.3], size: 7 },
+  },
+  "design-museum": {
+    parts: [
+      // Two gallery walls on an oak floor, open towards the visitor
+      [box(3, 0.16, 2.3), "#d09a5c", [0, 0.08, 0]],
+      [box(3, 2.3, 0.16), "#f7a58c", [0, 1.3, -1.05]],
+      [box(0.16, 2.3, 2.1), "#c9b8f7", [-1.42, 1.3, 0]],
+      [box(3.1, 0.12, 0.26), WHITE, [0, 2.48, -1.05]],
+      [box(0.26, 0.12, 2.2), WHITE, [-1.42, 2.48, 0]],
+      ...([[-0.68, 1.5, 0.95, 0.85, "#120b22", "#8f6bff"], [0.42, 1.72, 0.66, 0.56, "#fdfdf6", "#2cae76"], [0.98, 1.12, 0.62, 0.72, "#f2c14e", "#1f6a5d"]] as const).flatMap(([x, y, w, h, frame, picture]): Part[] => [
+        [box(w, h, 0.1), frame, [x, y, -0.93]],
+        [box(w - 0.16, h - 0.16, 0.12), picture, [x, y, -0.92]],
+      ]),
+      [ball(0.17), "#f3dcff", [-0.68, 1.5, -0.87]],
+      [box(0.1, 0.8, 1.05), "#f13024", [-1.3, 1.45, 0.1]],
+      [box(0.12, 0.64, 0.88), "#ffd23f", [-1.29, 1.45, 0.1]],
+      [box(0.62, 0.75, 0.62), WHITE, [0.45, 0.53, 0.35]],
+    ],
+    moving: [{ parts: [[cone(0.36, 0.42, 6), "#6a4be0", [0, 0.21, 0]], [cone(0.36, 0.42, 6), "#5236c4", [0, -0.21, 0], [PI, 0, 0]]], move: (o, t) => (o.position.set(0.45, 1.52 + sin(t * 1.4) * 0.07, 0.35), (o.rotation.y = t * 0.8)) }],
+    lamp: { color: "#ffd9a8", at: [0, 2.1, 0.3], size: 5 },
+  },
+  "type-and-colour-studio": {
+    parts: [
+      // A big letter in front of a fan of paint chips
+      ...["#e8453c", "#ff9a3d", "#ffd23f", "#2cae76", "#3b8bea", "#7a4fe0"].flatMap((c, i): Part[] => {
+        const turn = 0.95 - i * 0.38
+        const at = (up: number, z: number): [number, number, number] => [-sin(turn) * up, 0.35 + cos(turn) * up, z - i * 0.07]
+        return [[box(0.62, 1.9, 0.05), WHITE, at(1.05, -0.35), [0, 0, turn]], [box(0.62, 1.4, 0.07), c, at(1.32, -0.35), [0, 0, turn]]]
+      }),
+      [slab([[-0.85, 0], [-0.22, 1.75], [0.22, 1.75], [0.85, 0], [0.47, 0], [0.33, 0.42], [-0.33, 0.42], [-0.47, 0]], 0.36), INK, [0, 0.05, 0.45]],
+      [slab([[-0.21, 0.74], [0, 1.36], [0.21, 0.74]], 0.38), WHITE, [0, 0.05, 0.45]],
+    ],
+    moving: [
+      {
+        parts: [[ball(0.24), "#ef476f", [0, 0.42, 0]], [cone(0.2, 0.42, 8), "#ef476f", [0, 0.14, 0], [PI, 0, 0]], [ball(0.1), WHITE, [0, 0.45, 0.18]]],
+        move: (o, t) => o.position.set(1.15, 0.1 + abs(sin(t * 1.6)) * 0.35, 0.75),
+      },
+    ],
+  },
+  pastel: {
+    parts: [
+      [box(0.12, 2.7, 0.12), WOOD, [-0.7, 1.25, 0], [-0.12, 0, -0.14]],
+      [box(0.12, 2.7, 0.12), WOOD, [0.7, 1.25, 0], [-0.12, 0, 0.14]],
+      [box(0.12, 2.6, 0.12), WOOD, [0, 1.2, -0.6], [0.28, 0, 0]],
+      [box(2, 0.14, 0.4), WOOD, [0, 0.72, 0.18]],
+      ...["#ffc9de", "#ffd9c2", "#fff0b8", "#c9f2d0", "#c2e4ff", "#dccbff"].map((c, i): Part => [box(1.9, 0.27, 0.12), c, [0, 2.32 - i * 0.27, 0.12 + i * 0.03]]),
+      ...["#ff9fc4", "#8fd6ff", "#ffe07a"].map((c, i): Part => [cyl(0.2, 0.16, 0.3, 8), c, [-0.8 + i * 0.5, 0.15, 0.95]]),
+    ],
   },
   "console-wars": {
     parts: [

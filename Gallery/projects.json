@@ -84,18 +84,6 @@
     "image": "Websites/Mock Email Generator/Screenshot.png"
   },
   {
-    "name": "Pastel",
-    "category": "tools",
-    "description": "Makes random pastel gradients and copies their colour codes, forked from Anthony Tedja's Pastel",
-    "tags": [
-      "JavaScript",
-      "CSS",
-      "Bootstrap"
-    ],
-    "href": "Websites/Pastel/index.html",
-    "image": "Websites/Pastel/Screenshot.png"
-  },
-  {
     "name": "Huffman Zip",
     "category": "tools",
     "description": "Makes files smaller with a Huffman tree, drawn as a hanging mobile that moves as you type",
@@ -119,6 +107,42 @@
     ],
     "href": "Effects/Playground/index.html",
     "image": "Effects/Playground/Screenshot.png"
+  },
+  {
+    "name": "Design Museum",
+    "category": "design",
+    "description": "Walk through ten rooms where each saved design idea is a live piece you can touch, from a black hole to a pouring drink",
+    "tags": [
+      "JavaScript",
+      "WebGL",
+      "CSS"
+    ],
+    "href": "Designs/Design Museum/index.html",
+    "image": "Designs/Design Museum/Screenshot.png"
+  },
+  {
+    "name": "Type And Colour Studio",
+    "category": "design",
+    "description": "Drop a pin on a map of moods and see matching fonts and readable colours on a website, a poster and an app",
+    "tags": [
+      "JavaScript",
+      "OKLCH",
+      "CSS"
+    ],
+    "href": "Websites/Type And Colour Studio/index.html",
+    "image": "Websites/Type And Colour Studio/Screenshot.png"
+  },
+  {
+    "name": "Pastel",
+    "category": "design",
+    "description": "Makes random pastel gradients and copies their colour codes, forked from Anthony Tedja's Pastel",
+    "tags": [
+      "JavaScript",
+      "CSS",
+      "Bootstrap"
+    ],
+    "href": "Websites/Pastel/index.html",
+    "image": "Websites/Pastel/Screenshot.png"
   },
   {
     "name": "Console Wars",

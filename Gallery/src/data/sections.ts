@@ -43,7 +43,7 @@ export const SECTIONS: readonly Section[] = [
     id: "design",
     label: "Design Valley",
     short: "Design",
-    tagline: "Landing pages, components and a playground of effects",
+    tagline: "A museum of ideas, a mood map, gradients and a playground of effects",
     accent: "#8b5cf6",
     grass: "#a8d46f",
     angle: FRONT + step,
