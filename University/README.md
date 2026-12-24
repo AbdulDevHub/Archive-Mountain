@@ -331,20 +331,20 @@ A Python window that draws **made-up phone calls over a map of Toronto**, with f
 
 📁 `The-Twine-Interview/`
 
-An **interactive narrative game** built with Twine and HTML that explores **bias, decision-making, and systemic inequality** through branching dialogue and outcomes.
+An **interactive narrative game**, first made in Twine and now played in a drawn interview room, that explores **bias, decision-making, and systemic inequality** through branching dialogue and outcomes.
 
 ### Highlights
 
 - Multiple characters and story paths
 - Dynamic outcomes based on player choices
-- Integrated images and audio
+- Recorded voices, and a room whose light follows the interviewers' mood
+- An ending that shows how each candidate was scored
 - Social commentary through game design
 
 ### Technologies
 
-- Twine
-- HTML
-- Audio & visual storytelling
+- JavaScript, HTML and CSS
+- Twine (the original version)
 
 ### Screenshots
 

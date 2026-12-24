@@ -1,23 +1,25 @@
-# Interview Practice Game
+# The Interview
 
 <img height="400" src="./Screenshots/Home.png">
 <img height="400" src="./Screenshots/Main.png">
 
-**[Play it in your browser →](https://archive-mountain.netlify.app/University/The-Twine-Interview/The%20Interview.html)** It has sound.
+**[Play it in your browser →](https://archive-mountain.netlify.app/University/The-Twine-Interview/index.html)** It has voices. The [original Twine game](https://archive-mountain.netlify.app/University/The-Twine-Interview/The%20Interview.html) is still there too.
 
 ## Overview
 
-This repository contains a "fun" game made using the game engine Twine to "practice" your interview skills. The game simulates various interview scenarios and provides feedback based on your responses.
+A story about bias in hiring. You answer the same job interview as three candidates without knowing who they are. At the end you open their folders and see how the same answers were scored differently for each of them.
 
 ## Features
 
-- **Interactive Scenarios**: The game presents you with a variety of interview scenarios to navigate.
-- **Instant Feedback**: Receive immediate feedback on your responses to help improve your interview skills.
-- **Twine Engine**: The game is built using Twine, a simple but powerful tool for creating interactive stories.
+- **A room that reacts**: the light, the sky and the plant follow the interviewers' mood, and their notes fill up as you answer.
+- **Voices**: every line is spoken, and you can turn the voices off.
+- **Walk out**: leave any interview through the door or the button.
+- **The reveal**: three folders, then a chart of the points each candidate could earn and had to beat.
 
 ## Technologies Used
 
-- Twine
+- Twine for the original story
+- Plain JavaScript, SVG and CSS for the room (`tools/make-story.mjs` turns the Twine file into `story.js`)
 
 ## Setup
 
@@ -25,7 +27,8 @@ To play this game locally, follow these steps:
 
 1. Clone the repository
 2. Navigate to the project directory
-3. Open the `The Interview.html` file in your web browser
+3. Start any local web server there and open `index.html` (or open `The Interview.html` directly for the original)
+4. Run the tests with `node --test`
 
 ## Contributing
 
