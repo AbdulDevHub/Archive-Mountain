@@ -191,4 +191,26 @@ video.currentTime = poured * video.duration`,
   pile.addSnow(10)
 </script>`,
   },
+  {
+    id: "cart",
+    title: "Into The Cart",
+    from: "Slam Dunk 3D Style",
+    wall: "#8fa6d6",
+    frame: "#ff7a2f",
+    thumb: '<rect width="60" height="44" fill="#0d0f14"/><rect width="60" height="9" fill="#23252c"/><circle cx="20" cy="27" r="9" fill="#e0702f"/><path d="M11 27h18M20 18v18M14 20c4 4 4 10 0 14M26 20c-4 4-4 10 0 14" fill="none" stroke="#1a0d05" stroke-width="1.200"/><path d="M27 19C33 4 44 2 50 5" fill="none" stroke="#ffd166" stroke-width="1.500" stroke-dasharray="2 2.500"/><circle cx="52" cy="4.500" r="3" fill="#ff7a2f"/>',
+    idea: "Press Add To Cart and the ball leaves the 3D stage for the cart in the header, on a curve, shrinking and spinning as it goes.",
+    borrow: "Find both ends at click time: project the 3D point, measure the cart icon.",
+    avoid: "A straight line, or a button that locks until the flight lands.",
+    recipe: `// Start: the ball's 3D centre on screen. End: the cart icon, measured now.
+const p = ball.getWorldPosition(new THREE.Vector3()).project(camera)
+const from = { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight }
+const box = cartIcon.getBoundingClientRect()
+const to = { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+// The top of the curve grows with the screen but never leaves it
+const bend = { x: (from.x + to.x) / 2, y: Math.max(16, Math.min(from.y, to.y) - innerHeight * 0.22) }
+// Each frame, with e eased from 0 to 1:
+const u = 1 - e
+clone.style.translate = \`\${u*u*from.x + 2*u*e*bend.x + e*e*to.x}px \${u*u*from.y + 2*u*e*bend.y + e*e*to.y}px\`
+clone.style.scale = 1 - e * 0.86`,
+  },
 ]

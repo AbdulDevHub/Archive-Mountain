@@ -1,6 +1,6 @@
 # Design Inspiration
 
-Design notes from projects that used to live in this repo. The projects are gone; this keeps what made them look good, so future designs can borrow the ideas. The full code is still in git history. Snowfall, at the end, is a look kept for future designs, and its effect is still in the repo. The [Design Museum](../Design%20Museum/) shows one idea from each as a live piece. New notes go here first, then get a room there ([how to add one](../Design%20Museum/README.md#add-a-room)).
+Design notes from projects that used to live in this repo. The projects are gone; this keeps what made them look good, so future designs can borrow the ideas. The full code is still in git history. Snowfall and Slam Dunk 3D Style, at the end, are looks kept for future designs: Snowfall's effects are still in the repo, and Slam Dunk is a full design system written down for a future product page. The [Design Museum](../Design%20Museum/) shows one idea from each as a live piece. New notes go here first, then get a room there ([how to add one](../Design%20Museum/README.md#add-a-room)).
 
 ## Techno Explosion
 
@@ -169,3 +169,19 @@ Follows a JavaScript Mastery tutorial.
 
 **Borrow:** the drift on the main card, and one warm accent on a cool scene.
 **Avoid:** more than two snowballs at rest, flakes dense enough to hide text, and ember on more than one or two things per screen.
+
+## Slam Dunk 3D Style
+
+![Slam Dunk 3D Style](./Slam%20Dunk%203D%20Style.webp)
+
+**The idea:** a product page where the product is a real 3D object on a dark stage, and scrolling walks you round it. The signature moment: Add To Cart sends the ball out of the 3D scene and into the cart icon in the header. The full system is in [Slam Dunk 3D Style.md](./Slam%20Dunk%203D%20Style.md), and the cart flight hangs in the museum ([Into The Cart](../Design%20Museum/index.html#cart)).
+
+- **Stack:** React 19, React Three Fiber in one full-window canvas, GSAP for scroll. Everything is made in code (pebbled surface from noise, GLSL nebula, Web Audio sounds), so the whole page stays under 3 MB.
+- **Tokens:** `--bg-canvas` (dark, so rim light and seams read), `--surface-overlay` (glass cards over the canvas), `--text-primary`, `--text-secondary`, `--accent-primary` (a warm sport colour for Add To Cart), `--state-focus` (hover, focus rings, the badge pulse). Hex values are left open.
+- **Layout:** editorial headlines over short technical copy, a 1200px band, and a hook that re-measures the 3D framing on every screen size so the HTML stays lined up with the object.
+- **Sections:** hero, materials (scroll turns and scales the ball, then a close look at the pebbles and seams), a narrative stage with camera moves, then a podium with variants and Add To Cart.
+- **Cart flight:** project the ball's 3D centre to screen pixels, measure the cart icon at click time, fly a light clone along a Bezier curve whose top is clamped inside the screen, shrink and spin it on the way, play a whoosh and a pop, then bounce the icon, bump the badge and glow it. Quick clicks each send their own ball.
+- **Frame pacing:** lower the pixel ratio and the shader work when frames get slow.
+
+**Borrow:** the cart flight, measured fresh every time, and sounds made in code instead of files.
+**Avoid:** locking the button during a flight, a straight-line path, and a stage so bright the rim light disappears.
