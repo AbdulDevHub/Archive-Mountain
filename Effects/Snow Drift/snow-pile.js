@@ -1,5 +1,6 @@
 // snow-pile.js: snow falls and piles up on a card.
 // Drag across the drift to roll a snowball; drop it over either end and it tumbles off.
+// Optional: a snowman on the drift who throws a snowball when clicked, and a mouse that pushes snow aside.
 function createSnowPile(opts) {
   const host = opts.host;            // positioned element the scene covers (overflow: hidden)
   const card = opts.card;            // element the snow settles on
@@ -14,7 +15,17 @@ function createSnowPile(opts) {
     low: '#E6E5DF',                  // the foot of the drift
     ballLow: '#DEDDD6',              // the snowball's dark side, and its edge
     ballEdge: '#C9C8C1',
-    shadow: 'rgba(0, 0, 0, 0.35)'    // behind the drift
+    shadow: 'rgba(0, 0, 0, 0.35)',   // behind the drift
+    snowman: null,    // where a snowman stands, 0 to 1 along the card (null for none)
+    snowmanScale: 1,
+    push: false,      // the mouse pushes snow aside as it passes over the drift
+    plow: 14,         // radius of what the mouse pushes, in px
+    scarf: '#E07A55',
+    scarfDark: '#C4603E',
+    nose: '#F09A4A',
+    coal: '#2A2A28',
+    stick: '#6B5544',
+    label: 'Make the snowman throw a snowball'
   }, opts);
 
   let canvas = opts.canvas;
@@ -34,7 +45,23 @@ function createSnowPile(opts) {
   const TAU = Math.PI * 2;
   let W = 0, H = 0, x0 = 0, x1 = 0, base = 0, clock = 0;
   let depth = [], view = [], flakes = [], balls = [], crumbs = [], glints = [];
-  let held = null, raf = 0, last = 0;
+  let held = null, raf = 0, last = 0, prev = null;
+  const hasMan = o.snowman != null;
+  const man = { x: 0, y: 0, t: -1, queue: 0, lean: 0 };
+  let thrown = [];   // snowballs in the air
+
+  // A real button over the snowman, so a keyboard can make him throw too
+  const button = document.createElement('button');
+  if (hasMan) {
+    button.type = 'button';
+    button.className = 'snow-pile__snowman';
+    button.setAttribute('aria-label', o.label);
+    Object.assign(button.style, {
+      position: 'absolute', left: '0', top: '0', padding: '0', border: '0', borderRadius: '40%',
+      background: 'transparent', cursor: 'pointer', zIndex: '5', pointerEvents: 'auto'
+    });
+    host.appendChild(button);
+  }
 
   const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -68,6 +95,9 @@ function createSnowPile(opts) {
   }
 
   const colAt = (x) => Math.floor((x - x0) / COL);
+  const MS = () => o.snowmanScale;
+  // Columns the snowman stands on: nothing digs, piles or slides them
+  const locked = (i) => hasMan && Math.abs(i - colAt(man.x)) * COL < 18 * MS();
   const surface = (x) => {
     const i = colAt(x);
     return i >= 0 && i < depth.length ? base - (view[i] !== undefined ? view[i] : depth[i]) : Infinity;
@@ -88,8 +118,8 @@ function createSnowPile(opts) {
         const slope = i < 3 || i > n - 5 ? 7 : 2.2;   // steep, rounded ends
         if (Math.abs(d) > slope) {
           const m = (Math.abs(d) - slope) * 0.25 * Math.sign(d);
-          if (i >= 0) depth[i] -= m;
-          if (i + 1 < n) depth[i + 1] += m;
+          if (i >= 0 && !locked(i)) depth[i] -= m;
+          if (i + 1 < n && !locked(i + 1)) depth[i + 1] += m;
         }
       }
     }
@@ -116,7 +146,7 @@ function createSnowPile(opts) {
     const c = colAt(x);
     for (let k = -6; k <= 6; k++) {
       const i = c + k;
-      if (i >= 0 && i < depth.length) depth[i] += amount * Math.exp(-k * k / 10) / 5.6;
+      if (i >= 0 && i < depth.length && !locked(i)) depth[i] += amount * Math.exp(-k * k / 10) / 5.6;
     }
   }
 
@@ -205,6 +235,7 @@ function createSnowPile(opts) {
       }
     }
     balls = balls.filter((b) => !(b.falling && (still.matches || b.y - b.r > H + 20)));
+    if (hasMan) stepMan(dt);
   }
 
   // The held ball eases toward the pointer and picks up the snow it rolls over.
@@ -218,7 +249,7 @@ function createSnowPile(opts) {
       const reach = Math.max(1, Math.round((b.r * 0.6) / COL));
       for (let k = -reach; k <= reach; k++) {
         const i = c + k;
-        if (i < 0 || i >= depth.length) continue;
+        if (i < 0 || i >= depth.length || locked(i)) continue;
         const take = Math.max(0, depth[i] - 2) * 0.05;
         depth[i] -= take;
         taken += take;
@@ -234,6 +265,208 @@ function createSnowPile(opts) {
     b.y += (ty - b.y) * ease(22, dt);
   }
 
+  // ---------- Pushing snow aside (push: true) ----------
+  // The mouse is a round plough: snow above its bottom edge is pushed ahead of it
+  function plough(x, y, dx) {
+    const R = o.plow;
+    let moved = 0;
+    for (let i = colAt(x - R); i <= colAt(x + R); i++) {
+      if (i < 0 || i >= depth.length || locked(i)) continue;
+      const off = x0 + i * COL + COL / 2 - x;
+      if (Math.abs(off) >= R) continue;
+      const floor = base - (y + Math.sqrt(R * R - off * off));
+      if (depth[i] > floor) {
+        const take = depth[i] - Math.max(0, floor);
+        depth[i] -= take;
+        moved += take;
+      }
+    }
+    if (moved < 0.05) return;
+    const dir = Math.abs(dx) > 0.4 ? Math.sign(dx) : 0;
+    if (dir) deposit(x + dir * (R + 6), moved * 0.92);
+    else {                                    // straight down: it piles up on both sides
+      deposit(x - R - 4, moved * 0.46);
+      deposit(x + R + 4, moved * 0.46);
+    }
+    if (moved > 1.2 && Math.random() < 0.6) {
+      const sx = x + (dir || (Math.random() < 0.5 ? -1 : 1)) * R * 0.8;
+      for (let k = 0; k < 2; k++) crumb(sx, Math.min(surface(sx), y + R * 0.4), (dir || 0) * 140 + dx * 4, -90);
+    }
+    if (still.matches) settle();   // the frame loop doesn't settle the snow when motion is reduced
+  }
+
+  // ---------- The snowman (snowman: 0 to 1) ----------
+  // Rest, wind up over the head, swing forward and let go, follow through, rest
+  const REST = Math.PI * 0.82, WIND = Math.PI * 1.5, LET_GO = Math.PI * 1.15, THROUGH = Math.PI * 0.9;
+  const THROW = 0.62;   // seconds
+  function armAngle() {
+    const t = man.t;
+    if (t < 0) return REST + Math.sin(clock * 1.3) * 0.05;
+    const k = (a, b, f) => a + (b - a) * (f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f));
+    if (t < 0.26) return k(REST, WIND, t / 0.26);
+    if (t < 0.36) return k(WIND, LET_GO, (t - 0.26) / 0.1);
+    if (t < 0.44) return k(LET_GO, THROUGH, (t - 0.36) / 0.08);
+    return k(THROUGH, REST, Math.min(1, (t - 0.44) / (THROW - 0.44)));
+  }
+
+  function hand() {
+    const s = MS(), a = armAngle();
+    return [man.x - 17 * s + Math.cos(a) * 24 * s, man.y - 30 * s + Math.sin(a) * 24 * s, a];
+  }
+
+  const onMan = (x, y) => hasMan && Math.abs(x - man.x) < 26 * MS() && y > man.y - 66 * MS() && y < man.y + 4;
+
+  function launch() {
+    const [sx, sy] = hand();
+    const far = x0 + (x1 - x0) * 0.08;
+    const tx = far + Math.random() * Math.max(10, man.x - 90 * MS() - far);
+    const r = (5 + Math.random() * 2) * MS();
+    const ty = surface(tx) - r * 0.5;
+    if (ty === Infinity) return;
+    if (still.matches) return splat(tx, ty, r);   // no flight: it lands at once
+    const apex = Math.max(r + 6, Math.min(sy, ty) - clamp(Math.abs(sx - tx) * 0.3, 30, Math.max(30, sy - r - 6)));
+    const up = Math.sqrt(2 * Math.max(1, sy - apex) / 1400);
+    const down = Math.sqrt(2 * Math.max(1, ty - apex) / 1400);
+    thrown.push({ x: sx, y: sy, vx: (tx - sx) / (up + down), vy: -1400 * up, r: r, spin: 0 });
+    for (let k = 0; k < 5; k++) crumb(sx, sy, -60, -20);   // a puff as it leaves his hand
+  }
+
+  function splat(x, y, r) {
+    deposit(x, r * 2);
+    for (let k = 0; k < 14; k++) crumb(x, y, (Math.random() - 0.5) * 300, -60 - Math.random() * 220);
+  }
+
+  function throwSnowball() {
+    if (!hasMan) return;
+    if (still.matches) return launch();
+    if (man.t < 0) man.t = 0;
+    else man.queue = Math.min(man.queue + 1, 3);   // quick clicks: he throws again straight after
+  }
+
+  function stepMan(dt) {
+    man.x = clamp(x0 + (x1 - x0) * o.snowman, x0 + 30 * MS(), x1 - 30 * MS());
+    const i = clamp(colAt(man.x), 0, depth.length - 1);
+    man.y = base - (view[i] !== undefined ? view[i] : depth[i]) * 0.55;   // a little way into the snow
+    if (still.matches) return;
+    for (const b of thrown) {
+      b.vy += 1400 * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.spin += (b.vx * dt) / b.r;
+      if (b.vy > 0 && b.y >= surface(b.x) - b.r * 0.5) {
+        splat(b.x, b.y, b.r);
+        b.done = true;
+      }
+    }
+    thrown = thrown.filter((b) => !b.done && b.y < H + 40);
+    if (man.t >= 0) {
+      const before = man.t;
+      man.t += dt;
+      if (before < 0.36 && man.t >= 0.36) launch();
+      if (man.t >= THROW) {
+        man.t = man.queue > 0 ? 0.12 : -1;
+        man.queue = Math.max(0, man.queue - 1);
+      }
+    }
+    const leaning = man.t >= 0 && man.t < 0.44 ? (man.t < 0.26 ? 0.07 : -0.1) : 0;
+    man.lean += (leaning - man.lean) * ease(12, dt);
+  }
+
+  function placeButton() {
+    if (!hasMan) return;
+    const s = MS();
+    Object.assign(button.style, {
+      left: (man.x - 26 * s) + 'px', top: (man.y - 66 * s) + 'px', width: (52 * s) + 'px', height: (70 * s) + 'px'
+    });
+  }
+
+  function snowBall(x, y, r, dark) {
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    g.addColorStop(0, '#FFFFFF');
+    g.addColorStop(0.5, o.snow);
+    g.addColorStop(1, dark ? o.ballEdge : o.ballLow);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fill();
+  }
+
+  function drawSnowman() {
+    const s = MS();
+    const bob = man.t >= 0 || still.matches ? 0 : Math.sin(clock * 1.6) * 0.6;
+    ctx.save();
+    ctx.translate(man.x, man.y);
+    ctx.rotate(man.lean);
+    ctx.translate(-man.x, -man.y);
+    const cx = man.x, by = man.y, body = 20 * s, head = 13 * s;
+    const bodyY = by - body * 0.85, headY = bodyY - body - head * 0.7 + bob;
+
+    // Stick arms: the right one rests, the left one throws
+    ctx.strokeStyle = o.stick;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 2 * s;
+    const ra = -Math.PI * 0.22 + (still.matches ? 0 : Math.sin(clock * 1.1) * 0.06);
+    const rs = [cx + 16 * s, by - 28 * s];
+    const re = [rs[0] + Math.cos(ra) * 21 * s, rs[1] + Math.sin(ra) * 21 * s];
+    ctx.beginPath();
+    ctx.moveTo(rs[0], rs[1]);
+    ctx.lineTo(re[0], re[1]);
+    ctx.moveTo(re[0] - Math.cos(ra) * 6 * s, re[1] - Math.sin(ra) * 6 * s);
+    ctx.lineTo(re[0] - Math.cos(ra) * 6 * s + 4 * s, re[1] - Math.sin(ra) * 6 * s - 5 * s);
+    const [hx, hy, la] = hand();
+    ctx.moveTo(cx - 17 * s, by - 30 * s);
+    ctx.lineTo(hx, hy);
+    const tw = [hx - Math.cos(la) * 6 * s, hy - Math.sin(la) * 6 * s];
+    ctx.moveTo(tw[0], tw[1]);
+    ctx.lineTo(tw[0] + Math.cos(la - 0.9) * 5 * s, tw[1] + Math.sin(la - 0.9) * 5 * s);
+    ctx.stroke();
+
+    snowBall(cx, bodyY, body, false);
+    snowBall(cx, headY, head, true);
+
+    // Coal buttons and eyes, and a carrot nose that turns the way he looks
+    ctx.fillStyle = o.coal;
+    for (const k of [0.15, 0.5]) {
+      ctx.beginPath();
+      ctx.arc(cx - s, bodyY - body * 0.45 + k * body, 1.5 * s, 0, TAU);
+      ctx.fill();
+    }
+    const look = man.t >= 0 && man.t < 0.5 ? -1.5 * s : 0;
+    ctx.beginPath();
+    ctx.arc(cx - 4.2 * s + look, headY - 2.8 * s, 1.6 * s, 0, TAU);
+    ctx.arc(cx + 3.8 * s + look, headY - 2.8 * s, 1.6 * s, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = o.nose;
+    ctx.beginPath();
+    ctx.moveTo(cx + look, headY + 0.5 * s);
+    ctx.lineTo(cx - 9 * s + look * 1.5, headY + 3 * s);
+    ctx.lineTo(cx + look, headY + 3.8 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Scarf: a band round the neck and a tail that sways
+    const ny = headY + head * 0.82;
+    ctx.fillStyle = o.scarf;
+    ctx.beginPath();
+    ctx.ellipse(cx, ny, head * 1.02, 3.8 * s, 0, 0, TAU);
+    ctx.fill();
+    const sway = still.matches ? 0 : Math.sin(clock * 2.3) * 1.4 * s + man.lean * 28 * s;
+    ctx.fillStyle = o.scarfDark;
+    ctx.beginPath();
+    ctx.moveTo(cx + 3 * s, ny);
+    ctx.lineTo(cx + 9.5 * s, ny);
+    ctx.quadraticCurveTo(cx + 10.5 * s + sway * 0.5, ny + 9 * s, cx + 9.5 * s + sway, ny + 18 * s);
+    ctx.lineTo(cx + 4 * s + sway, ny + 17 * s);
+    ctx.quadraticCurveTo(cx + 5 * s + sway * 0.5, ny + 8 * s, cx + 3 * s, ny);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';    // two stripes on the tail
+    ctx.fillRect(cx + 4.5 * s + sway * 0.8, ny + 12 * s, 5 * s, 1.5 * s);
+    ctx.fillRect(cx + 4.2 * s + sway * 0.9, ny + 15 * s, 5 * s, 1.5 * s);
+
+    if (man.t >= 0 && man.t < 0.36) snowBall(hx, hy - 3 * s, 6 * s, true);   // in his hand while he winds up
+    ctx.restore();
+  }
+
   function pos(e) {
     const r = host.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
@@ -241,6 +474,11 @@ function createSnowPile(opts) {
 
   function onDown(e) {
     const [x, y] = pos(e);
+    if (onMan(x, y)) {
+      throwSnowball();
+      e.preventDefault();
+      return;
+    }
     let b = balls.find((q) => near(q, x, y));
     if (!b) {
       const s = surface(x);
@@ -266,10 +504,28 @@ function createSnowPile(opts) {
       if (still.matches) rollTo(held, 1);   // no easing when motion is reduced
       return;
     }
+    if (onMan(x, y)) {
+      zone.style.cursor = 'pointer';
+      prev = null;
+      return;
+    }
     const s = surface(x);
-    const over = balls.some((q) => near(q, x, y)) || (s !== Infinity && y > s - 30 && y < base + 8);
+    const onBall = balls.some((q) => near(q, x, y));
+    // A passing mouse pushes the snow aside (a press still rolls a snowball)
+    if (o.push && e.pointerType === 'mouse' && !e.buttons && !onBall) {
+      if (prev) {
+        const dx = x - prev[0], dy = y - prev[1];
+        const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 3));
+        for (let k = 1; k <= steps; k++) plough(prev[0] + (dx * k) / steps, prev[1] + (dy * k) / steps, dx);
+      }
+      prev = [x, y];
+    } else prev = null;
+    const over = onBall || (s !== Infinity && y > s - 30 && y < base + 8);
     zone.style.cursor = over ? 'grab' : '';
   }
+
+  const onLeave = () => (prev = null);
+  const onClick = () => throwSnowball();
 
   function onUp() {
     if (!held) return;
@@ -296,9 +552,17 @@ function createSnowPile(opts) {
     }
     ctx.globalAlpha = 1;
 
+    if (hasMan) drawSnowman();   // first, so the drift covers his base and he stands in it
     drawDrift();
     for (const b of balls) if (!b.falling) drawBall(b, true);
     for (const b of balls) if (b.falling) drawBall(b, false);
+    for (const b of thrown) {
+      snowBall(b.x, b.y, b.r, true);
+      ctx.fillStyle = 'rgba(150, 148, 140, 0.25)';    // a fleck that turns as it spins
+      ctx.beginPath();
+      ctx.arc(b.x + Math.cos(b.spin) * b.r * 0.5, b.y + Math.sin(b.spin) * b.r * 0.5, b.r * 0.18, 0, TAU);
+      ctx.fill();
+    }
 
     ctx.fillStyle = o.snow;
     for (const c of crumbs) {
@@ -425,6 +689,7 @@ function createSnowPile(opts) {
     last = t;
     measure();
     step(dt);
+    placeButton();
     draw();
     raf = requestAnimationFrame(frame);
   }
@@ -437,11 +702,16 @@ function createSnowPile(opts) {
   zone.addEventListener('pointermove', onMove);
   zone.addEventListener('pointerup', onUp);
   zone.addEventListener('pointercancel', onUp);
+  zone.addEventListener('pointerleave', onLeave);
+  button.addEventListener('click', onClick);
+  if (hasMan) stepMan(0);
+  placeButton();
   raf = requestAnimationFrame(frame);
 
   return {
+    throwSnowball: throwSnowball,
     addSnow(px) {
-      for (let i = 0; i < depth.length; i++) depth[i] += px * (0.6 + Math.random() * 0.8);
+      for (let i = 0; i < depth.length; i++) if (!locked(i)) depth[i] += px * (0.6 + Math.random() * 0.8);
       settle();
     },
     // A snowball that rolls by itself from one place to another (0 to 1 along the card) and rests there
@@ -456,6 +726,7 @@ function createSnowPile(opts) {
       depth = depth.map(() => 3);
       balls = [];
       crumbs = [];
+      thrown = [];
       held = null;
     },
     pause() {
@@ -473,6 +744,9 @@ function createSnowPile(opts) {
       zone.removeEventListener('pointermove', onMove);
       zone.removeEventListener('pointerup', onUp);
       zone.removeEventListener('pointercancel', onUp);
+      zone.removeEventListener('pointerleave', onLeave);
+      button.removeEventListener('click', onClick);
+      button.remove();
       if (!opts.canvas) canvas.remove();
     }
   };
