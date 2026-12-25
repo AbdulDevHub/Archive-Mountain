@@ -34,7 +34,7 @@ Leave out `canvas` and it makes its own. Works with a mouse, a pen or a finger.
 - The drift is a row of 4px columns. A flake that lands adds a soft bump of snow where it hits; steep slopes slide sideways and snow at the ends spills off, so the drift keeps a rounded shape. It is drawn from a blurred copy of the columns.
 - Nearer flakes are bigger, faster and brighter. Far ones fall behind the card.
 - The held ball eases toward the pointer and takes a little snow from each column it rolls over, so it grows and leaves a dip. Let go past either end and it falls with the speed you threw it, shedding crumbs.
-- With `push`, the mouse is a round plough when no button is down: snow above its bottom edge is dropped just ahead of it. A press still rolls a snowball.
+- With `push`, the mouse is a round plough when no button is down: snow above its bottom edge is dropped just ahead of it. It skims, always leaving a thin layer, so a press straight after still finds snow and rolls a snowball.
 - With `snowman`, a snowman stands on columns nothing else digs or piles. Click him (or Tab to him and press Enter) and he winds up and throws a snowball that bursts on the drift. He comes from the [Snow Bank](../Snow%20Bank/) effect, which puts him in a bank along the bottom of a page instead.
 
 With Reduce Motion on, no snow falls, the drift starts full and a dropped ball disappears instead of falling. Rolling still works, because it only moves when you do.
