@@ -6,7 +6,7 @@
  */
 import pileUrl from "../../../Effects/Snow Drift/snow-pile.js?url"
 
-/** Remembers that this visitor has already rolled a snowball */
+/** Remembers that this visitor has rolled a snowball on this visit, so the hint comes back on the next one */
 const ROLLED_KEY = "snow-rolled"
 
 interface SnowPile {
@@ -37,7 +37,7 @@ function loadPile(): Promise<CreateSnowPile> {
 
 function hasRolled(): boolean {
   try {
-    return localStorage.getItem(ROLLED_KEY) !== null
+    return sessionStorage.getItem(ROLLED_KEY) !== null
   } catch {
     return false // storage is blocked
   }
@@ -45,9 +45,9 @@ function hasRolled(): boolean {
 
 function rememberRolled() {
   try {
-    localStorage.setItem(ROLLED_KEY, "1")
+    sessionStorage.setItem(ROLLED_KEY, "1")
   } catch {
-    // Storage is blocked: the hint comes back on the next visit
+    // Storage is blocked: the hint comes back when the board opens again
   }
 }
 

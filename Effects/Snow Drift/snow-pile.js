@@ -102,6 +102,12 @@ function createSnowPile(opts) {
     const i = colAt(x);
     return i >= 0 && i < depth.length ? base - (view[i] !== undefined ? view[i] : depth[i]) : Infinity;
   };
+  // The deepest snow within a few columns, so a press in a small dip still finds some
+  const snowNear = (x) => {
+    let most = 0;
+    for (let i = colAt(x) - 3; i <= colAt(x) + 3; i++) if (i >= 0 && i < depth.length) most = Math.max(most, depth[i]);
+    return most;
+  };
   const near = (q, x, y) => !q.falling && Math.hypot(x - q.x, y - q.y) < q.r + 10;
   const grow = (b, area) => {
     b.r = Math.min(o.maxBall, Math.sqrt(b.r * b.r + area / Math.PI));
@@ -266,7 +272,9 @@ function createSnowPile(opts) {
   }
 
   // ---------- Pushing snow aside (push: true) ----------
-  // The mouse is a round plough: snow above its bottom edge is pushed ahead of it
+  // The mouse is a round plough: snow above its bottom edge is pushed ahead of it.
+  // It skims, leaving a layer behind, so a press right after can still pick up snow for a snowball.
+  const KEEP = 9;
   function plough(x, y, dx) {
     const R = o.plow;
     let moved = 0;
@@ -276,7 +284,8 @@ function createSnowPile(opts) {
       if (Math.abs(off) >= R) continue;
       const floor = base - (y + Math.sqrt(R * R - off * off));
       if (depth[i] > floor) {
-        const take = depth[i] - Math.max(0, floor);
+        const take = depth[i] - Math.max(KEEP, floor);
+        if (take <= 0) continue;
         depth[i] -= take;
         moved += take;
       }
@@ -482,7 +491,7 @@ function createSnowPile(opts) {
     let b = balls.find((q) => near(q, x, y));
     if (!b) {
       const s = surface(x);
-      if (s === Infinity || y < s - 30 || y > base + 8 || depth[colAt(x)] < 6) return;
+      if (s === Infinity || y < s - 30 || y > base + 8 || snowNear(x) < 6) return;
       b = { x: x, y: s - 4, r: 6, dr: 2, vx: 0, vy: 0, spin: 0, falling: false };
       balls.push(b);
       for (let i = 0; i < 5; i++) crumb(x, s, 0, -30);
