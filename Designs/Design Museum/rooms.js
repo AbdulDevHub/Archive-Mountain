@@ -213,4 +213,32 @@ const u = 1 - e
 clone.style.translate = \`\${u*u*from.x + 2*u*e*bend.x + e*e*to.x}px \${u*u*from.y + 2*u*e*bend.y + e*e*to.y}px\`
 clone.style.scale = 1 - e * 0.86`,
   },
+  {
+    id: "desktop",
+    title: "A Desktop For A Homepage",
+    from: "the jsmfolio portfolio",
+    credit: "a demo site by JavaScript Mastery",
+    wall: "#e39bc6",
+    frame: "#cdd2dc",
+    thumb: '<rect width="60" height="44" fill="#3a2bb8"/><path d="M0 30C16 20 30 34 60 12v32H0z" fill="#0a3aa8"/><rect width="60" height="5" fill="#b9b6e6"/><rect x="9" y="9" width="31" height="19" rx="2.500" fill="#fff"/><circle cx="13" cy="12.500" r="1.300" fill="#ff6157"/><circle cx="17" cy="12.500" r="1.300" fill="#ffc030"/><circle cx="21" cy="12.500" r="1.300" fill="#2acb42"/><rect x="12" y="35" width="36" height="7" rx="2.500" fill="#8f9fe0"/><rect x="15" y="35.500" width="5" height="5" rx="1.500" fill="#71cdf5"/><rect x="22" y="33.500" width="6.500" height="6.500" rx="1.800" fill="#1e1e1e"/><rect x="30" y="30" width="9" height="9" rx="2.500" fill="#fff"/><rect x="41" y="34.500" width="5.500" height="5.500" rx="1.600" fill="#ffc030"/>',
+    idea: "The whole site is a computer screen, with a dock and windows you can move. Letters and icons swell as you come near.",
+    borrow: "One curve for everything that swells, so the word and the dock feel alike.",
+    avoid: "Folders that only a mouse can open. Make them real buttons.",
+    recipe: `// One curve: 1 at the pointer, almost 0 two reaches away
+const swell = (distance, reach) => Math.exp(-((distance / reach) ** 2))
+
+// letters is an array of spans, one per letter. Measure them at rest, or they chase their own movement,
+// and again after a resize
+await document.fonts.ready
+const middles = letters.map((el) => {
+  const box = el.getBoundingClientRect()
+  return box.left + box.width / 2
+})
+// Needs a variable font, such as Georama, and in CSS: .letter { transition: font-weight 0.2s }
+title.onpointermove = (e) =>
+  letters.forEach((el, i) => (el.style.fontWeight = 400 + 500 * swell(e.clientX - middles[i], 140)))
+title.onpointerleave = () => letters.forEach((el) => (el.style.fontWeight = 400))
+// The dock: the same curve with a reach of 60 drives
+// transform: translateY(-15px * swell) scale(1 + 0.25 * swell)`,
+  },
 ]

@@ -4,7 +4,7 @@ Walk through rooms of design ideas saved from projects that are gone. The pieces
 
 **[Visit the museum →](https://archive-mountain.netlify.app/Designs/Design%20Museum/index.html)**
 
-![The museum's lobby, with ten small framed pictures](Screenshot.png)
+![The museum's lobby, with twelve small framed pictures](Screenshot.png)
 
 ## The Rooms
 
@@ -19,6 +19,7 @@ Walk through rooms of design ideas saved from projects that are gone. The pieces
 9. **Scrolling Pours The Drink**: a glass that fills only while you scroll
 10. **Snow On The Edge**: snow that settles on a card
 11. **Into The Cart**: Add To Cart flies the ball out of the 3D stage and into the cart, from the Slam Dunk 3D Style design system
+12. **A Desktop For A Homepage**: a portfolio that is a computer screen, where letters and dock icons swell near the mouse, from the jsmfolio portfolio
 
 Walk with the arrow keys, the mouse wheel or the map on the floor. Copy The Recipe puts the main lines of code for a room on your clipboard.
 
@@ -45,4 +46,4 @@ Plain JavaScript and CSS, with no libraries. The black hole, the toys and the ca
 - `museum.js` builds the rooms and does the walking
 - `exhibits/` has one file per piece, and `exhibits/helpers.js` what they share
 
-The longer design notes are in [`Designs/Inspiration`](../Inspiration/README.md). The black hole and page wipe ideas come from templates by Sanidhya Kumar Verma (MIT), and the camera shots and pouring drink from JavaScript Mastery tutorials. All the pieces here were written from scratch.
+The longer design notes are in [`Designs/Inspiration`](../Inspiration/README.md). The black hole and page wipe ideas come from templates by Sanidhya Kumar Verma (MIT), the camera shots and pouring drink from JavaScript Mastery tutorials, and the desktop from their [jsmfolio](https://jsmfolio.netlify.app/) demo site. All the pieces here were written from scratch.
