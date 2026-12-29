@@ -1,6 +1,6 @@
 # Design Inspiration
 
-Design notes from projects that used to live in this repo. The projects are gone; this keeps what made them look good, so future designs can borrow the ideas. The full code is still in git history. Snowfall, Slam Dunk 3D Style and Jsmfolio, at the end, are looks kept for future designs: Snowfall's effects are still in the repo, Slam Dunk is a full design system written down for a future product page, and Jsmfolio is a live site by somebody else. The [Design Museum](../Design%20Museum/) shows one idea from each as a live piece. New notes go here first, then get a room there ([how to add one](../Design%20Museum/README.md#add-a-room)).
+Design notes from projects that used to live in this repo. The projects are gone; this keeps what made them look good, so future designs can borrow the ideas. The full code is still in git history. Snowfall, Slam Dunk 3D Style, Jsmfolio and Kix x 3D Studio, at the end, are looks kept for future designs: Snowfall's effects are still in the repo, Slam Dunk and Kix x 3D Studio are full design systems written down for future product pages, and Jsmfolio is a live site by somebody else. The [Design Museum](../Design%20Museum/) shows one idea from each as a live piece. New notes go here first, then get a room there ([how to add one](../Design%20Museum/README.md#add-a-room)).
 
 ## Techno Explosion
 
@@ -205,3 +205,20 @@ Follows a JavaScript Mastery tutorial.
 **Avoid:** folders and menu words that are not real buttons (a keyboard can't reach them), windows that can be dragged so far left that their close button is gone, and Apple's own icons and wallpaper. The museum's copy draws its own.
 
 A demo site by [JavaScript Mastery](https://jsmastery.com/), live at [jsmfolio.netlify.app](https://jsmfolio.netlify.app/). Colours and sizes were measured from the page on 2026-12-28, not read from its code.
+
+## Kix x 3D Studio
+
+![Kix x 3D Studio](./Kix%20x%203D%20Studio.webp)
+
+**The idea:** a streetwear shop and a 3D studio in one screen. Nothing scrolls. The shoe waits beside a headline, then comes to the middle while glass panels slide in around it, and the page stays black and white so the shopper's colours do the talking. The full system is in [Kix x 3D Studio.md](./Kix%20x%203D%20Studio.md), and the shoe hangs in the museum ([Tap The Shoe To Colour It](../Design%20Museum/index.html#studio)).
+
+- **Stack:** React Three Fiber and Drei, with soft studio light and a contact shadow. `maath` or Framer Motion for the moves.
+- **Colour:** canvas `#F4F4F5`, glass panels at 80% white with a 12px blur, solid white cards, borders at 10% ink, ink `#111111` and `#52525B`. One accent, bound to the swatch in hand (`#EFBD48` to start, `#111111` when the product has no colour).
+- **Type:** Inter or Plus Jakarta Sans. Headlines at 800 with -0.04em tracking, 14px body, and 11px spaced capitals for part names and prices.
+- **Two states, one stage:** a landing (headline, one line, one Customize Now pill, the shoe turning slowly) and a customizer. The same model moves between them in 0.45s with `[0.22, 1, 0.36, 1]`.
+- **Customizer:** a glass rail on the left (colours, parts, a picture or pattern), a small product card on the right (name, price, sizes, Add To Bag), a pill of switches at the bottom.
+- **Bag:** a drawer that keeps the exact pair, shown as one dot of colour per part.
+
+**Borrow:** one stage for the shop and the editor, an accent that comes from the product, and colour dots as a receipt.
+**Avoid:** Drei's `Environment` presets on a live site (they load from a CDN, and Drei's own docs say not to use them in production; host the light file yourself), and three floating panels on a phone, where they cover the product. The museum's copy folds them into one sheet.
+**Decide first:** what the accent colours. The system names the token but gives it no job, since buttons and active chips are ink. The museum uses it for the bag's counter and the glow on the floor. Pick one kind of motion too: a damped camera has no fixed length, so it can't also run for exactly 0.45s on a curve.

@@ -241,4 +241,32 @@ title.onpointerleave = () => letters.forEach((el) => (el.style.fontWeight = 400)
 // The dock: the same curve with a reach of 60 drives
 // transform: translateY(-15px * swell) scale(1 + 0.25 * swell)`,
   },
+  {
+    id: "studio",
+    title: "Tap The Shoe To Colour It",
+    from: "Kix x 3D Studio",
+    wall: "#5fb3b0",
+    frame: "#111111",
+    thumb: '<rect width="60" height="44" fill="#f4f4f5"/><ellipse cx="30" cy="36" rx="23" ry="3" fill="#dcd6c6"/><path d="M10 30V15c3-3 5 1 9 1 3 0 4-3 7-3l12 8c6 1 12 3 12 9z" fill="#fff" stroke="#111" stroke-width="1"/><path d="M10 30V15c2-2 4-1 6 0l-1 15zM21 30l3-16.500 2-.500 12 8-3 9zM43 22.500c4 1 7 3 7 7.500h-8z" fill="#efbd48"/><path d="m27 16 4-2m-1 4 4-2m-1 4 4-2" stroke="#111" stroke-width="1.800" stroke-linecap="round"/><rect x="8.500" y="29" width="43" height="5.500" rx="2.700" fill="#fff" stroke="#111" stroke-width="1"/><rect x="4" y="5" width="6" height="18" rx="3" fill="#fff"/><circle cx="7" cy="8.500" r="1.700" fill="#efbd48"/><circle cx="7" cy="14" r="1.700" fill="#cf3a27"/><circle cx="7" cy="19.500" r="1.700" fill="#2f56d9"/>',
+    idea: "The page is one 3D studio. Press Customize Now and the shoe comes to you, then tap its upper, sole or laces and pick a colour.",
+    borrow: "Let the product be its own menu, and lend the page one accent: the colour in hand.",
+    avoid: "Trusting that accent with text on it. Chalk and black need a stand-in.",
+    recipe: `// Name each mesh after its part. A tap picks it, a drag only turns the shoe.
+<mesh name="sole" onClick={(e) => {
+  e.stopPropagation()
+  if (e.delta < 6) setPart(e.object.name)
+}}>
+  <meshStandardMaterial color={colours.sole} />
+</mesh>
+
+// The page's accent is the colour in hand. White, grey and black have none to lend, so ink steps in.
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+const hue = rgb(colours[part])
+const accent = Math.max(...hue) - Math.min(...hue) < 0.12 ? "#111111" : colours[part]
+// White or ink on top, whichever reads better
+const [r, g, b] = rgb(accent).map((v) => v ** 2.2)
+const text = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? "#111111" : "#ffffff"
+page.style.setProperty("--accent-dynamic", accent)
+page.style.setProperty("--on-accent", text)`,
+  },
 ]
