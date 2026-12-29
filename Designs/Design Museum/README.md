@@ -4,7 +4,7 @@ Walk through rooms of design ideas saved from projects that are gone. The pieces
 
 **[Visit the museum →](https://archive-mountain.netlify.app/Designs/Design%20Museum/index.html)**
 
-![The museum's lobby, with twelve small framed pictures](Screenshot.png)
+![The museum's lobby, with thirteen small framed pictures](Screenshot.png)
 
 ## The Rooms
 
