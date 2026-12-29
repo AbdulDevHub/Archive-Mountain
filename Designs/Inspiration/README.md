@@ -1,6 +1,6 @@
 # Design Inspiration
 
-Design notes from projects that used to live in this repo. The projects are gone; this keeps what made them look good, so future designs can borrow the ideas. The full code is still in git history. Snowfall and Slam Dunk 3D Style, at the end, are looks kept for future designs: Snowfall's effects are still in the repo, and Slam Dunk is a full design system written down for a future product page. The [Design Museum](../Design%20Museum/) shows one idea from each as a live piece. New notes go here first, then get a room there ([how to add one](../Design%20Museum/README.md#add-a-room)).
+Design notes from projects that used to live in this repo. The projects are gone; this keeps what made them look good, so future designs can borrow the ideas. The full code is still in git history. Snowfall, Slam Dunk 3D Style and Jsmfolio, at the end, are looks kept for future designs: Snowfall's effects are still in the repo, Slam Dunk is a full design system written down for a future product page, and Jsmfolio is a live site by somebody else. The [Design Museum](../Design%20Museum/) shows one idea from each as a live piece. New notes go here first, then get a room there ([how to add one](../Design%20Museum/README.md#add-a-room)).
 
 ## Techno Explosion
 
@@ -185,3 +185,23 @@ Follows a JavaScript Mastery tutorial.
 
 **Borrow:** the cart flight, measured fresh every time, and sounds made in code instead of files.
 **Avoid:** locking the button during a flight, a straight-line path, and a stage so bright the rim light disappears.
+
+## Jsmfolio
+
+![Jsmfolio](./Jsmfolio.webp)
+
+**The idea:** the portfolio is a computer. There is no page to scroll, only a desktop with a menu bar, folders, a dock and windows you drag around. Each app holds one part of a normal portfolio. The live copy in the museum is [A Desktop For A Homepage](../Design%20Museum/index.html#desktop).
+
+- **Apps as sections:** the file window holds the projects, the browser the articles, the photo app the gallery, the terminal the skills and the address book the contact links. Each project is a folder with a text file, a link, a picture and a design file inside.
+- **Wallpaper colours:** violet `#5239cc` to `#2315a4` in the sky, deep blue `#012a96` and `#0137b4` below, a pale ridge `#3f6abe` and near-black `#020a53` in the folds. The headline is `#e5e7eb`.
+- **Window colours:** white with `#f9fafb` bars and side panels, `#dbeafe` behind the selected row, window lights `#ff6157`, `#ffc030` and `#2acb42`, folders `#71cdf5`. The dark theme is `#1e1e1e` with `#323232` bars and `#464646` for the selected row. The wallpaper stays the same in both.
+- **Type:** Georama for the welcome only: one thin line at 30px, then one italic word at 128px. Everything else is a plain sans (it looks like Inter) at about 14px, and the terminal is monospace.
+- **Swelling letters:** the letters near the mouse go from weight 400 to 900, and in the thin line from 100 to about 500. The effect fades over about 280px and the word grows by a tenth.
+- **Dock:** 45px icons that grow by 25% and rise about 15px, with the next icon up by about 7%. A pale blue label sits above the one you point at.
+- **Windows:** they open a little apart from each other, so you see there are several, and come to the front when opened.
+- **On a phone:** the desktop turns into a phone's home screen with two app icons and a dock of four. Windows become full screens with Go Back at the top.
+
+**Borrow:** one falloff curve for the letters and the icons, a metaphor that is kept all the way down to phones, one large word on a quiet page.
+**Avoid:** folders and menu words that are not real buttons (a keyboard can't reach them), windows that can be dragged so far left that their close button is gone, and Apple's own icons and wallpaper. The museum's copy draws its own.
+
+A demo site by [JavaScript Mastery](https://jsmastery.com/), live at [jsmfolio.netlify.app](https://jsmfolio.netlify.app/). Colours and sizes were measured from the page on 2026-12-28, not read from its code.
