@@ -161,7 +161,9 @@ export default function mount(stage) {
     if (!hasSheet) return { far: 6.7, x: 0, y: 0.04 }
     // In a small frame the tools are a sheet along the bottom, and the shoe gets what is left between it and the bar
     const free = Math.max(80, height - tools.offsetHeight - BAR)
-    return { far: Math.max((6 * height) / width, (2.7 * height) / free), x: 0, y: 1 - (2 * (BAR + free / 2)) / height }
+    // Seen from above it stands taller in the picture, so it steps back to stay clear of the bar and the sheet
+    const back = 1 + Math.max(0, hand.lift - 0.3) * 0.8
+    return { far: Math.max((6 * height) / width, (2.7 * height) / free) * back, x: 0, y: 1 - (2 * (BAR + free / 2)) / height }
   }
   const values = () => ({
     uStand: [Math.sin(view.turn) * Math.cos(view.lift) * view.far, Math.sin(view.lift) * view.far + 0.5, Math.cos(view.turn) * Math.cos(view.lift) * view.far],
