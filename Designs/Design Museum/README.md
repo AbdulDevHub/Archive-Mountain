@@ -20,6 +20,7 @@ Walk through rooms of design ideas saved from projects that are gone. The pieces
 10. **Snow On The Edge**: snow that settles on a card
 11. **Into The Cart**: Add To Cart flies the ball out of the 3D stage and into the cart, from the Slam Dunk 3D Style design system
 12. **A Desktop For A Homepage**: a portfolio that is a computer screen, where letters and dock icons swell near the mouse, from the jsmfolio portfolio
+13. **Tap The Shoe To Colour It**: a 3D shoe that is its own menu, where you tap the upper, sole or laces and pick a colour, from the Kix x 3D Studio design system
 
 Walk with the arrow keys, the mouse wheel or the map on the floor. Copy The Recipe puts the main lines of code for a room on your clipboard.
 
@@ -40,7 +41,7 @@ There is nothing to install or build. Serve the repo's root folder with any stat
 
 ## How It's Made
 
-Plain JavaScript and CSS, with no libraries. The black hole, the toys and the camera are drawn by small WebGL shaders.
+Plain JavaScript and CSS, with no libraries. The black hole, the toys, the camera, the ball and the shoe are drawn by small WebGL shaders.
 
 - `rooms.js` holds the text, colours and recipe of each room
 - `museum.js` builds the rooms and does the walking

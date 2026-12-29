@@ -1594,6 +1594,683 @@
   gap: 10px;
 }
 
+/* ---------- Studio ---------- */
+.exhibit--studio {
+  --panel: rgb(255 255 255 / 0.8);
+  --line: rgb(17 17 17 / 0.1);
+  --ink: #111;
+  --quiet: #52525b;
+  --glide: 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  background: #f4f4f5;
+  color: var(--ink);
+  font: 500 0.875rem/1.5 "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* A sideways drag turns the shoe, up and down still scrolls the room */
+.exhibit--studio canvas {
+  touch-action: pan-y;
+}
+
+.exhibit--studio :is(h3, h4),
+.studio__brand {
+  font-family: inherit;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.exhibit--studio button {
+  border: 0;
+  background: none;
+  font-weight: 600;
+}
+
+.exhibit--studio :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.exhibit--studio canvas:focus-visible {
+  outline-offset: -4px;
+  box-shadow: none;
+}
+
+.studio__bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px 0 16px;
+  pointer-events: none;
+}
+
+.studio__bar button {
+  min-height: 44px;
+  pointer-events: auto;
+}
+
+.studio__brand {
+  padding: 0 4px;
+  font-size: 1.125rem;
+  text-transform: uppercase;
+}
+
+.exhibit--studio .studio__brand {
+  font-weight: 800;
+}
+
+.exhibit .studio__bag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 16px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.studio__bag span {
+  min-width: 24px;
+  padding: 0 6px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+  transition: background 0.25s, color 0.25s;
+}
+
+.studio__bag.is-bumped span {
+  animation: studio-bump 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes studio-bump {
+  35% {
+    transform: scale(1.3);
+  }
+}
+
+.studio__landing {
+  position: absolute;
+  top: 50%;
+  left: clamp(18px, 5cqw, 40px);
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  translate: 0 -50%;
+  transition: opacity var(--glide), transform var(--glide);
+  pointer-events: none;
+}
+
+.studio__landing > button {
+  pointer-events: auto;
+}
+
+.studio__landing h3 {
+  max-width: 4.500em;
+  font-size: clamp(2rem, 7.600cqw, 4rem);
+  line-height: 1;
+}
+
+.studio__landing p {
+  max-width: 12em;
+  color: var(--quiet);
+  font-size: 1rem;
+}
+
+.is-studio .studio__landing {
+  opacity: 0;
+  transform: translateX(-24px);
+}
+
+.exhibit :is(.studio__go, .studio__add) {
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 24px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.exhibit .studio__add {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0;
+}
+
+.studio__tools {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--glide);
+}
+
+.is-studio .studio__tools {
+  opacity: 1;
+}
+
+.studio__glass {
+  position: absolute;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line), 0 12px 28px -14px rgb(17 17 17 / 0.3);
+  backdrop-filter: blur(12px);
+  transition: transform var(--glide);
+}
+
+.is-studio .studio__glass {
+  pointer-events: auto;
+}
+
+.studio__paint {
+  top: 64px;
+  left: 12px;
+  transform: translateX(-28px);
+}
+
+.studio__card {
+  top: 64px;
+  right: 12px;
+  width: 168px;
+  transform: translateX(28px);
+}
+
+.studio__pill {
+  bottom: 12px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 26px;
+  white-space: nowrap;
+  transform: translate(-50%, 20px);
+}
+
+.is-studio .studio__glass {
+  transform: none;
+}
+
+.is-studio .studio__pill {
+  transform: translate(-50%, 0);
+}
+
+.studio__pill > span {
+  padding-left: 14px;
+  color: var(--quiet);
+}
+
+/* Once a part has been tapped, the hint has done its job */
+.is-found .studio__pill > span {
+  display: none;
+}
+
+.exhibit .studio__spin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 22px;
+}
+
+.studio__spin svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.500;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.exhibit :is(.studio__spin, .studio__parts button, .studio__sizes button)[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.studio__parts {
+  display: grid;
+  gap: 4px;
+}
+
+.exhibit .studio__parts button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 14px 0 9px;
+  border-radius: 20px;
+  text-align: left;
+}
+
+.studio__parts i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(17 17 17 / 0.25);
+}
+
+.studio__parts [aria-pressed="true"] i {
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.studio__label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+
+.studio__label span {
+  color: var(--quiet);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.studio__label b {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.studio__colours {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  margin: 0 -2px -4px;
+}
+
+.exhibit .studio__colours :is(button, label) {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.studio__colours :is(button, label)::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: inset 0 0 0 1px rgb(17 17 17 / 0.2);
+}
+
+.studio__colours label::before {
+  background: conic-gradient(#e5484d, #efbd48, #46a758, #3e9bd6, #6a4be0, #d6489b, #e5484d);
+}
+
+/* A ring with a gap, so it shows around the palest and the darkest colour alike */
+.studio__colours :is([aria-pressed="true"], .is-picked)::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.exhibit .studio__colours input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.studio__colours label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.studio__name {
+  display: grid;
+  line-height: 1.35;
+}
+
+.studio__name strong {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.studio__name span {
+  color: var(--quiet);
+  font-weight: 600;
+}
+
+.studio__sizes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.exhibit .studio__sizes button {
+  min-height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.studio__drawer {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: min(310px, 100%);
+  padding: 12px 12px 18px 20px;
+  background: #fff;
+  box-shadow: -20px 0 50px -20px rgb(17 17 17 / 0.4);
+  visibility: hidden;
+  transform: translateX(105%);
+  transition: transform var(--glide), visibility 0.45s;
+}
+
+.is-bagged .studio__drawer {
+  visibility: visible;
+  transform: none;
+  /* Visible at once on the way in, so the close button can take focus */
+  transition: transform var(--glide);
+}
+
+.studio__drawer header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.exhibit .studio__drawer h4 {
+  font-size: 1.375rem;
+}
+
+.exhibit .studio__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.studio__close svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.500;
+  stroke-linecap: round;
+}
+
+.exhibit .studio__drawer ul {
+  min-height: 0;
+  margin-right: -12px;
+  padding-right: 12px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.studio__drawer li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.exhibit .studio__drawer li button:first-child {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 0;
+  border-radius: 12px;
+  color: var(--quiet);
+  font-weight: 500;
+  text-align: left;
+}
+
+.studio__drawer li strong {
+  display: block;
+  color: var(--ink);
+}
+
+.exhibit .studio__drawer li button + button {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 22px;
+  color: var(--quiet);
+}
+
+.exhibit .studio__drawer li button:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+.studio__dots {
+  display: flex;
+}
+
+.studio__dots i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #fff, inset 0 0 0 1px rgb(17 17 17 / 0.25);
+}
+
+.studio__dots i + i {
+  margin-left: -9px;
+}
+
+.studio__total {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 8px 0 0;
+}
+
+.studio__total:not(:has(strong)) {
+  grid-row: 2;
+  align-self: start;
+  color: var(--quiet);
+}
+
+.studio__total strong {
+  font-size: 1.125rem;
+}
+
+.studio__said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .exhibit :is(.studio__go, .studio__add):hover {
+    background: #3a3a3d;
+  }
+
+  .exhibit :is(.studio__spin, .studio__parts button, .studio__sizes button):hover:not([aria-pressed="true"]),
+  .exhibit :is(.studio__close, .studio__drawer li button):hover {
+    background: rgb(17 17 17 / 0.07);
+  }
+}
+
+/* In a small frame the panels fold into one sheet along the bottom, so they never cover the shoe */
+@container (max-width: 690px) {
+  .studio__tools {
+    top: auto;
+    display: grid;
+    grid-template-columns: 1.250fr 1fr;
+    gap: 12px;
+    padding: 10px 12px 12px;
+    border-radius: 16px 16px 0 0;
+    background: var(--panel);
+    box-shadow: 0 0 0 1px var(--line);
+    backdrop-filter: blur(12px);
+  }
+
+  .is-studio .studio__tools {
+    pointer-events: auto;
+  }
+
+  .studio__paint,
+  .studio__card {
+    position: static;
+    display: grid;
+    gap: 6px;
+    width: auto;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    transform: none;
+  }
+
+  .studio__parts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .exhibit .studio__parts button {
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 6px;
+    border-radius: 22px;
+  }
+
+  .studio__tools .studio__label,
+  .studio__tools .studio__name {
+    display: none;
+  }
+
+  .studio__colours {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    margin: 0;
+  }
+
+  .exhibit .studio__colours :is(button, label) {
+    width: auto;
+  }
+
+  .studio__colours :is(button, label)::before {
+    inset: 0;
+    width: 24px;
+    height: 24px;
+    margin: auto;
+  }
+
+  .studio__colours :is([aria-pressed="true"], .is-picked)::after {
+    inset: 0;
+    width: 32px;
+    height: 32px;
+    margin: auto calc(50% - 16px);
+  }
+
+  .studio__sizes {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .exhibit .studio__add {
+    margin: 0;
+  }
+
+  /* Under the bag, where the shoe is lowest */
+  .studio__pill {
+    right: 12px;
+    bottom: calc(100cqh - 112px);
+    left: auto;
+  }
+
+  .is-studio .studio__pill {
+    transform: none;
+  }
+
+  /* Only the icon is left, and its name stays for screen readers */
+  .studio__pill > span {
+    display: none;
+  }
+
+  .exhibit .studio__spin {
+    width: 44px;
+    padding: 0 12px;
+  }
+
+  .studio__spin span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Two columns are too narrow for the dots as well as the names */
+@container (max-width: 520px) {
+  .studio__parts i {
+    display: none;
+  }
+}
+
+/* A low frame, as in a window half the width of the screen */
+@container (max-height: 380px) {
+  .studio__landing {
+    top: calc(50% + 24px);
+    gap: 8px;
+  }
+
+  .studio__landing h3 {
+    font-size: 1.750rem;
+  }
+
+  .studio__landing p {
+    max-width: 11.500em;
+    font-size: 0.875rem;
+  }
+
+  .exhibit .studio__go {
+    min-height: 44px;
+  }
+}
+
+/* A phone: one column of tools, and the shoe between the headline and the button */
+@container (max-width: 480px) and (min-height: 380px) {
+  .studio__landing {
+    top: 60px;
+    right: 18px;
+    bottom: 18px;
+    grid-template-rows: auto auto 1fr;
+    gap: 8px;
+    translate: none;
+  }
+
+  .studio__landing :is(h3, p) {
+    max-width: none;
+  }
+
+  .exhibit .studio__go {
+    align-self: end;
+    justify-self: stretch;
+  }
+
+  .studio__tools {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .studio__parts i {
+    display: block;
+  }
+}
+
 /* ---------- Tall frames on a phone ---------- */
 @media (max-width: 520px) {
   .exhibit--mascot {
